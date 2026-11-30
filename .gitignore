@@ -1,25 +1,38 @@
-# Godot 4.2+ specific ignores
-~*.dll
-
-# Godot 4+ specific ignores
+# Godot 4 生成的缓存与导入数据
 .godot/
-.nomedia
-
-# Godot-specific ignores
 .import/
 export.cfg
 export_credentials.cfg
-*.tmp
-
-# Imported translations (automatically generated from CSV files)
 *.translation
 
-# Mono-specific ignores
+# 导出产物
+build/
+export/
+*.exe
+*.pck
+*.zip
+*.dmg
+*.apk
+*.aab
+/android/
+.nomedia
+
+# 临时文件与崩溃日志
+*.tmp
+mono_crash.*.json
+~*.dll
+
+# .NET / Mono（本工程目前是纯 GDScript，留着防止误提交）
 .mono/
 data_*/
-mono_crash.*.json
+bin/
+obj/
 
-# Export outputs
-*.exe
-# Uncomment if your project does not version PCK files as runtime dependencies.
-# *.pck
+# 编辑器与系统文件
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 注意：*.gd.uid 需要提交（Godot 4.4+ 靠它保持资源引用稳定），不要加进忽略列表

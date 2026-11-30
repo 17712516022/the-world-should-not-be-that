@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://caskvw53hbem2"]
+
+[ext_resource type="Script" uid="uid://iduxv2dn8ef7" path="res://Scripts/Player.gd" id="1_6l3be"]
+[ext_resource type="Script" uid="uid://pm0vb283vyad" path="res://Scripts/StateMachine/PlayerStateMachine.gd" id="2_mud5u"]
+[ext_resource type="Script" uid="uid://dyb7e21n8rd4q" path="res://Scripts/StateMachine/States/PlayerFallState.gd" id="3_fvocf"]
+[ext_resource type="Script" uid="uid://cywom4tjry5yg" path="res://Scripts/StateMachine/States/PlayerJumpState.gd" id="4_pmp2f"]
+[ext_resource type="Script" uid="uid://62xdedh3lh56" path="res://Scripts/StateMachine/States/PlayerRunState.gd" id="5_adgam"]
+[ext_resource type="Script" uid="uid://cexx11nhmx126" path="res://Scripts/StateMachine/States/PlayerWalkState.gd" id="6_g1hv4"]
+[ext_resource type="Script" uid="uid://bohnbne5j615h" path="res://Scripts/StateMachine/States/PlayerIdleState.gd" id="7_liw1m"]
+[ext_resource type="Script" uid="uid://cox1vhd8tsw3" path="res://Scripts/PlayerData.gd" id="8_jriwm"]
+[ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="9_g1hv4"]
+[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="10_liw1m"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_liw1m"]
+
+[node name="Player" type="CharacterBody2D" unique_id=840496344]
+script = ExtResource("1_6l3be")
+
+[node name="PlayerStateMachine" type="Node" parent="." unique_id=507906284]
+unique_name_in_owner = true
+script = ExtResource("2_mud5u")
+metadata/_custom_type_script = "uid://pm0vb283vyad"
+
+[node name="PlayerFallState" type="Node" parent="PlayerStateMachine" unique_id=342461898]
+script = ExtResource("3_fvocf")
+state = 4
+metadata/_custom_type_script = "uid://dyb7e21n8rd4q"
+
+[node name="PlayerJumpState" type="Node" parent="PlayerStateMachine" unique_id=1314268529]
+script = ExtResource("4_pmp2f")
+state = 3
+metadata/_custom_type_script = "uid://cywom4tjry5yg"
+
+[node name="PlayerRunState" type="Node" parent="PlayerStateMachine" unique_id=1487071392]
+script = ExtResource("5_adgam")
+state = 2
+metadata/_custom_type_script = "uid://62xdedh3lh56"
+
+[node name="PlayerWalkState" type="Node" parent="PlayerStateMachine" unique_id=1401946988]
+script = ExtResource("6_g1hv4")
+state = 1
+metadata/_custom_type_script = "uid://cexx11nhmx126"
+
+[node name="PlayerIdleState" type="Node" parent="PlayerStateMachine" unique_id=388974850]
+script = ExtResource("7_liw1m")
+metadata/_custom_type_script = "uid://bohnbne5j615h"
+
+[node name="PlayerData" type="Node" parent="." unique_id=1501417644]
+unique_name_in_owner = true
+script = ExtResource("8_jriwm")
+metadata/_custom_type_script = "uid://cox1vhd8tsw3"
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=612635494]
+texture = ExtResource("10_liw1m")
+
+[node name="CollisionShape" parent="." unique_id=1783321643 instance=ExtResource("9_g1hv4")]
+shape = SubResource("RectangleShape2D_liw1m")
