@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://5yqglrjsanu2"]
+
+[ext_resource type="Script" uid="uid://fcbe3qprw0nf" path="res://Scripts/Props/Wall.gd" id="1_wall"]
+[ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="2_shape"]
+
+[node name="Wall" type="StaticBody2D" unique_id=1734564506]
+script = ExtResource("1_wall")
+
+[node name="WallCollisionShape" parent="." unique_id=112221716 instance=ExtResource("2_shape")]
+unique_name_in_owner = true
+polygon = PackedVector2Array(23, 2, 22, 34, -79, 36, -80, 1)

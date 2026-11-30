@@ -17,8 +17,9 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-KeysUnit="*res://Scripts/KeysUnit.gd"
-PlayerDataManager="*res://Scripts/PlayerDataManager.gd"
+KeysUnit="*res://Scripts/AutoLoad/KeysUnit.gd"
+PlayerDataManager="*res://Scripts/AutoLoad/PlayerDataManager.gd"
+EventBus="*uid://b0n7lp7hofr1x"
 
 [display]
 
@@ -62,4 +63,3 @@ Sprint={
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
-environment/defaults/default_clear_color=Color(0.09, 0.1, 0.12, 1)

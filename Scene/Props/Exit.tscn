@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://ylk7m482ghnf"]
+
+[ext_resource type="Script" uid="uid://vuipr47m10vp" path="res://Scripts/Props/Exit.gd" id="1_exit"]
+[ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="2_shape"]
+
+[node name="Exit" type="Area2D" unique_id=801075533]
+script = ExtResource("1_exit")
+
+[node name="ExitCollisionShape" parent="." unique_id=347791760 instance=ExtResource("2_shape")]
+unique_name_in_owner = true
+polygon = PackedVector2Array(105, 1, 105, 115, -60, 82)

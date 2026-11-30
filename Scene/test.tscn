@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bnk0ambvycexb"]
 
 [ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="1_wsa5o"]
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_o6ksy"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0gpvp"]
 size = Vector2(350, 20)
@@ -14,3 +15,11 @@ position = Vector2(129, 147)
 shape = SubResource("RectangleShape2D_0gpvp")
 
 [node name="Player" parent="." unique_id=840496344 instance=ExtResource("1_wsa5o")]
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("2_o6ksy")]
+
+[node name="GroundCollisionShape" parent="Ground" index="0" unique_id=1883833289]
+position = Vector2(18, 89)
+polygon = PackedVector2Array(56, 6, 57, 46, -20, 52, 5, 6)
+
+[editable path="Ground"]
