@@ -1,0 +1,547 @@
+[gd_scene format=3 uid="uid://djpc360tms467"]
+
+[ext_resource type="Script" uid="uid://yv5w5oo0inko" path="res://Scripts/IDE/CodeEditor.gd" id="1_ide"]
+
+[sub_resource type="Theme" id="Theme"]
+default_font_size = 13
+
+[sub_resource type="StyleBoxFlat" id="SB_title"]
+content_margin_left = 14.0
+content_margin_top = 0.0
+content_margin_right = 14.0
+content_margin_bottom = 0.0
+bg_color = Color(0.196, 0.196, 0.2, 1)
+border_width_bottom = 1
+border_color = Color(0.235, 0.235, 0.235, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_menu"]
+bg_color = Color(0.145, 0.145, 0.157, 1)
+border_width_bottom = 1
+border_color = Color(0.235, 0.235, 0.235, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_tabbar"]
+bg_color = Color(0.176, 0.176, 0.188, 1)
+border_width_bottom = 1
+border_color = Color(0.118, 0.118, 0.118, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_tab_active"]
+bg_color = Color(0.118, 0.118, 0.118, 1)
+border_width_top = 2
+border_color = Color(0, 0.478, 0.8, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_tab_idle"]
+bg_color = Color(0.176, 0.176, 0.188, 1)
+border_width_right = 1
+border_color = Color(0.145, 0.145, 0.149, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_breadcrumb"]
+bg_color = Color(0.118, 0.118, 0.118, 1)
+border_width_bottom = 1
+border_color = Color(0.145, 0.145, 0.149, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_editor"]
+bg_color = Color(0.118, 0.118, 0.118, 1)
+
+[sub_resource type="SystemFont" id="FontMono"]
+font_names = PackedStringArray("Cascadia Mono", "Cascadia Code", "Consolas", "Courier New")
+subpixel_positioning = 0
+
+[sub_resource type="StyleBoxEmpty" id="SB_empty"]
+
+[sub_resource type="StyleBoxFlat" id="SB_sidebar"]
+bg_color = Color(0.145, 0.145, 0.149, 1)
+border_width_right = 1
+border_color = Color(0.235, 0.235, 0.235, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_search"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.169, 0.169, 0.176, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.235, 0.235, 0.235, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="SB_row_selected"]
+bg_color = Color(0.216, 0.216, 0.239, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="IDE" type="Control" unique_id=1452669334]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1048224330]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.118, 0.118, 0.118, 1)
+
+[node name="Layout" type="VBoxContainer" parent="." unique_id=1265847421]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TitleBar" type="PanelContainer" parent="Layout" unique_id=2007789066]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_title")
+
+[node name="Margin" type="MarginContainer" parent="Layout/TitleBar" unique_id=1532602914]
+layout_mode = 2
+
+[node name="Row" type="HBoxContainer" parent="Layout/TitleBar/Margin" unique_id=472150889]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Logo" type="ColorRect" parent="Layout/TitleBar/Margin/Row" unique_id=493317779]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0, 0.478, 0.8, 1)
+
+[node name="Title" type="Label" parent="Layout/TitleBar/Margin/Row" unique_id=1616885567]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
+text = "这个世界不应该是这样的 — Player.gd — 代码编辑器"
+
+[node name="Spacer" type="Control" parent="Layout/TitleBar/Margin/Row" unique_id=255275364]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Minimize" type="Label" parent="Layout/TitleBar/Margin/Row" unique_id=195797881]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+text = "−"
+
+[node name="Maximize" type="Label" parent="Layout/TitleBar/Margin/Row" unique_id=107750431]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+text = "□"
+
+[node name="Close" type="Label" parent="Layout/TitleBar/Margin/Row" unique_id=1888148614]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+text = "×"
+
+[node name="MenuBar" type="PanelContainer" parent="Layout" unique_id=258755981]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_menu")
+
+[node name="Margin" type="MarginContainer" parent="Layout/MenuBar" unique_id=319820086]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+
+[node name="Row" type="HBoxContainer" parent="Layout/MenuBar/Margin" unique_id=420590116]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 20
+
+[node name="File" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=893146307]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+text = "文件"
+
+[node name="Edit" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=313542199]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+text = "编辑"
+
+[node name="Select" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=1858421135]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+text = "选择"
+
+[node name="View" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=1564560946]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+text = "查看"
+
+[node name="Go" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=663651046]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+text = "转到"
+
+[node name="Run" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=144894013]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+text = "运行"
+
+[node name="Terminal" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=1822217570]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+text = "终端"
+
+[node name="Help" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=1593339796]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
+text = "帮助"
+
+[node name="Body" type="HBoxContainer" parent="Layout" unique_id=1865414366]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 0
+
+[node name="MainArea" type="VBoxContainer" parent="Layout/Body" unique_id=137480073]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="TabBar" type="PanelContainer" parent="Layout/Body/MainArea" unique_id=1920538552]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_tabbar")
+
+[node name="Tabs" type="HBoxContainer" parent="Layout/Body/MainArea/TabBar" unique_id=1138450801]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TabActive" type="PanelContainer" parent="Layout/Body/MainArea/TabBar/Tabs" unique_id=1087183053]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_tab_active")
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabActive" unique_id=1712711166]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 12
+
+[node name="Row" type="HBoxContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabActive/Margin" unique_id=833332874]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Name" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabActive/Margin/Row" unique_id=1711886361]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.86, 0.86, 1)
+text = "Player.gd"
+
+[node name="Close" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabActive/Margin/Row" unique_id=339898650]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+text = "×"
+
+[node name="TabStateMachine" type="PanelContainer" parent="Layout/Body/MainArea/TabBar/Tabs" unique_id=99332590]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_tab_idle")
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabStateMachine" unique_id=38029883]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 12
+
+[node name="Row" type="HBoxContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabStateMachine/Margin" unique_id=1613721061]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Name" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabStateMachine/Margin/Row" unique_id=722115525]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+text = "PlayerStateMachine.gd"
+
+[node name="Close" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabStateMachine/Margin/Row" unique_id=415462461]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+text = "×"
+
+[node name="TabScene" type="PanelContainer" parent="Layout/Body/MainArea/TabBar/Tabs" unique_id=33980920]
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_tab_idle")
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabScene" unique_id=1873539877]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 12
+
+[node name="Row" type="HBoxContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabScene/Margin" unique_id=505461446]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Name" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabScene/Margin/Row" unique_id=1445253977]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
+text = "test.tscn"
+
+[node name="Close" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabScene/Margin/Row" unique_id=1878496494]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+text = "×"
+
+[node name="NewTabMargin" type="MarginContainer" parent="Layout/Body/MainArea/TabBar/Tabs" unique_id=1999377221]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 12
+
+[node name="NewTab" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/NewTabMargin" unique_id=1999377222]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
+text = "+"
+
+[node name="TabsSpacer" type="Control" parent="Layout/Body/MainArea/TabBar/Tabs" unique_id=247764096]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Breadcrumb" type="PanelContainer" parent="Layout/Body/MainArea" unique_id=948172426]
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_breadcrumb")
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/MainArea/Breadcrumb" unique_id=727039178]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+
+[node name="Path" type="Label" parent="Layout/Body/MainArea/Breadcrumb/Margin" unique_id=1953428036]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.52, 0.52, 1)
+theme_override_font_sizes/font_size = 12
+text = "Scripts  ›  Player.gd  ›  Player  ›  _physics_process"
+
+[node name="CodeArea" type="PanelContainer" parent="Layout/Body/MainArea" unique_id=805540748]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("SB_editor")
+
+[node name="Margin" type="MarginContainer" parent="Layout/Body/MainArea/CodeArea" unique_id=586912148]
+layout_mode = 2
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="CodeEditor" type="CodeEdit" parent="Layout/Body/MainArea/CodeArea/Margin" unique_id=1746881840]
+layout_mode = 2
+theme_override_colors/caret_color = Color(0.85, 0.85, 0.85, 1)
+theme_override_colors/selection_color = Color(0.15, 0.42, 0.68, 0.55)
+theme_override_colors/font_color = Color(0.83, 0.83, 0.83, 1)
+theme_override_colors/current_line_color = Color(1, 1, 1, 0.04)
+theme_override_constants/line_spacing = 4
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("SB_editor")
+theme_override_styles/focus = SubResource("SB_empty")
+theme_override_colors/line_number_color = Color(0.45, 0.45, 0.45, 1)
+text = "class_name Player extends CharacterBody2D
+
+@onready var player_data: PlayerData = %PlayerData
+@onready var player_state_machine: PlayerStateMachine = %PlayerStateMachine
+
+func _ready() -> void:
+    SetUp()
+
+func _physics_process(delta: float) -> void:
+    _apply_gravity(PlayerDataManager.get_gravity(player_data, get_gravity()), delta)
+    _apply_player(delta)
+    move_and_slide()
+    # 状态机放在 move_and_slide() 之后，读到的才是本帧结果
+    player_state_machine.physics_process(delta)
+
+func _unhandled_input(event: InputEvent) -> void:
+    player_state_machine.unhandled_input(event)
+
+func _apply_gravity(gravity: Vector2, delta: float) -> void:
+    if not is_on_floor():
+        velocity += gravity * delta"
+scroll_smooth = true
+highlight_current_line = true
+gutters_draw_line_numbers = true
+gutters_line_numbers_min_digits = 2
+indent_use_spaces = true
+indent_automatic = true
+auto_brace_completion_enabled = true
+script = ExtResource("1_ide")
+
+[node name="Sidebar" type="PanelContainer" parent="Layout/Body" unique_id=672684062]
+custom_minimum_size = Vector2(262, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_sidebar")
+
+[node name="SidebarLayout" type="VBoxContainer" parent="Layout/Body/Sidebar" unique_id=1527296641]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HeaderMargin" type="MarginContainer" parent="Layout/Body/Sidebar/SidebarLayout" unique_id=1532205693]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="HeaderRow" type="HBoxContainer" parent="Layout/Body/Sidebar/SidebarLayout/HeaderMargin" unique_id=437239357]
+layout_mode = 2
+
+[node name="HeaderTitle" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/HeaderMargin/HeaderRow" unique_id=1501860300]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_font_sizes/font_size = 12
+text = "资源管理器"
+
+[node name="Spacer" type="Control" parent="Layout/Body/Sidebar/SidebarLayout/HeaderMargin/HeaderRow" unique_id=1901695901]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="More" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/HeaderMargin/HeaderRow" unique_id=1848898817]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
+text = "···"
+
+[node name="SearchMargin" type="MarginContainer" parent="Layout/Body/Sidebar/SidebarLayout" unique_id=1528710559]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="Search" type="LineEdit" parent="Layout/Body/Sidebar/SidebarLayout/SearchMargin" unique_id=1300130944]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
+theme_override_colors/font_placeholder_color = Color(0.48, 0.48, 0.48, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("SB_search")
+theme_override_styles/focus = SubResource("SB_search")
+placeholder_text = "搜索文件"
+
+[node name="TreeMargin" type="MarginContainer" parent="Layout/Body/Sidebar/SidebarLayout" unique_id=901663313]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 6
+
+[node name="Tree" type="VBoxContainer" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin" unique_id=1114841428]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="RowRoot" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=285651963]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.78, 0.78, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "▾ 这个世界不应该是这样的"
+vertical_alignment = 1
+
+[node name="RowScene" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=487993151]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "   ▾ Scene"
+vertical_alignment = 1
+
+[node name="RowCollisionShape" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=158468800]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.74, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "        CollisionShape.tscn"
+vertical_alignment = 1
+
+[node name="RowPlayerScene" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=186976166]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.74, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "        Player.tscn"
+vertical_alignment = 1
+
+[node name="RowTestScene" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=720391464]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.74, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "        test.tscn"
+vertical_alignment = 1
+
+[node name="RowProps" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=644145538]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "      ▸ Props"
+vertical_alignment = 1
+
+[node name="RowScripts" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=1630311640]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "   ▾ Scripts"
+vertical_alignment = 1
+
+[node name="RowAutoLoad" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=1124250119]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "      ▸ AutoLoad"
+vertical_alignment = 1
+
+[node name="RowPlayerGd" type="PanelContainer" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=1847443537]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_row_selected")
+
+[node name="Label" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree/RowPlayerGd" unique_id=1895982133]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "        Player.gd"
+vertical_alignment = 1
+
+[node name="RowPlayerData" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=793401760]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.74, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "        PlayerData.gd"
+vertical_alignment = 1
+
+[node name="RowStateMachine" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=220020765]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "      ▸ StateMachine"
+vertical_alignment = 1
+
+[node name="RowEventBus" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=891073098]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.68, 0.74, 1)
+theme_override_fonts/font = SubResource("FontMono")
+theme_override_font_sizes/font_size = 12
+text = "        EventBus.gd"
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Layout/Body/Sidebar/SidebarLayout" unique_id=492719635]
+layout_mode = 2
+size_flags_vertical = 3
