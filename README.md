@@ -10,7 +10,7 @@
 
 ## 当前进度
 
-概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础，核心机制（渲染体与碰撞体错位、可编辑的碰撞规则）尚未开始实现。
+概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」），渲染体与碰撞体错位的核心机制尚未开始实现。
 
 **角色**
 
@@ -44,16 +44,42 @@
 
 | 内容 | 说明 |
 | --- | --- |
-| `Scene/ViewPort/SubViewport.tscn` | 子视口：玩家、地面、`Camera2D` 都跑在 `SubViewport` 里，`SubViewportContainer` 把画面贴到大视口右侧（824×435） |
+| `Scene/ViewPort/SubViewport.tscn` | 子视口：玩家、地面、`Camera2D` 都跑在 `SubViewport` 里，`SubViewportContainer` 把画面填满右侧面板（随面板尺寸伸缩） |
 | `Scene/Player.tscn` 的 `Camera2D` | 挂在玩家下面，`position_smoothing` 跟随 |
-| `Scene/test.tscn` | 主场景：一个 `Node2D` + 子视口场景实例 |
+| `Scene/test.tscn` | 主场景：`Control` 根铺满窗口，左侧 IDE（0–700）、右侧子视口（700–1280），两块等高对齐 |
 
 **IDE 界面**
 
 | 内容 | 说明 |
 | --- | --- |
-| `Scene/IDE/IDE.tscn` | IDE 界面原型：标题栏 / 菜单栏 / 文件树 / 标签页 / 代码区 / 状态栏 |
-| `Scripts/IDE/CodeEditor.gd` | 代码编辑器行为：GDScript 着色、自动缩进、自动取焦、行列回写状态栏 |
+| `Scene/IDE/IDE.tscn` | IDE 界面：标题栏（含「编译」）/ 代码区 / 侧边栏（碰撞体列表）/ 状态栏 |
+| `Scripts/IDE/CodeEditor.gd` | 代码编辑器行为：着色、自动补齐、自动取焦、行列回写状态栏 |
+| `Scripts/IDE/CodeCompiler.gd` | 规则编译器：词法、表达式解析、编译期求值 |
+| `Scripts/IDE/CodeRunner.gd` | 在场景里找碰撞体，编译后把结果写回节点属性 |
+| `Scripts/IDE/CompileButton.gd` | 「编译」按钮：先查错，通过才应用并把按键交给子视口 |
+| `Scripts/IDE/CollisionList.gd` | 侧边栏的碰撞体列表，运行时扫描 `level` 组 |
+| `Scripts/ViewPort/ExitButton.gd` | 子视口左上角「退出」按钮：把焦点还给代码编辑器 |
+
+## 规则语言
+
+代码区里写的是控制碰撞体的规则，一行一条：
+
+```
+GroundCollisionShape.position_x += 5
+WallCollisionShape.scale_x = GroundCollisionShape.scale_x * 2
+```
+
+- 左边固定是 `碰撞体.属性`，碰撞体名就是场景里碰撞体节点的名字（侧边栏列出的那些）；
+- 属性只有 `scale_x`、`scale_y`、`position_x`、`position_y`、`rotation`（度）；
+- 运算符 `=` `+=` `-=` `*=` `/=`，右边是纯算术表达式，可以引用任意碰撞体的当前值；
+- `#` 到行尾是注释；
+- 有错不执行：点「编译」时任意一行出错都会留在编辑器、光标跳到第一处错误；全部通过才应用规则并把按键交给子视口。
+
+## 操作
+
+- 启动后焦点在代码编辑器：此时按键不会传给子视口，角色不动。
+- IDE 标题栏的 **编译**：查错 → 应用规则 → 焦点交给子视口，A/D/Shift/空格开始控制角色。
+- 子视口左上角的 **退出**：焦点回到代码编辑器，继续写规则。
 
 ## 运行
 
@@ -86,7 +112,8 @@ Scripts/
   AutoLoad/        自动加载：KeysUnit、PlayerDataManager、EventBus
   Props/           物件脚本（Ground / Wall / Exit）
   StateMachine/    玩家状态机
-  IDE/             IDE 相关脚本（CodeEditor）
+  IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表）
+  ViewPort/        子视口 UI（退出按钮）
   Player.gd        玩家控制
   PlayerData.gd    玩家数值
   CollisionShape.gd 碰撞多边形绘制
@@ -119,8 +146,9 @@ project.godot      工程配置（输入映射、自动加载、渲染设置）
 
 **IDE 界面**
 
-- 代码区是真正的 `CodeEdit`：视觉（字体、行距、行号、当前行高亮）配在场景里，行为（着色、自动取焦、状态栏行列）在 `Scripts/IDE/CodeEditor.gd`。
-- 文件树和标签页目前是静态排版，还没接真实文件；`+` 按钮也只是摆设。
+- 代码区是真正的 `CodeEdit`：视觉（字体、行距、行号、当前行高亮）配在场景里，行为（着色、自动补齐、自动取焦、状态栏行列）在 `Scripts/IDE/CodeEditor.gd`。
+- 侧边栏列出 `level` 组里的碰撞体（`CollisionPolygon2D` / `CollisionShape2D` 的节点名），和代码里能写的名字、自动补齐的候选是同一份数据。
+- 写代码时按键不进子视口：`KeysUnit.is_typing()` 检测焦点是否在文本输入框里，是就返回空输入。所以切换靠「编译 / 退出」两个按钮，不靠快捷键。
 
 **版本管理**
 

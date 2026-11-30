@@ -1,7 +1,30 @@
 [gd_scene format=3 uid="uid://bnk0ambvycexb"]
 
 [ext_resource type="PackedScene" uid="uid://d3eylbyb7h8ef" path="res://Scene/ViewPort/SubViewport.tscn" id="1_wsa5o"]
+[ext_resource type="PackedScene" uid="uid://djpc360tms467" path="res://Scene/IDE/IDE.tscn" id="2_o6ksy"]
 
-[node name="Test" type="Node2D" unique_id=556547240]
+[node name="Test" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
-[node name="ViewportBackdrop" parent="." unique_id=1847071504 instance=ExtResource("1_wsa5o")]
+[node name="IDE" parent="." instance=ExtResource("2_o6ksy")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -580.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Viewport" parent="." instance=ExtResource("1_wsa5o")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 700.0
+grow_horizontal = 2
+grow_vertical = 2

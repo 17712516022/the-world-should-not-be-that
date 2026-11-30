@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="1_5k5n1"]
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_s8mr3"]
+[ext_resource type="Script" uid="uid://brfvhbv1o7bvq" path="res://Scripts/ViewPort/ExitButton.gd" id="3_exit"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0gpvp"]
 size = Vector2(350, 20)
@@ -22,7 +23,7 @@ grow_vertical = 2
 layout_mode = 2
 stretch = true
 
-[node name="SubViewport" type="SubViewport" parent="ViewportFrame" unique_id=602586689]
+[node name="SubViewport" type="SubViewport" parent="ViewportFrame" unique_id=602586689 groups=["level"]]
 handle_input_locally = false
 size = Vector2i(824, 435)
 render_target_update_mode = 4
@@ -40,5 +41,18 @@ shape = SubResource("RectangleShape2D_0gpvp")
 [node name="GroundCollisionShape" parent="ViewportFrame/SubViewport/Ground" index="0" unique_id=1883833289]
 position = Vector2(18, 89)
 polygon = PackedVector2Array(56, 6, 57, 46, -20, 52, 5, 6)
+
+[node name="UI" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ExitButton" type="Button" parent="UI"]
+layout_mode = 1
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 72.0
+offset_bottom = 36.0
+text = "退出"
+script = ExtResource("3_exit")
 
 [editable path="ViewportFrame/SubViewport/Ground"]

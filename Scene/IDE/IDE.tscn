@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://djpc360tms467"]
 
 [ext_resource type="Script" uid="uid://yv5w5oo0inko" path="res://Scripts/IDE/CodeEditor.gd" id="1_ide"]
+[ext_resource type="Script" uid="uid://dg63yhmhhufn8" path="res://Scripts/IDE/CompileButton.gd" id="2_compile"]
+[ext_resource type="Script" uid="uid://d0slebyfsq3ve" path="res://Scripts/IDE/CollisionList.gd" id="3_collisions"]
 
 [sub_resource type="Theme" id="Theme"]
 default_font_size = 13
@@ -13,31 +15,6 @@ content_margin_bottom = 0.0
 bg_color = Color(0.196, 0.196, 0.2, 1)
 border_width_bottom = 1
 border_color = Color(0.235, 0.235, 0.235, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_menu"]
-bg_color = Color(0.145, 0.145, 0.157, 1)
-border_width_bottom = 1
-border_color = Color(0.235, 0.235, 0.235, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_tabbar"]
-bg_color = Color(0.176, 0.176, 0.188, 1)
-border_width_bottom = 1
-border_color = Color(0.118, 0.118, 0.118, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_tab_active"]
-bg_color = Color(0.118, 0.118, 0.118, 1)
-border_width_top = 2
-border_color = Color(0, 0.478, 0.8, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_tab_idle"]
-bg_color = Color(0.176, 0.176, 0.188, 1)
-border_width_right = 1
-border_color = Color(0.145, 0.145, 0.149, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_breadcrumb"]
-bg_color = Color(0.118, 0.118, 0.118, 1)
-border_width_bottom = 1
-border_color = Color(0.145, 0.145, 0.149, 1)
 
 [sub_resource type="StyleBoxFlat" id="SB_editor"]
 bg_color = Color(0.118, 0.118, 0.118, 1)
@@ -75,6 +52,11 @@ corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="SB_menu"]
+bg_color = Color(0.145, 0.145, 0.157, 1)
+border_width_bottom = 1
+border_color = Color(0.235, 0.235, 0.235, 1)
 
 [node name="IDE" type="Control" unique_id=1452669334]
 layout_mode = 3
@@ -131,6 +113,13 @@ text = "这个世界不应该是这样的 — Player.gd — 代码编辑器"
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="Compile" type="Button" parent="Layout/TitleBar/Margin/Row"]
+custom_minimum_size = Vector2(56, 22)
+layout_mode = 2
+size_flags_vertical = 4
+text = "编译"
+script = ExtResource("2_compile")
+
 [node name="Minimize" type="Label" parent="Layout/TitleBar/Margin/Row" unique_id=195797881]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
@@ -146,61 +135,6 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
 text = "×"
 
-[node name="MenuBar" type="PanelContainer" parent="Layout" unique_id=258755981]
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 2
-theme_override_styles/panel = SubResource("SB_menu")
-
-[node name="Margin" type="MarginContainer" parent="Layout/MenuBar" unique_id=319820086]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_right = 12
-
-[node name="Row" type="HBoxContainer" parent="Layout/MenuBar/Margin" unique_id=420590116]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 20
-
-[node name="File" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=893146307]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
-text = "文件"
-
-[node name="Edit" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=313542199]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
-text = "编辑"
-
-[node name="Select" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=1858421135]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
-text = "选择"
-
-[node name="View" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=1564560946]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
-text = "查看"
-
-[node name="Go" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=663651046]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
-text = "转到"
-
-[node name="Run" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=144894013]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
-text = "运行"
-
-[node name="Terminal" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=1822217570]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
-text = "终端"
-
-[node name="Help" type="Label" parent="Layout/MenuBar/Margin/Row" unique_id=1593339796]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
-text = "帮助"
-
 [node name="Body" type="HBoxContainer" parent="Layout" unique_id=1865414366]
 layout_mode = 2
 size_flags_vertical = 3
@@ -210,113 +144,6 @@ theme_override_constants/separation = 0
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
-
-[node name="TabBar" type="PanelContainer" parent="Layout/Body/MainArea" unique_id=1920538552]
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-theme_override_styles/panel = SubResource("SB_tabbar")
-
-[node name="Tabs" type="HBoxContainer" parent="Layout/Body/MainArea/TabBar" unique_id=1138450801]
-layout_mode = 2
-theme_override_constants/separation = 0
-
-[node name="TabActive" type="PanelContainer" parent="Layout/Body/MainArea/TabBar/Tabs" unique_id=1087183053]
-layout_mode = 2
-theme_override_styles/panel = SubResource("SB_tab_active")
-
-[node name="Margin" type="MarginContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabActive" unique_id=1712711166]
-layout_mode = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_right = 12
-
-[node name="Row" type="HBoxContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabActive/Margin" unique_id=833332874]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Name" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabActive/Margin/Row" unique_id=1711886361]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.86, 0.86, 1)
-text = "Player.gd"
-
-[node name="Close" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabActive/Margin/Row" unique_id=339898650]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
-text = "×"
-
-[node name="TabStateMachine" type="PanelContainer" parent="Layout/Body/MainArea/TabBar/Tabs" unique_id=99332590]
-layout_mode = 2
-theme_override_styles/panel = SubResource("SB_tab_idle")
-
-[node name="Margin" type="MarginContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabStateMachine" unique_id=38029883]
-layout_mode = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_right = 12
-
-[node name="Row" type="HBoxContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabStateMachine/Margin" unique_id=1613721061]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Name" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabStateMachine/Margin/Row" unique_id=722115525]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
-text = "PlayerStateMachine.gd"
-
-[node name="Close" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabStateMachine/Margin/Row" unique_id=415462461]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
-text = "×"
-
-[node name="TabScene" type="PanelContainer" parent="Layout/Body/MainArea/TabBar/Tabs" unique_id=33980920]
-layout_mode = 2
-theme_override_styles/panel = SubResource("SB_tab_idle")
-
-[node name="Margin" type="MarginContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabScene" unique_id=1873539877]
-layout_mode = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_right = 12
-
-[node name="Row" type="HBoxContainer" parent="Layout/Body/MainArea/TabBar/Tabs/TabScene/Margin" unique_id=505461446]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Name" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabScene/Margin/Row" unique_id=1445253977]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
-text = "test.tscn"
-
-[node name="Close" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/TabScene/Margin/Row" unique_id=1878496494]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
-text = "×"
-
-[node name="NewTabMargin" type="MarginContainer" parent="Layout/Body/MainArea/TabBar/Tabs" unique_id=1999377221]
-layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_right = 12
-
-[node name="NewTab" type="Label" parent="Layout/Body/MainArea/TabBar/Tabs/NewTabMargin" unique_id=1999377222]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
-text = "+"
-
-[node name="TabsSpacer" type="Control" parent="Layout/Body/MainArea/TabBar/Tabs" unique_id=247764096]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Breadcrumb" type="PanelContainer" parent="Layout/Body/MainArea" unique_id=948172426]
-custom_minimum_size = Vector2(0, 26)
-layout_mode = 2
-theme_override_styles/panel = SubResource("SB_breadcrumb")
-
-[node name="Margin" type="MarginContainer" parent="Layout/Body/MainArea/Breadcrumb" unique_id=727039178]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-
-[node name="Path" type="Label" parent="Layout/Body/MainArea/Breadcrumb/Margin" unique_id=1953428036]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.52, 0.52, 0.52, 1)
-theme_override_font_sizes/font_size = 12
-text = "Scripts  ›  Player.gd  ›  Player  ›  _physics_process"
 
 [node name="CodeArea" type="PanelContainer" parent="Layout/Body/MainArea" unique_id=805540748]
 layout_mode = 2
@@ -429,6 +256,7 @@ theme_override_constants/margin_right = 6
 [node name="Tree" type="VBoxContainer" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin" unique_id=1114841428]
 layout_mode = 2
 theme_override_constants/separation = 0
+script = ExtResource("3_collisions")
 
 [node name="RowRoot" type="Label" parent="Layout/Body/Sidebar/SidebarLayout/TreeMargin/Tree" unique_id=285651963]
 custom_minimum_size = Vector2(0, 22)
@@ -545,3 +373,22 @@ vertical_alignment = 1
 [node name="Spacer" type="Control" parent="Layout/Body/Sidebar/SidebarLayout" unique_id=492719635]
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="StatusBar" type="PanelContainer" parent="Layout" unique_id=296812523]
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("SB_menu")
+
+[node name="Margin" type="MarginContainer" parent="Layout/StatusBar" unique_id=3724986]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 14
+
+[node name="Row" type="HBoxContainer" parent="Layout/StatusBar/Margin" unique_id=1385914750]
+layout_mode = 2
+
+[node name="Cursor" type="Label" parent="Layout/StatusBar/Margin/Row" unique_id=1655609181]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.65, 0.65, 1)
+theme_override_font_sizes/font_size = 12
+text = "Ln 1, Col 1"
