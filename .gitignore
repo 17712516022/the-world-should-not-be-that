@@ -20,6 +20,7 @@ export/
 # 临时文件与崩溃日志
 *.tmp
 *.log
+*~
 mono_crash.*.json
 ~*.dll
 
@@ -34,7 +35,10 @@ obj/
 
 # 编辑器与系统文件
 .vscode/
+.vs/
 .idea/
+*.user
+*.suo
 .DS_Store
 Thumbs.db
 desktop.ini
