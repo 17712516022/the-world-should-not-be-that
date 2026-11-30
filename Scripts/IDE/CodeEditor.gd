@@ -1,22 +1,26 @@
 class_name CodeEditor
 extends CodeEdit
 
-## 运行时可真正输入的代码编辑器。
-## 负责三件事：GDScript 着色、光标行列同步到状态栏、进场景后自动拿到焦点直接可打字。
+## IDE 里唯一的语句就是赋值（一行一条）：
+##     碰撞体.属性 = 表达式        （= += -= *= /=，右边是纯算术）
+## 编辑器只服务这一种语法：着色按 碰撞体 / 属性 / 运算符 / 数字 分色，
+## 补齐只补这条语句的下一段，语句里不可能出现的字符（引号、冒号、大括号、@、; ……）在输入层就被吃掉。
 
-const KEYWORDS: Array[String] = [
-	"class_name", "extends", "class", "func", "var", "const", "static", "signal",
-	"if", "elif", "else", "for", "while", "match", "return", "break", "continue",
-	"and", "or", "not", "in", "is", "as", "self", "true", "false", "null",
-]
+## 语句里可能出现的字符；不在这里的按键直接吞掉，写不出第二种语句
+const ALLOWED_CHARS := " \t\r\nABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.+-*/%()=#"
 
-const COLOR_KEYWORD := Color(0.337, 0.612, 0.839)
-const COLOR_FUNCTION := Color(0.863, 0.863, 0.667)
-const COLOR_MEMBER := Color(0.612, 0.863, 0.996)
-const COLOR_STRING := Color(0.808, 0.569, 0.471)
+## 左边的 碰撞体.属性 写完之后补赋值运算符
+const ASSIGN_OPERATORS: Array[String] = ["=", "+=", "-=", "*=", "/="]
+
+## 表达式里写完一个值之后补算术运算符
+const VALUE_OPERATORS: Array[String] = ["+", "-", "*", "/", "%", ")"]
+
+const COLOR_OBJECT := Color(0.612, 0.863, 0.996)
+const COLOR_PROPERTY := Color(0.863, 0.863, 0.667)
+const COLOR_OPERATOR := Color(0.831, 0.831, 0.831)
 const COLOR_COMMENT := Color(0.416, 0.6, 0.333)
 const COLOR_NUMBER := Color(0.71, 0.808, 0.659)
-const COLOR_SYMBOL := Color(0.831, 0.831, 0.831)
+const COLOR_ERROR := Color(0.95, 0.4, 0.4)
 
 ## 状态栏里显示行列的标签；留空时自动按下面的相对路径查找
 ## （手写 .tscn 里给节点引用塞 NodePath 是解析不出来的，所以这里做兜底）
@@ -27,18 +31,25 @@ const DEFAULT_STATUS_PATH := ^"../../../../../StatusBar/Margin/Row/Cursor"
 ## 状态栏右侧的提示文本，由 show_message() 写入
 var _message: String = ""
 
-## 只用来读 map 的键（属性白名单），保证补齐和编译器不会各写一份
+## 只用来读 map 的键（属性白名单），保证补齐和着色不会各写一份
 var _compiler: CodeCompiler
 
-## 补齐列表里各类候选的颜色，和着色器一致
-const COLOR_CANDIDATE_OBJECT := Color(0.612, 0.863, 0.996)
-const COLOR_CANDIDATE_PROPERTY := Color(0.863, 0.863, 0.667)
-const COLOR_CANDIDATE_OPERATOR := Color(0.831, 0.831, 0.831)
-
-const ASSIGN_OPERATORS: Array[String] = ["=", "+=", "-=", "*=", "/="]
+## 场景里的碰撞体名缓存：着色和补齐共用一份，节点增删时重新扫
+var _collision_cache: PackedStringArray = []
+var _collision_cache_dirty: bool = true
 
 ## 场景加载后直接把焦点给编辑器，不用先点一下才能输入
 @export var focus_on_ready: bool = true
+
+
+## 只认这一种语句的着色器：按行算出 {列: {"color": 颜色}}，由 TextEdit 自己缓存
+class DslHighlighter extends SyntaxHighlighter:
+	var editor
+
+	func _get_line_syntax_highlighting(line: int) -> Dictionary:
+		if not is_instance_valid(editor):
+			return {}
+		return editor.colorize_line(editor.get_line(line))
 
 
 func _ready() -> void:
@@ -50,6 +61,9 @@ func _ready() -> void:
 	_setup_highlighter()
 	_style_scrollbars()
 	_setup_code_completion()
+	# 场景里后来才加进来 / 掉出去的碰撞体，名字表要重新扫，着色也要重算
+	get_tree().node_added.connect(_on_tree_node_changed)
+	get_tree().node_removed.connect(_on_tree_node_changed)
 	caret_changed.connect(_refresh_status)
 	focus_entered.connect(_refresh_status)
 	focus_exited.connect(_refresh_status)
@@ -73,56 +87,195 @@ func goto_line(line: int, column: int) -> void:
 	grab_focus()
 
 
+#region 输入：只放行这条语句用得到的字符
+
+## 语句里不会出现的字符不进缓冲区。否则“只有一种语句”只是编译期的事，
+## 而编辑器里还能写出一堆看起来像 GDScript 的东西。
+## _input 早于控件的 _gui_input 执行，标记成已处理后这条按键就不会落到编辑器里。
+func _input(event: InputEvent) -> void:
+	if not has_focus():
+		return
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+
+	if _blocks_character(event):
+		get_viewport().set_input_as_handled()
+		return
+
+	# 打完一个字再请求补齐，而不是监听 text_changed：
+	# 监听 text_changed 会在接受候选、载入文本时也弹窗，很吵。
+	# 等号后面就该写表达式，所以也顺手弹一次（补碰撞体引用）。
+	if event.unicode != 0:
+		var typed := String.chr(event.unicode)
+		if typed == "." or typed == "=" or _is_name_char(typed):
+			request_code_completion.call_deferred(true)
+
+
+func _blocks_character(event: InputEventKey) -> bool:
+	var code: int = event.unicode
+	if code < 32:
+		# 回车、Tab、退格、方向键，以及 Ctrl 组合键（撤销 / 复制 / 粘贴）
+		return false
+	if ALLOWED_CHARS.contains(String.chr(code)):
+		return false
+	# 注释整行都会被编译器跳过，里面写中文标点不影响语句
+	return not _in_comment()
+
+
+func _in_comment() -> bool:
+	return get_line(get_caret_line()).substr(0, get_caret_column()).contains("#")
+
+#endregion
+
+
+#region 着色：碰撞体 / 属性 / 运算符 / 数字 / 注释，写错的地方标红
+
+func _setup_highlighter() -> void:
+	var highlighter := DslHighlighter.new()
+	highlighter.editor = self
+	syntax_highlighter = highlighter
+
+
+## 一行的颜色表：{起始列: {"color": 颜色}}，一种颜色管到下一个起始列。
+## 先认 名字.属性，再认数字和运算符，剩下的都算不该出现的字符。
+func colorize_line(line: String) -> Dictionary:
+	var colors := {}
+	if _compiler == null:
+		return colors
+
+	var names := _collision_names()
+	var properties := _compiler.map
+	var i := 0
+
+	while i < line.length():
+		var c := line[i]
+		if c == " " or c == "\t" or c == "\r":
+			i += 1
+		elif c == "#":
+			# 注释到行尾
+			colors[i] = {"color": COLOR_COMMENT}
+			break
+		elif c.is_valid_int() or (c == "." and i + 1 < line.length() and line[i + 1].is_valid_int()):
+			i = _colorize_number(line, i, colors)
+		elif _is_name_start(c):
+			i = _colorize_name(line, i, names, properties, colors)
+		elif _is_operator(c):
+			colors[i] = {"color": COLOR_OPERATOR}
+			i += 1
+		else:
+			colors[i] = {"color": COLOR_ERROR}
+			i += 1
+
+	return colors
+
+
+## 数字：1 / 1.5 / .5 / 1.；不是合法浮点数（比如 1.2.3）就标红
+func _colorize_number(line: String, start: int, colors: Dictionary) -> int:
+	var i := start
+	while i < line.length() and (line[i].is_valid_int() or line[i] == "."):
+		i += 1
+	var literal := line.substr(start, i - start)
+	colors[start] = {"color": COLOR_NUMBER if literal.is_valid_float() else COLOR_ERROR}
+	return i
+
+
+## 名字：写成 碰撞体.属性 才上色（碰撞体名、属性名任一不认识就标红）。
+## 单独一个词在语法里没有位置，正在输入时先不标红，避免每敲一个字就闪。
+func _colorize_name(line: String, start: int, names: PackedStringArray, properties: Dictionary, colors: Dictionary) -> int:
+	var i := start
+	while i < line.length() and _is_name_char(line[i]):
+		i += 1
+	var name := line.substr(start, i - start)
+
+	if i >= line.length() or line[i] != ".":
+		return i
+
+	colors[start] = {"color": COLOR_OBJECT if names.has(name) else COLOR_ERROR}
+	colors[i] = {"color": COLOR_OPERATOR}
+	i += 1
+
+	var property_start := i
+	while i < line.length() and _is_name_char(line[i]):
+		i += 1
+	if i > property_start:
+		var property := line.substr(property_start, i - property_start)
+		colors[property_start] = {"color": COLOR_PROPERTY if properties.has(property) else COLOR_ERROR}
+	return i
+
+
+func _is_operator(c: String) -> bool:
+	return c == "=" or c == "+" or c == "-" or c == "*" or c == "/" or c == "%" or c == "(" or c == ")"
+
+#endregion
+
+
 #region 自动补齐
 
 ## 打开 CodeEdit 自带的补齐弹窗，候选由 _on_code_completion_requested 按上下文填。
 ## 候选只在请求时提交一次：update 会把队列吃掉，所以每次请求都要重新 add。
 func _setup_code_completion() -> void:
 	code_completion_enabled = true
-	# 不设这个的话，光标紧跟在 "." 后面时引擎会认为没有前缀、什么都不显示
-	code_completion_prefixes = ["."]
+	# 引擎只在“光标前不是符号”或“是这里列出的符号”时才弹窗并保留候选。
+	# 语句里 点 / 等号 / 运算符 / 左括号 后面都正好该补下一段，所以全都列进来。
+	code_completion_prefixes = [".", "=", "+", "-", "*", "/", "%", "("]
 	code_completion_requested.connect(_on_code_completion_requested)
 
 
-## 打完一个字再请求，而不是监听 text_changed：
-## 监听 text_changed 会在接受候选、载入文本时也弹窗，很吵。
-func _input(event: InputEvent) -> void:
-	if not has_focus():
-		return
-	if event is InputEventKey and event.pressed and not event.echo and event.unicode != 0:
-		var typed := String.chr(event.unicode)
-		if typed == "." or typed == "_" or typed.is_valid_int() or typed.is_valid_identifier():
-			request_code_completion.call_deferred(true)
-
-
-## 语法只有 “碰撞体.属性 运算符 表达式”，所以补齐分三种位置：
-## 点后面补属性，完整路径后面补运算符，其它位置补碰撞体名。
+## 补齐只跟着这一条语句走：
+##   左边   碰撞体 → 点后面补属性 → 整条路径写完补赋值运算符
+##   右边   该写值时补碰撞体（引用别的值）→ 写完一个值补算术运算符 → 点后面补属性
 func _on_code_completion_requested() -> void:
 	var before := get_line(get_caret_line()).substr(0, get_caret_column())
 
+	# 注释里没有语法
 	if before.contains("#"):
 		update_code_completion_options(true)
 		return
 
-	var word := _trailing_word(before)
-	var head := before.substr(0, before.length() - word.length())
+	var eq := before.find("=")
+	var left := before if eq == -1 else before.substr(0, eq)
+	var part := left if eq == -1 else before.substr(eq + 1)
+	var word := _trailing_word(part)
+	var head := part.substr(0, part.length() - word.length())
+	var prefer_assign := false
 
-	if head.ends_with("."):
-		_add_candidates(CodeEdit.KIND_MEMBER, _property_names(), word, COLOR_CANDIDATE_PROPERTY)
-	elif word.is_empty() and _is_complete_path(before.strip_edges()):
-		_add_candidates(CodeEdit.KIND_PLAIN_TEXT, ASSIGN_OPERATORS, "", COLOR_CANDIDATE_OPERATOR)
+	if _ends_with_member_access(head):
+		_add_candidates(CodeEdit.KIND_MEMBER, _property_names(), word, COLOR_PROPERTY)
+	elif eq == -1:
+		if word.is_empty() and _is_complete_path(left.strip_edges()):
+			_add_candidates(CodeEdit.KIND_PLAIN_TEXT, ASSIGN_OPERATORS, "", COLOR_OPERATOR)
+			prefer_assign = true
+		else:
+			_add_candidates(CodeEdit.KIND_CLASS, _collision_names(), word, COLOR_OBJECT, ".")
 	else:
-		_add_candidates(CodeEdit.KIND_CLASS, _collision_names(), word, COLOR_CANDIDATE_OBJECT)
+		if word.is_empty() and not _expects_value(part):
+			_add_candidates(CodeEdit.KIND_PLAIN_TEXT, VALUE_OPERATORS, "", COLOR_OPERATOR)
+		else:
+			_add_candidates(CodeEdit.KIND_CLASS, _collision_names(), word, COLOR_OBJECT, ".")
 
 	update_code_completion_options(true)
 
+	# 引擎按文字排序，"=" 会排到复合运算符后面；回车默认接受的是列表第一项，
+	# 所以这里把选中项挪回 "="，避免回车就写成 "*="
+	if prefer_assign:
+		_select_option("=")
 
-func _add_candidates(kind: int, texts, filter: String, color: Color) -> void:
+
+func _select_option(insert_text: String) -> void:
+	var options := get_code_completion_options()
+	for i in options.size():
+		if String(options[i]["insert_text"]) == insert_text:
+			set_code_completion_selected_index(i)
+			return
+
+
+## suffix 是接受候选后顺带补上的字符：碰撞体名后面一定是 “.”，所以直接带上
+func _add_candidates(kind: int, texts, filter: String, color: Color, suffix: String = "") -> void:
 	var needle := filter.to_lower()
 	for text in texts:
 		var candidate := String(text)
 		if needle.is_empty() or candidate.to_lower().begins_with(needle):
-			add_code_completion_option(kind, candidate, candidate, color)
+			add_code_completion_option(kind, candidate, candidate + suffix, color)
 
 
 func _property_names() -> Array:
@@ -130,8 +283,18 @@ func _property_names() -> Array:
 
 
 ## 场景里所有碰撞体的节点名（level 组子树里的 CollisionPolygon2D / CollisionShape2D）。
-func _collision_names() -> Array:
+func _collision_names() -> PackedStringArray:
+	if _collision_cache_dirty:
+		_collision_cache = _scan_collision_names()
+		_collision_cache_dirty = false
+	return _collision_cache
+
+
+func _scan_collision_names() -> PackedStringArray:
 	var names := PackedStringArray()
+	if not is_inside_tree():
+		return names
+
 	var level := get_tree().get_first_node_in_group("level")
 	if level == null:
 		return names
@@ -148,6 +311,13 @@ func _collision_names() -> Array:
 	return names
 
 
+func _on_tree_node_changed(node: Node) -> void:
+	if node is CollisionPolygon2D or node is CollisionShape2D:
+		_collision_cache_dirty = true
+		if syntax_highlighter != null:
+			syntax_highlighter.clear_highlighting_cache()
+
+
 ## 光标前正在输入的那个词（字母、数字、下划线）
 func _trailing_word(text: String) -> String:
 	var start := text.length()
@@ -160,6 +330,17 @@ func _trailing_word(text: String) -> String:
 	return text.substr(start)
 
 
+## 光标前是不是刚点完一个 “碰撞体.”（数字后面的点是小数点，不是成员访问）
+func _ends_with_member_access(text: String) -> bool:
+	var trimmed := text.rstrip(" \t")
+	if not trimmed.ends_with("."):
+		return false
+	var owner := _trailing_word(trimmed.substr(0, trimmed.length() - 1))
+	if owner.is_empty():
+		return false
+	return not owner[0].is_valid_int()
+
+
 ## 判断整行是不是已经写完了 “碰撞体.属性”，是的话下一步该补运算符
 func _is_complete_path(text: String) -> bool:
 	var dot := text.find(".")
@@ -170,6 +351,68 @@ func _is_complete_path(text: String) -> bool:
 	var target := text.substr(0, dot).strip_edges()
 	var property := text.substr(dot + 1).strip_edges()
 	return target.is_valid_identifier() and property.is_valid_identifier()
+
+
+## 表达式这一段的末尾是不是等着写一个值（刚写完运算符 / 左括号 / 刚写完等号）
+func _expects_value(text: String) -> bool:
+	var trimmed := text.strip_edges()
+	if trimmed.is_empty():
+		return true
+	var last := trimmed[trimmed.length() - 1]
+	return last == "+" or last == "-" or last == "*" or last == "/" or last == "%" or last == "("
+
+
+func _is_name_start(c: String) -> bool:
+	return c == "_" or (c.is_valid_identifier() and not c.is_valid_int())
+
+
+func _is_name_char(c: String) -> bool:
+	# 名字内部允许数字，但开头不允许，所以这里是 c.is_valid_int() 而不是 _is_name_start
+	return c == "_" or c.is_valid_int() or c.is_valid_identifier()
+
+#endregion
+
+
+#region 侧边栏：点击 / 拖拽插入碰撞体
+
+## 和 CollisionList.DRAG_TYPE 是同一个字符串，拖拽数据靠它认领
+const DRAG_TYPE := "collision_name"
+
+## 侧边栏点一下碰撞体：在光标处补成 “碰撞体.”，紧接着弹属性补齐
+func insert_collision_reference(name: String) -> void:
+	insert_text_at_caret(name + ".")
+	grab_focus()
+	request_code_completion.call_deferred(true)
+
+
+func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
+	return not _dropped_text(data).is_empty()
+
+
+func _drop_data(at_position: Vector2, data: Variant) -> void:
+	var text := _dropped_text(data)
+	if text.is_empty():
+		return
+	# 插在松手的位置，而不是原来光标的位置
+	var caret := get_line_column_at_pos(Vector2i(at_position))
+	set_caret_line(caret.x)
+	set_caret_column(caret.y)
+	insert_text_at_caret(text)
+	grab_focus()
+	request_code_completion.call_deferred(true)
+
+
+## 侧边栏拖过来的是 {type: DRAG_TYPE, name: ...}，补成 “碰撞体.”；
+## 别处拖来的纯文本原样插入，不去动编辑器原本就能接收的文本拖动。
+func _dropped_text(data: Variant) -> String:
+	if data is Dictionary:
+		var payload := data as Dictionary
+		if String(payload.get("type", "")) == DRAG_TYPE:
+			return String(payload.get("name", "")) + "."
+		return ""
+	if typeof(data) == TYPE_STRING:
+		return String(data)
+	return ""
 
 #endregion
 
@@ -196,25 +439,6 @@ func _style_scrollbars() -> void:
 		bar.add_theme_stylebox_override("grabber", grabber)
 		bar.add_theme_stylebox_override("grabber_highlight", grabber_hover)
 		bar.add_theme_stylebox_override("grabber_pressed", grabber_hover)
-
-
-func _setup_highlighter() -> void:
-	var highlighter := CodeHighlighter.new()
-	highlighter.number_color = COLOR_NUMBER
-	highlighter.symbol_color = COLOR_SYMBOL
-	highlighter.function_color = COLOR_FUNCTION
-	highlighter.member_variable_color = COLOR_MEMBER
-
-	for keyword in KEYWORDS:
-		highlighter.add_keyword_color(keyword, COLOR_KEYWORD)
-
-	# 行注释：# 到行尾（line_only = true）
-	highlighter.add_color_region("#", "", COLOR_COMMENT, true)
-	# 字符串
-	highlighter.add_color_region("\"", "\"", COLOR_STRING)
-	highlighter.add_color_region("'", "'", COLOR_STRING)
-
-	syntax_highlighter = highlighter
 
 
 func _refresh_status() -> void:

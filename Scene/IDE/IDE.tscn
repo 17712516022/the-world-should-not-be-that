@@ -113,7 +113,7 @@ text = "这个世界不应该是这样的 — Player.gd — 代码编辑器"
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Compile" type="Button" parent="Layout/TitleBar/Margin/Row"]
+[node name="Compile" type="Button" parent="Layout/TitleBar/Margin/Row" unique_id=914905164]
 custom_minimum_size = Vector2(56, 22)
 layout_mode = 2
 size_flags_vertical = 4
@@ -135,14 +135,14 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.75, 0.75, 0.75, 1)
 text = "×"
 
-[node name="Body" type="HBoxContainer" parent="Layout" unique_id=1865414366]
+[node name="Body" type="VBoxContainer" parent="Layout" unique_id=1865414366]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 0
 
 [node name="MainArea" type="VBoxContainer" parent="Layout/Body" unique_id=137480073]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 0
 
 [node name="CodeArea" type="PanelContainer" parent="Layout/Body/MainArea" unique_id=805540748]
@@ -168,38 +168,16 @@ theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("SB_editor")
 theme_override_styles/focus = SubResource("SB_empty")
 theme_override_colors/line_number_color = Color(0.45, 0.45, 0.45, 1)
-text = "class_name Player extends CharacterBody2D
-
-@onready var player_data: PlayerData = %PlayerData
-@onready var player_state_machine: PlayerStateMachine = %PlayerStateMachine
-
-func _ready() -> void:
-    SetUp()
-
-func _physics_process(delta: float) -> void:
-    _apply_gravity(PlayerDataManager.get_gravity(player_data, get_gravity()), delta)
-    _apply_player(delta)
-    move_and_slide()
-    # 状态机放在 move_and_slide() 之后，读到的才是本帧结果
-    player_state_machine.physics_process(delta)
-
-func _unhandled_input(event: InputEvent) -> void:
-    player_state_machine.unhandled_input(event)
-
-func _apply_gravity(gravity: Vector2, delta: float) -> void:
-    if not is_on_floor():
-        velocity += gravity * delta"
+placeholder_text = "碰撞体.属性 = 表达式    # 一行一条，例如 GroundCollisionShape.position_y += 10"
 scroll_smooth = true
 highlight_current_line = true
 gutters_draw_line_numbers = true
 gutters_line_numbers_min_digits = 2
 indent_use_spaces = true
-indent_automatic = true
-auto_brace_completion_enabled = true
 script = ExtResource("1_ide")
 
 [node name="Sidebar" type="PanelContainer" parent="Layout/Body" unique_id=672684062]
-custom_minimum_size = Vector2(262, 0)
+custom_minimum_size = Vector2(0, 180)
 layout_mode = 2
 theme_override_styles/panel = SubResource("SB_sidebar")
 
@@ -221,7 +199,7 @@ layout_mode = 2
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.72, 0.72, 1)
 theme_override_font_sizes/font_size = 12
-text = "资源管理器"
+text = "所有碰撞体"
 
 [node name="Spacer" type="Control" parent="Layout/Body/Sidebar/SidebarLayout/HeaderMargin/HeaderRow" unique_id=1901695901]
 layout_mode = 2
@@ -246,7 +224,7 @@ theme_override_colors/font_placeholder_color = Color(0.48, 0.48, 0.48, 1)
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("SB_search")
 theme_override_styles/focus = SubResource("SB_search")
-placeholder_text = "搜索文件"
+placeholder_text = "搜索碰撞体"
 
 [node name="TreeMargin" type="MarginContainer" parent="Layout/Body/Sidebar/SidebarLayout" unique_id=901663313]
 layout_mode = 2
