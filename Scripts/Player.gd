@@ -3,6 +3,11 @@ class_name Player extends CharacterBody2D
 @onready var player_data: PlayerData = %PlayerData
 @onready var player_state_machine : PlayerStateMachine = %PlayerStateMachine
 
+## 土狼时间还剩多少秒：站在地上时一直是满的，离开地面后才开始倒数
+var _coyote_left : float = 0.0
+## 跳跃缓冲还剩多少秒：按下跳跃时灌满，之后倒数
+var _jump_buffer_left : float = 0.0
+
 func _ready() -> void:
 	SetUp()
 
@@ -12,6 +17,7 @@ func SetUp() -> void:
 
 func _physics_process(delta: float) -> void:
 	_apply_gravity(PlayerDataManager.get_gravity(player_data, get_gravity()), delta)
+	_update_jump_windows(delta)
 	_apply_player(delta)
 	move_and_slide()
 	# 状态机放在 move_and_slide() 之后 —— 状态里读到的 is_on_floor() 才是本帧结果
@@ -47,11 +53,29 @@ func _apply_gravity(gravity : Vector2, delta : float) -> void:
 	if not is_on_floor():
 		velocity += gravity * delta
 
-# 跳跃：站在地上按一下才起跳（土狼时间/跳跃缓冲按共识删掉了）
+## 土狼时间 / 跳跃缓冲的计时都在这里推进，_player_jump() 只看结果。
+## 用的 is_on_floor() 是上一帧 move_and_slide() 的结果，和起跳判断保持同一份。
+func _update_jump_windows(delta : float) -> void:
+	if is_on_floor():
+		_coyote_left = PlayerDataManager.get_coyote_time(player_data)
+	else:
+		_coyote_left = maxf(_coyote_left - delta, 0.0)
+
+	if wants_jump():
+		_jump_buffer_left = PlayerDataManager.get_jump_buffer_time(player_data)
+	else:
+		_jump_buffer_left = maxf(_jump_buffer_left - delta, 0.0)
+
+## 起跳：站在地上，或者刚离开地面还在土狼窗口里。
+## 跳跃键可以提前按（缓冲），落地那一帧就会起跳。起跳后两个窗口都清空，防止连跳。
 func _player_jump() -> void:
-	if not is_on_floor() or not wants_jump():
+	if _jump_buffer_left <= 0.0:
+		return
+	if not is_on_floor() and _coyote_left <= 0.0:
 		return
 	velocity.y = PlayerDataManager.get_jump_velocity(player_data)
+	_jump_buffer_left = 0.0
+	_coyote_left = 0.0
 
 func _apply_player(delta : float) -> void:
 	_player_move(delta)

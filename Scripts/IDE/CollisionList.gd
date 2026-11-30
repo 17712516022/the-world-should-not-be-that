@@ -1,11 +1,11 @@
 class_name CollisionList extends VBoxContainer
 
-## 侧边栏的碰撞体列表：运行时扫描 level 组里的碰撞体节点，列出代码里能直接写的名字。
+## 侧边栏的碰撞体列表：运行时扫描 level 组里的物件，列出代码里能直接写的路径 <物件名>.collision。
 ## 场景里那些静态的假文件树只是占位，进游戏后会被这份真实列表替换。
 ##
 ## 三种用法：
-##   - 点一下某一行：在代码区光标处补成 “碰撞体.”，同时在子视口里把它和父节点框出来
-##   - 按住拖到代码区：在松手的位置插入 “碰撞体.”
+##   - 点一下某一行：在代码区光标处补成 “物件.collision.”，同时在子视口里把它和父节点框出来
+##   - 按住拖到代码区：在松手的位置插入 “物件.collision.”
 ##   - 上面的搜索框：按名字过滤这个列表
 
 const ROW_HEIGHT := 22
@@ -125,9 +125,9 @@ func _ready() -> void:
 	refresh.call_deferred()
 
 
-## 场景里后来才加进来的碰撞体也要能出现在列表里
+## 场景里后来才加进来的物件 / 碰撞体也要能出现在列表里
 func _on_node_added(node: Node) -> void:
-	if node is CollisionPolygon2D or node is CollisionShape2D:
+	if node is CollisionPolygon2D or node is CollisionShape2D or CodeRunner.collision_of(node) != null:
 		queue_refresh()
 
 
@@ -218,25 +218,13 @@ func refresh() -> void:
 		_add_collision_row(name)
 
 
-## 和自动补齐、编译器用的是同一套规则：level 组子树里的 CollisionPolygon2D / CollisionShape2D。
-## 同名只取第一个：语句是按名字写的，重名本来就有歧义。
+## 和自动补齐、编译器用的是同一套规则：level 组子树里“带碰撞体子节点的物件”，
+## 名字取成 <物件名>.collision。重名（两个物件同名）只取第一个：语句是按路径写的，重名本来就有歧义。
 func _scan_colliders() -> Dictionary:
-	var found := {}
 	var level := get_tree().get_first_node_in_group("level")
 	if level == null:
-		return found
-
-	var pending: Array[Node] = [level]
-	while not pending.is_empty():
-		var node: Node = pending.pop_back()
-		if node is CollisionPolygon2D or node is CollisionShape2D:
-			var name := String(node.name)
-			if not found.has(name):
-				found[name] = node
-		for child in node.get_children():
-			pending.append(child)
-
-	return found
+		return {}
+	return CodeRunner.find_collisions(level)
 
 
 func _add_collision_row(name: String) -> void:

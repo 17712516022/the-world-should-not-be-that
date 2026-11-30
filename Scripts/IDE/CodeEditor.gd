@@ -2,14 +2,14 @@ class_name CodeEditor
 extends CodeEdit
 
 ## IDE 里唯一的语句就是赋值（一行一条）：
-##     碰撞体.属性 = 表达式        （= += -= *= /=，右边是纯算术）
-## 编辑器只服务这一种语法：着色按 碰撞体 / 属性 / 运算符 / 数字 分色，
+##     物件.collision.属性 = 表达式   （= += -= *= /=，右边是纯算术）
+## 编辑器只服务这一种语法：着色按 物件 / collision / 属性 / 运算符 / 数字 分色，
 ## 补齐只补这条语句的下一段，语句里不可能出现的字符（引号、冒号、大括号、@、; ……）在输入层就被吃掉。
 
 ## 语句里可能出现的字符；不在这里的按键直接吞掉，写不出第二种语句
 const ALLOWED_CHARS := " \t\r\nABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.+-*/%()=#"
 
-## 左边的 碰撞体.属性 写完之后补赋值运算符
+## 左边的 物件.collision.属性 写完之后补赋值运算符
 const ASSIGN_OPERATORS: Array[String] = ["=", "+=", "-=", "*=", "/="]
 
 ## 表达式里写完一个值之后补算术运算符
@@ -179,27 +179,40 @@ func _colorize_number(line: String, start: int, colors: Dictionary) -> int:
 	return i
 
 
-## 名字：写成 碰撞体.属性 才上色（碰撞体名、属性名任一不认识就标红）。
+## 名字：写成 物件.collision.属性 才上色（物件、collision、属性任一不认识就标红）。
 ## 单独一个词在语法里没有位置，正在输入时先不标红，避免每敲一个字就闪。
 func _colorize_name(line: String, start: int, names: PackedStringArray, properties: Dictionary, colors: Dictionary) -> int:
 	var i := start
-	while i < line.length() and _is_name_char(line[i]):
-		i += 1
-	var name := line.substr(start, i - start)
+	var segments := PackedStringArray()
+	var starts: Array[int] = []
 
-	if i >= line.length() or line[i] != ".":
+	while i < line.length() and _is_name_char(line[i]):
+		var segment_start := i
+		while i < line.length() and _is_name_char(line[i]):
+			i += 1
+		segments.append(line.substr(segment_start, i - segment_start))
+		starts.append(segment_start)
+		if i < line.length() and line[i] == "." and i + 1 < line.length() and _is_name_start(line[i + 1]):
+			colors[i] = {"color": COLOR_OPERATOR}
+			i += 1
+			continue
+		break
+
+	# 只有一个词（还没打点）时不判断对错，等打完整个路径再说
+	if segments.size() < 2:
 		return i
 
-	colors[start] = {"color": COLOR_OBJECT if names.has(name) else COLOR_ERROR}
-	colors[i] = {"color": COLOR_OPERATOR}
-	i += 1
-
-	var property_start := i
-	while i < line.length() and _is_name_char(line[i]):
-		i += 1
-	if i > property_start:
-		var property := line.substr(property_start, i - property_start)
-		colors[property_start] = {"color": COLOR_PROPERTY if properties.has(property) else COLOR_ERROR}
+	var object_exists := names.has(segments[0] + "." + CodeRunner.MEMBER)
+	var member_ok := object_exists and segments.size() >= 2 and segments[1] == CodeRunner.MEMBER
+	for k in segments.size():
+		var color := COLOR_ERROR
+		if k == 0 and object_exists:
+			color = COLOR_OBJECT
+		elif k == 1 and member_ok:
+			color = COLOR_OBJECT
+		elif k == 2 and member_ok and properties.has(segments[2]):
+			color = COLOR_PROPERTY
+		colors[starts[k]] = {"color": color}
 	return i
 
 
@@ -222,8 +235,8 @@ func _setup_code_completion() -> void:
 
 
 ## 补齐只跟着这一条语句走：
-##   左边   碰撞体 → 点后面补属性 → 整条路径写完补赋值运算符
-##   右边   该写值时补碰撞体（引用别的值）→ 写完一个值补算术运算符 → 点后面补属性
+##   左边   物件 → 点后面补 collision → 点后面补属性 → 整条路径写完补赋值运算符
+##   右边   该写值时补碰撞体路径（引用别的值）→ 写完一个值补算术运算符 → 点后面补属性
 func _on_code_completion_requested() -> void:
 	var before := get_line(get_caret_line()).substr(0, get_caret_column())
 
@@ -240,7 +253,13 @@ func _on_code_completion_requested() -> void:
 	var prefer_assign := false
 
 	if _ends_with_member_access(head):
-		_add_candidates(CodeEdit.KIND_MEMBER, _property_names(), word, COLOR_PROPERTY)
+		var chain := _chain_before_dot(head)
+		if chain.size() == 1 and _is_object(chain[0]):
+			# Wall_1.| → collision
+			_add_candidates(CodeEdit.KIND_MEMBER, [CodeRunner.MEMBER], word, COLOR_OBJECT, ".")
+		elif chain.size() == 2 and chain[1] == CodeRunner.MEMBER and _is_object(chain[0]):
+			# Wall_1.collision.| → 属性
+			_add_candidates(CodeEdit.KIND_MEMBER, _property_names(), word, COLOR_PROPERTY)
 	elif eq == -1:
 		if word.is_empty() and _is_complete_path(left.strip_edges()):
 			_add_candidates(CodeEdit.KIND_PLAIN_TEXT, ASSIGN_OPERATORS, "", COLOR_OPERATOR)
@@ -269,7 +288,7 @@ func _select_option(insert_text: String) -> void:
 			return
 
 
-## suffix 是接受候选后顺带补上的字符：碰撞体名后面一定是 “.”，所以直接带上
+## suffix 是接受候选后顺带补上的字符：碰撞体路径后面一定是 “.”，所以直接带上
 func _add_candidates(kind: int, texts, filter: String, color: Color, suffix: String = "") -> void:
 	var needle := filter.to_lower()
 	for text in texts:
@@ -282,7 +301,7 @@ func _property_names() -> Array:
 	return _compiler.map.keys()
 
 
-## 场景里所有碰撞体的节点名（level 组子树里的 CollisionPolygon2D / CollisionShape2D）。
+## 场景里所有可编程碰撞体的路径（<物件名>.collision），和侧边栏、执行器共用一份扫描。
 func _collision_names() -> PackedStringArray:
 	if _collision_cache_dirty:
 		_collision_cache = _scan_collision_names()
@@ -299,20 +318,19 @@ func _scan_collision_names() -> PackedStringArray:
 	if level == null:
 		return names
 
-	var pending: Array[Node] = [level]
-	while not pending.is_empty():
-		var node: Node = pending.pop_back()
-		if node is CollisionPolygon2D or node is CollisionShape2D:
-			names.append(String(node.name))
-		for child in node.get_children():
-			pending.append(child)
-
+	for key in CodeRunner.find_collisions(level).keys():
+		names.append(String(key))
 	names.sort()
 	return names
 
 
+## 这个名字是不是场景里的物件（<名字>.collision 在列表里）
+func _is_object(name: String) -> bool:
+	return _collision_names().has(name + "." + CodeRunner.MEMBER)
+
+
 func _on_tree_node_changed(node: Node) -> void:
-	if node is CollisionPolygon2D or node is CollisionShape2D:
+	if node is CollisionPolygon2D or node is CollisionShape2D or CodeRunner.collision_of(node) != null:
 		_collision_cache_dirty = true
 		if syntax_highlighter != null:
 			syntax_highlighter.clear_highlighting_cache()
@@ -330,7 +348,7 @@ func _trailing_word(text: String) -> String:
 	return text.substr(start)
 
 
-## 光标前是不是刚点完一个 “碰撞体.”（数字后面的点是小数点，不是成员访问）
+## 光标前是不是刚点完一个 “物件.collision.”（数字后面的点是小数点，不是成员访问）
 func _ends_with_member_access(text: String) -> bool:
 	var trimmed := text.rstrip(" \t")
 	if not trimmed.ends_with("."):
@@ -341,16 +359,36 @@ func _ends_with_member_access(text: String) -> bool:
 	return not owner[0].is_valid_int()
 
 
-## 判断整行是不是已经写完了 “碰撞体.属性”，是的话下一步该补运算符
+## head 末尾那串 物件.collision 的每一段（head 以 “.” 结尾）
+func _chain_before_dot(head: String) -> PackedStringArray:
+	var trimmed := head.rstrip(" \t")
+	if trimmed.ends_with("."):
+		trimmed = trimmed.substr(0, trimmed.length() - 1)
+	var segments := PackedStringArray()
+	var i := trimmed.length()
+	while i > 0:
+		var segment_end := i
+		while i > 0 and _is_name_char(trimmed[i - 1]):
+			i -= 1
+		if i == segment_end:
+			break
+		segments.insert(0, trimmed.substr(i, segment_end - i))
+		if i > 0 and trimmed[i - 1] == ".":
+			i -= 1
+			continue
+		break
+	return segments
+
+
+## 判断整行是不是已经写完了 物件.collision.属性，是的话下一步该补运算符
 func _is_complete_path(text: String) -> bool:
-	var dot := text.find(".")
-	if dot <= 0 or dot == text.length() - 1:
+	var parts := text.split(".", false)
+	if parts.size() != 3:
 		return false
-	if text.find(".", dot + 1) != -1:
-		return false
-	var target := text.substr(0, dot).strip_edges()
-	var property := text.substr(dot + 1).strip_edges()
-	return target.is_valid_identifier() and property.is_valid_identifier()
+	for part in parts:
+		if not part.strip_edges().is_valid_identifier():
+			return false
+	return parts[1] == CodeRunner.MEMBER and _is_object(parts[0]) and _compiler.map.has(parts[2])
 
 
 ## 表达式这一段的末尾是不是等着写一个值（刚写完运算符 / 左括号 / 刚写完等号）
@@ -378,7 +416,7 @@ func _is_name_char(c: String) -> bool:
 ## 和 CollisionList.DRAG_TYPE 是同一个字符串，拖拽数据靠它认领
 const DRAG_TYPE := "collision_name"
 
-## 侧边栏点一下碰撞体：在光标处补成 “碰撞体.”，紧接着弹属性补齐
+## 侧边栏点一下碰撞体：在光标处补成 “物件.collision.”，紧接着弹属性补齐
 func insert_collision_reference(name: String) -> void:
 	insert_text_at_caret(name + ".")
 	grab_focus()

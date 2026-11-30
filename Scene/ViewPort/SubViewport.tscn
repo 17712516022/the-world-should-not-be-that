@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://d3eylbyb7h8ef"]
 
-[ext_resource type="PackedScene" uid="uid://6v6ne6h0ljlu" path="res://Scene/Level/level0.tscn" id="1_4dgpf"]
+[ext_resource type="PackedScene" uid="uid://be3sg4xc8j3vy" path="res://Scene/Level/level2.tscn" id="1_4dgpf"]
 [ext_resource type="Script" uid="uid://brfvhbv1o7bvq" path="res://Scripts/ViewPort/ExitButton.gd" id="3_exit"]
+[ext_resource type="Script" path="res://Scripts/ViewPort/Ruler.gd" id="4_ruler"]
 
 [node name="ViewportBackdrop" type="PanelContainer" unique_id=663588276]
 anchors_preset = 6
@@ -24,17 +25,27 @@ handle_input_locally = false
 size = Vector2i(824, 435)
 render_target_update_mode = 4
 
-[node name="level" parent="ViewportFrame/SubViewport" unique_id=535829595 instance=ExtResource("1_4dgpf")]
+[node name="level" parent="ViewportFrame/SubViewport" unique_id=1755004451 instance=ExtResource("1_4dgpf")]
 
 [node name="UI" type="Control" parent="." unique_id=1604846261]
 layout_mode = 2
 mouse_filter = 2
 
+[node name="Ruler" type="Control" parent="UI" unique_id=1543058572]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_ruler")
+
 [node name="ExitButton" type="Button" parent="UI" unique_id=326468004]
 layout_mode = 1
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 72.0
-offset_bottom = 36.0
+offset_left = 30.0
+offset_top = 30.0
+offset_right = 94.0
+offset_bottom = 58.0
 text = "退出"
 script = ExtResource("3_exit")

@@ -8,6 +8,10 @@ extends CollisionPolygon2D
 ## 描边宽度，单位像素。
 @export var outline_width : float = 2.0
 
+## 规则语言能不能改这个碰撞体。
+## 侧边栏只会列出勾上的碰撞体，代码里也只能写这些；出口默认不勾，改不了。
+@export var modiferable : bool = false
+
 ## 上一帧的顶点，用来发现 polygon 被改了（原生属性没有 changed 信号）
 var _last_polygon : PackedVector2Array = PackedVector2Array()
 var _last_build_mode : int = CollisionPolygon2D.BUILD_SOLIDS

@@ -21,6 +21,16 @@ func get_jump_velocity(player_data : PlayerData) -> float:
 	return player_data.jump_force
 
 
+# 离开地面后还能起跳的宽限时间（秒）
+func get_coyote_time(player_data : PlayerData) -> float:
+	return player_data.coyote_time
+
+
+# 落地前提前按跳的缓冲时间（秒）
+func get_jump_buffer_time(player_data : PlayerData) -> float:
+	return player_data.jump_buffer_time
+
+
 # 以后要加重量、气球之类的重力修正，只改这里
 func get_gravity(player_data : PlayerData, base_gravity : Vector2) -> Vector2:
 	return base_gravity

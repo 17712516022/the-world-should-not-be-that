@@ -168,7 +168,7 @@ theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("SB_editor")
 theme_override_styles/focus = SubResource("SB_empty")
 theme_override_colors/line_number_color = Color(0.45, 0.45, 0.45, 1)
-placeholder_text = "碰撞体.属性 = 表达式    # 一行一条，例如 GroundCollisionShape.position_y += 10"
+placeholder_text = "物件.collision.属性 = 表达式    # 一行一条，例如 Wall_1.collision.position_y += 10"
 scroll_smooth = true
 highlight_current_line = true
 gutters_draw_line_numbers = true

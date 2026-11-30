@@ -1,18 +1,19 @@
 class_name CodeCompiler extends Node
 
-## 代码编译器：把文本编译成一组“碰撞体.属性 = 数值”的赋值。
+## 代码编译器：把文本编译成一组“物件.collision.属性 = 数值”的赋值。
 ##
 ## 语法（V1）：一行一条语句，形如
-##   GroundCollision_1.position_x += 5
-##   WallCollision_2.scale_x = GroundCollision_1.scale_x * 2
+##   Wall_1.collision.position_x += 5
+##   Wall_2.collision.scale_x = Ground_1.collision.scale_x * 2
 ##
-##   - 左边固定是 <碰撞体名>.<属性>，碰撞体名就是场景里碰撞体节点的名字
+##   - 左边固定是 <物件名>.collision.<属性>，物件名就是关卡里那个实例的节点名
+##     （Ground_1 / Wall_2 / Exit_1 / Player），collision 固定是这一个字面量
 ##   - 属性只能是 map 的键：scale_x / scale_y / position_x / position_y / rotation
 ##   - 运算符 = += -= *= /=，右边是纯算术表达式
-##   - 右边的任意 碰撞体.属性 都当值引用，取的是“当前值”
+##   - 右边的任意 <物件>.collision.<属性> 都当值引用，取的是“当前值”
 ##   - # 到行尾是注释，空行跳过；一行报错只跳过这一行，其余行继续
 ##
-## 编译期就把 += 之类算成最终值，产物是 <碰撞体, 属性, 数值, 行号>，
+## 编译期就把 += 之类算成最终值，产物是 <碰撞体路径, 属性, 数值, 行号>，
 ## 运行时只剩“把值写到节点上”，由 CodeRunner 完成。
 
 ## 属性 -> 碰撞体节点上的属性路径（: 表示子属性，比如 scale:x）。
@@ -65,10 +66,10 @@ func _compile_line(raw_line: String, line_no: int, values: Dictionary, result: D
 
 	var eq := line.find("=")
 	if eq == -1:
-		_error(result, line_no, _first_column(line), "缺少赋值运算符，每行要写成 碰撞体.属性 = 表达式")
+		_error(result, line_no, _first_column(line), "缺少赋值运算符，每行要写成 物件.collision.属性 = 表达式")
 		return
 
-	# = += -= *= /=
+	# = += -= *= /=, 复合运算符的 = 号前一位是 + - * /
 	var op := "="
 	var left_text := line.substr(0, eq)
 	if eq > 0:
@@ -78,18 +79,16 @@ func _compile_line(raw_line: String, line_no: int, values: Dictionary, result: D
 			left_text = line.substr(0, eq - 1)
 	var op_column := eq + 1 if op == "=" else eq
 
-	var dot := left_text.find(".")
+	# 左边最后一段是属性，前面的整条点链是碰撞体路径（Wall_1.collision）
+	var dot := left_text.rfind(".")
 	if dot == -1:
-		_error(result, line_no, _first_column(left_text), "左边要写成 碰撞体.属性，比如 GroundCollision_1.position_x")
-		return
-	if left_text.find(".", dot + 1) != -1:
-		_error(result, line_no, _first_column(left_text), "左边只能有一个 “.”，只能是 碰撞体.属性")
+		_error(result, line_no, _first_column(left_text), "左边要写成 物件.collision.属性，比如 Wall_1.collision.position_x")
 		return
 
 	var target := left_text.substr(0, dot).strip_edges()
 	var property := left_text.substr(dot + 1).strip_edges()
 	if target.is_empty():
-		_error(result, line_no, _first_column(left_text), "“.” 左边缺少碰撞体名字")
+		_error(result, line_no, _first_column(left_text), "“.” 左边缺少物件名")
 		return
 	if property.is_empty():
 		_error(result, line_no, dot + 2, "“.” 右边缺少属性名")
@@ -185,26 +184,29 @@ func _lex(text: String, base_column: int) -> Array:
 				tokens.append({"t": "bad", "v": 0.0, "col": column, "text": literal})
 			continue
 
-		# 名字，或者 名字.属性
+		# 名字，或 物件.collision.属性 这样的点链
 		if _is_name_start(c):
-			var start := i
-			while i < text.length() and _is_name_char(text[i]):
-				i += 1
-			var first := text.substr(start, i - start)
-			if i + 1 < text.length() and text[i] == "." and _is_name_start(text[i + 1]):
-				i += 1
-				var property_start := i
+			var segments := PackedStringArray()
+			while true:
+				var segment_start := i
 				while i < text.length() and _is_name_char(text[i]):
 					i += 1
-				var property := text.substr(property_start, i - property_start)
+				segments.append(text.substr(segment_start, i - segment_start))
+				if i + 1 < text.length() and text[i] == "." and _is_name_start(text[i + 1]):
+					i += 1
+					continue
+				break
+			if segments.size() >= 2:
+				var property := segments[segments.size() - 1]
+				var target := ".".join(segments.slice(0, segments.size() - 1))
 				tokens.append({
 					"t": "member",
-					"v": {"target": first, "property": property},
+					"v": {"target": target, "property": property},
 					"col": column,
-					"text": first + "." + property,
+					"text": target + "." + property,
 				})
 			else:
-				tokens.append({"t": "name", "v": first, "col": column, "text": first})
+				tokens.append({"t": "name", "v": segments[0], "col": column, "text": segments[0]})
 			continue
 
 		if c == "+" or c == "-" or c == "*" or c == "/" or c == "%":
@@ -318,7 +320,7 @@ func _parse_primary() -> Variant:
 				return null
 			return float((_values[target] as Dictionary).get(property, 0.0))
 		"name":
-			_fail(token["col"], "引用属性要写成 碰撞体.属性，“%s” 后面缺少 “.属性”" % token["text"])
+			_fail(token["col"], "引用属性要写成 物件.collision.属性，“%s” 后面缺少 “.属性”" % token["text"])
 			return null
 		"(":
 			_next()

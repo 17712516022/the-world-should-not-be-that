@@ -12,6 +12,7 @@ texture = ExtResource("2_nafsw")
 
 [node name="WallCollisionShape" parent="." unique_id=112221716 instance=ExtResource("2_shape")]
 unique_name_in_owner = true
+modiferable = true
 position = Vector2(-177.1875, 4.0435276)
 scale = Vector2(4.921875, 7.087053)
 polygon = PackedVector2Array(23.403175, -9.460001, 48.596825, -9.460001, 48.596825, 8.318899, 23.403175, 8.318899)

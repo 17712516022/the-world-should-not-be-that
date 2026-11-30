@@ -52,6 +52,7 @@ metadata/_custom_type_script = "uid://cox1vhd8tsw3"
 texture = ExtResource("10_liw1m")
 
 [node name="PlayerCollisionShape" parent="." unique_id=1783321643 instance=ExtResource("9_g1hv4")]
+modiferable = true
 polygon = PackedVector2Array(61, -62, 61, 65, -62, 64, -63, -62)
 fill_color = Color(1, 0.64705884, 0.16470589, 0.39215687)
 outline_color = Color(0.827451, 0.4509804, 0, 1)

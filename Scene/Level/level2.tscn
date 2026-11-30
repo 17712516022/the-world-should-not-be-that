@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://be3sg4xc8j3vy"]
+
+[ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_ground"]
+[ext_resource type="PackedScene" uid="uid://5yqglrjsanu2" path="res://Scene/Props/Wall.tscn" id="3_wall"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="4_exit"]
+
+[node name="level" type="Node2D" unique_id=1755004451]
+
+[node name="Player" parent="." unique_id=840496344 instance=ExtResource("1_player")]
+position = Vector2(-400, -64)
+
+[node name="Ground_1" parent="." unique_id=1999628161 instance=ExtResource("2_ground")]
+position = Vector2(0, 12)
+scale = Vector2(3.2, 1)
+
+[node name="Wall_1" parent="." unique_id=1734564506 instance=ExtResource("3_wall")]
+position = Vector2(-50, -64)
+
+[node name="Sprite2D" parent="Wall_1" index="0"]
+visible = false
+
+[node name="Exit_1" parent="." unique_id=801075533 instance=ExtResource("4_exit")]
+position = Vector2(380, -64)

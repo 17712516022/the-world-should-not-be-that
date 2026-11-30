@@ -8,8 +8,8 @@
 
 [node name="Player" parent="." unique_id=840496344 instance=ExtResource("1_eya81")]
 
-[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("2_l68km")]
+[node name="Ground_1" parent="." unique_id=1999628161 instance=ExtResource("2_l68km")]
 position = Vector2(-41, 105)
 
-[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("3_l68km")]
+[node name="Exit_1" parent="." unique_id=801075533 instance=ExtResource("3_l68km")]
 position = Vector2(169, 27)

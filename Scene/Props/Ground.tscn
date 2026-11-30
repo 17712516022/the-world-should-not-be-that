@@ -14,6 +14,7 @@ texture = ExtResource("3_yolws")
 
 [node name="GroundCollisionShape" parent="." unique_id=1883833289 instance=ExtResource("2_shape")]
 unique_name_in_owner = true
+modiferable = true
 position = Vector2(-163.09999, -48.5)
 polygon = PackedVector2Array(389, 36, 389, 61, -64, 61, -63, 36)
 fill_color = Color(0.36078432, 0.8509804, 0.5019608, 0.39215687)
