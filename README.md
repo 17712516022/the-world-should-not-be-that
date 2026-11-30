@@ -10,7 +10,7 @@
 
 ## 当前进度
 
-概念阶段。已有**角色控制原型**和**关卡物件**两套基础，核心机制（渲染体与碰撞体错位、可编辑的碰撞规则）尚未开始实现。
+概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础，核心机制（渲染体与碰撞体错位、可编辑的碰撞规则）尚未开始实现。
 
 **角色**
 
@@ -38,16 +38,37 @@
 | --- | --- |
 | `Scripts/AutoLoad/EventBus.gd` | 全局信号总线，目前有 `player_enter_exit` |
 | `Scripts/CollisionShape.gd` | 碰撞多边形的填充 / 描边绘制 |
-| `Scene/test.tscn` | 当前主场景 |
+| `Scene/test.tscn` | 当前主场景，只负责实例化子视口场景 |
+
+**视口**
+
+| 内容 | 说明 |
+| --- | --- |
+| `Scene/ViewPort/SubViewport.tscn` | 子视口：玩家、地面、`Camera2D` 都跑在 `SubViewport` 里，`SubViewportContainer` 把画面贴到大视口右侧（824×435） |
+| `Scene/Player.tscn` 的 `Camera2D` | 挂在玩家下面，`position_smoothing` 跟随 |
+| `Scene/test.tscn` | 主场景：一个 `Node2D` + 子视口场景实例 |
+
+**IDE 界面**
+
+| 内容 | 说明 |
+| --- | --- |
+| `Scene/IDE/IDE.tscn` | IDE 界面原型：标题栏 / 菜单栏 / 文件树 / 标签页 / 代码区 / 状态栏 |
+| `Scripts/IDE/CodeEditor.gd` | 代码编辑器行为：GDScript 着色、自动缩进、自动取焦、行列回写状态栏 |
 
 ## 运行
 
 用 **Godot 4.7（.NET 版）** 打开本目录，按 `F5`。主场景是 `Scene/test.tscn`。
 
+单独看 IDE 界面：在编辑器里打开 `Scene/IDE/IDE.tscn` 按 `F6`，代码区可以直接打字。
+
 命令行：
 
 ```bash
+# 主场景
 godot --path .
+
+# 只跑 IDE 界面
+godot --path . res://Scene/IDE/IDE.tscn
 ```
 
 ## 目录结构
@@ -56,6 +77,8 @@ godot --path .
 Docs/              设计文档
 Scene/             场景
   Props/           地面 / 墙壁 / 出口等物件场景
+  ViewPort/        子视口场景（SubViewportContainer + SubViewport）
+  IDE/             IDE 界面场景
   Player.tscn      玩家
   CollisionShape.tscn  共享碰撞体场景
   test.tscn        当前主场景
@@ -63,6 +86,7 @@ Scripts/
   AutoLoad/        自动加载：KeysUnit、PlayerDataManager、EventBus
   Props/           物件脚本（Ground / Wall / Exit）
   StateMachine/    玩家状态机
+  IDE/             IDE 相关脚本（CodeEditor）
   Player.gd        玩家控制
   PlayerData.gd    玩家数值
   CollisionShape.gd 碰撞多边形绘制
@@ -86,6 +110,17 @@ project.godot      工程配置（输入映射、自动加载、渲染设置）
 
 - 状态机：一个状态 = `PlayerStateMachine` 下的一个子节点，在检查器里把 `state` 选成对应枚举值即可，切换只发信号。
 - `physics_process` 里先 `move_and_slide()` 再跑状态机，这样状态读到的 `is_on_floor()` 是当帧结果。
+
+**子视口**
+
+- `SubViewport` 是独立的 `World2D`：玩家、地面、相机必须放在同一个 `SubViewport` 里，只把玩家拖进去而地面留在外面会直接掉穿。
+- 相机挂在 `Player/Camera2D`，`SubViewport.size` 就是相机的可视范围；想改取景调 `zoom` 或改视口尺寸。
+- 容器 `stretch = true` 时子视口尺寸跟容器走，不要手填 `SubViewport.size`。
+
+**IDE 界面**
+
+- 代码区是真正的 `CodeEdit`：视觉（字体、行距、行号、当前行高亮）配在场景里，行为（着色、自动取焦、状态栏行列）在 `Scripts/IDE/CodeEditor.gd`。
+- 文件树和标签页目前是静态排版，还没接真实文件；`+` 按钮也只是摆设。
 
 **版本管理**
 

@@ -34,5 +34,11 @@ obj/
 .DS_Store
 Thumbs.db
 desktop.ini
+*.swp
+*.swo
+
+# Office / WPS 打开文档时产生的临时锁文件（Docs/ 里放了 .docx）
+~$*
+.fuse_hidden*
 
 # 注意：*.gd.uid 需要提交（Godot 4.4+ 靠它保持资源引用稳定），不要加进忽略列表
