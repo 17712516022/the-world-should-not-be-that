@@ -19,8 +19,12 @@ export/
 
 # 临时文件与崩溃日志
 *.tmp
+*.log
 mono_crash.*.json
 ~*.dll
+
+# 本地覆盖配置（不想入库的机器相关设置写这里）
+override.cfg
 
 # .NET / Mono（本工程目前是纯 GDScript，留着防止误提交）
 .mono/
