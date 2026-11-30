@@ -38,7 +38,7 @@
 | --- | --- |
 | `Scripts/AutoLoad/EventBus.gd` | 全局信号总线，目前有 `player_enter_exit` |
 | `Scripts/CollisionShape.gd` | 碰撞多边形的填充 / 描边绘制 |
-| `Scene/test.tscn` | 当前主场景，只负责实例化子视口场景 |
+| `Scene/test.tscn` | 当前主场景 |
 
 **视口**
 
