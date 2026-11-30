@@ -8,7 +8,9 @@ class_name CodeCompiler extends Node
 ##
 ##   - 左边固定是 <物件名>.collision.<属性>，物件名就是关卡里那个实例的节点名
 ##     （Ground_1 / Wall_2 / Exit_1 / Player），collision 固定是这一个字面量
-##   - 属性只能是 map 的键：scale_x / scale_y / position_x / position_y / rotation
+##   - 属性只能是 map 的键：scale_x / scale_y / position_x / position_y / rotation /
+##     enabled / one_way
+##   - 布尔属性写 true / false，内部按 1 / 0 参与运算（写数字也认）
 ##   - 运算符 = += -= *= /=，右边是纯算术表达式
 ##   - 右边的任意 <物件>.collision.<属性> 都当值引用，取的是“当前值”
 ##   - # 到行尾是注释，空行跳过；一行报错只跳过这一行，其余行继续
@@ -24,6 +26,8 @@ var map: Dictionary = {
 	"position_x" : "position:x",
 	"position_y" : "position:y",
 	"rotation" : "rotation_degrees",
+	"enabled" : "enabled",
+	"one_way" : "one_way_collision",
 }
 
 ## 当前行的词法结果和解析位置
@@ -320,6 +324,11 @@ func _parse_primary() -> Variant:
 				return null
 			return float((_values[target] as Dictionary).get(property, 0.0))
 		"name":
+			# true / false 是给 enabled、one_way 这类开关属性用的布尔字面量，
+			# 编译期就折成 1 / 0，后面和普通数字一样参与运算。
+			if token["v"] == "true" or token["v"] == "false":
+				_next()
+				return 1.0 if token["v"] == "true" else 0.0
 			_fail(token["col"], "引用属性要写成 物件.collision.属性，“%s” 后面缺少 “.属性”" % token["text"])
 			return null
 		"(":

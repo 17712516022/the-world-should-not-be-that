@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Props/Switch.gd" id="1_switch"]
+[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
+
+[node name="Switch" type="Area2D"]
+script = ExtResource("1_switch")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(1, 0.85, 0.3, 1)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("2_icon")
+
+[node name="SwitchCollisionShape" parent="." instance=ExtResource("3_shape")]
+unique_name_in_owner = true
+modiferable = true
+polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
+fill_color = Color(1, 0.85, 0.3, 0.35)
+outline_color = Color(0.9, 0.65, 0.1, 1)

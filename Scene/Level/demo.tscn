@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://ys8cgjiq2aia"]
+
+[ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_ground"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="3_exit"]
+[ext_resource type="PackedScene" path="res://Scene/Props/HintSign.tscn" id="4_hint"]
+[ext_resource type="PackedScene" path="res://Scene/Props/Switch.tscn" id="5_switch"]
+[ext_resource type="PackedScene" path="res://Scene/Props/PressurePlate.tscn" id="6_plate"]
+[ext_resource type="PackedScene" path="res://Scene/Props/Key.tscn" id="8_key"]
+[ext_resource type="PackedScene" path="res://Scene/Props/MovingPlatform.tscn" id="9_moving"]
+[ext_resource type="PackedScene" path="res://Scene/Props/Hazard.tscn" id="10_hazard"]
+[ext_resource type="PackedScene" path="res://Scene/Props/OneWayPlatform.tscn" id="11_oneway"]
+[ext_resource type="PackedScene" path="res://Scene/Props/TriggerZone.tscn" id="12_zone"]
+
+[node name="level" type="Node2D" unique_id=2010993225]
+
+[node name="Player" parent="." unique_id=1498933699 instance=ExtResource("1_player")]
+position = Vector2(-600, -80)
+
+[node name="Ground_1" parent="." unique_id=1999628161 instance=ExtResource("2_ground")]
+
+[node name="Sprite2D" parent="Ground_1" index="0" unique_id=650859331]
+position = Vector2(369.5, 0)
+scale = Vector2(16.960938, 0.2421875)
+
+[node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
+position = Vector2(-407.21512, -48.5)
+scale = Vector2(4.801324, 1)
+
+[node name="HintSign_1" parent="." unique_id=868232004 instance=ExtResource("4_hint")]
+position = Vector2(-450, -120)
+text = "把这一关放进子视口后，可以在代码里写 OneWay_1.collision.one_way = false，或者用 enabled 关掉任意碰撞体。
+尖刺会把角色送回出生点，右侧的单向平台可以从下面跳上去。"
+
+[node name="Switch_1" parent="." unique_id=1219943289 instance=ExtResource("5_switch")]
+position = Vector2(-250, -40)
+
+[node name="PressurePlate_1" parent="." unique_id=1122939772 instance=ExtResource("6_plate")]
+position = Vector2(-100, -12)
+
+[node name="Key_1" parent="." unique_id=1113967040 instance=ExtResource("8_key")]
+position = Vector2(250, -80)
+
+[node name="MovingPlatform_1" parent="." unique_id=985365234 instance=ExtResource("9_moving")]
+position = Vector2(400, -220)
+travel = Vector2(0, 120)
+duration = 2.5
+
+[node name="Hazard_1" parent="." unique_id=1208143620 instance=ExtResource("10_hazard")]
+position = Vector2(700, -16)
+
+[node name="OneWayPlatform_1" parent="." unique_id=1642538235 instance=ExtResource("11_oneway")]
+position = Vector2(900, -150)
+
+[node name="TriggerZone_1" parent="." unique_id=1314734351 instance=ExtResource("12_zone")]
+position = Vector2(1100, -100)
+
+[node name="Exit_1" parent="." unique_id=363495294 instance=ExtResource("3_exit")]
+position = Vector2(1350, -64)
+
+[editable path="Ground_1"]

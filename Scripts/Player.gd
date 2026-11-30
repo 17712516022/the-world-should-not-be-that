@@ -7,8 +7,15 @@ class_name Player extends CharacterBody2D
 var _coyote_left : float = 0.0
 ## 跳跃缓冲还剩多少秒：按下跳跃时灌满，之后倒数
 var _jump_buffer_left : float = 0.0
+## 关卡出生点：进关卡时记下，碰到伤害区后回到这里
+var spawn_position : Vector2 = Vector2.ZERO
+## 复活后的无敌时间还剩多少秒，避免刚回来又被同一片伤害区连续判定
+var _invulnerable_left : float = 0.0
 
 func _ready() -> void:
+	spawn_position = global_position
+	PlayerDataManager.reset_level_progress()
+	EventBus.player_hit_hazard.connect(_on_player_hit_hazard)
 	SetUp()
 
 func SetUp() -> void:
@@ -16,6 +23,8 @@ func SetUp() -> void:
 	player_state_machine.SetUp(self)
 
 func _physics_process(delta: float) -> void:
+	if _invulnerable_left > 0.0:
+		_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
 	_apply_gravity(PlayerDataManager.get_gravity(player_data, get_gravity()), delta)
 	_update_jump_windows(delta)
 	_apply_player(delta)
@@ -38,6 +47,46 @@ func wants_jump() -> bool:
 # 外部（UI / 测试 / 触发器）想切状态时走这里，不要自己去拿状态对象
 func transition_to(s : PlayerStateMachine.State) -> void:
 	player_state_machine.state_need_change.emit(player_state_machine.get_state(s))
+
+## 伤害区判定用：复活后有一小段无敌时间
+func is_invulnerable() -> bool:
+	return _invulnerable_left > 0.0
+
+## 伤害区广播后由玩家自己处理复活：回出生点、清速度、相机直接跟回来
+func _on_player_hit_hazard(body : Node2D, _hazard : Node2D) -> void:
+	if body != self:
+		return
+	respawn()
+
+## 回到关卡出生点。已编译的规则和代码都不动，只是把角色放回去
+func respawn() -> void:
+	if _invulnerable_left > 0.0:
+		return
+
+	global_position = spawn_position
+	velocity = Vector2.ZERO
+	_coyote_left = 0.0
+	_jump_buffer_left = 0.0
+	_invulnerable_left = 0.5
+
+	var camera := get_node_or_null("Camera2D") as Camera2D
+	if camera != null:
+		camera.reset_smoothing()
+
+	transition_to(PlayerStateMachine.State.IDLE)
+	_blink()
+
+## 复活后的闪两下，让玩家知道刚刚被送回来了
+func _blink() -> void:
+	var sprite := get_node_or_null("Sprite2D") as Sprite2D
+	if sprite == null:
+		return
+
+	sprite.modulate.a = 1.0
+	var tween := create_tween()
+	for i in 3:
+		tween.tween_property(sprite, "modulate:a", 0.3, 0.08)
+		tween.tween_property(sprite, "modulate:a", 1.0, 0.08)
 
 # 处理左右移动
 func _player_move(delta : float) -> void:

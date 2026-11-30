@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Props/TriggerZone.gd" id="1_zone"]
+[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
+
+[node name="TriggerZone" type="Area2D"]
+script = ExtResource("1_zone")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(0.35, 0.6, 1, 0.22)
+scale = Vector2(1.6, 1.2)
+texture = ExtResource("2_icon")
+
+[node name="TriggerZoneCollisionShape" parent="." instance=ExtResource("3_shape")]
+unique_name_in_owner = true
+modiferable = true
+polygon = PackedVector2Array(-100, -75, 100, -75, 100, 75, -100, 75)
+fill_color = Color(0.35, 0.6, 1, 0.2)
+outline_color = Color(0.2, 0.4, 0.85, 1)

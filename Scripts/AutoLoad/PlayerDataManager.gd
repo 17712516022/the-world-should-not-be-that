@@ -34,3 +34,19 @@ func get_jump_buffer_time(player_data : PlayerData) -> float:
 # 以后要加重量、气球之类的重力修正，只改这里
 func get_gravity(player_data : PlayerData, base_gravity : Vector2) -> Vector2:
 	return base_gravity
+
+
+# --- 关卡进度 ---
+
+## 当前关卡有没有拿到钥匙。一关只放一把钥匙，进关卡时由 Player._ready() 清零。
+var has_key : bool = false
+
+
+## 进入新关卡时调用（Player 在 _ready 里统一调，所有关卡都有玩家）
+func reset_level_progress() -> void:
+	has_key = false
+
+
+## 拾取钥匙（Key 物件调用）
+func pick_key() -> void:
+	has_key = true

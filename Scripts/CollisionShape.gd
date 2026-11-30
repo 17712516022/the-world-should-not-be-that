@@ -12,6 +12,16 @@ extends CollisionPolygon2D
 ## 侧边栏只会列出勾上的碰撞体，代码里也只能写这些；出口默认不勾，改不了。
 @export var modiferable : bool = false
 
+## 碰撞体是否生效。规则语言里写 <物件>.collision.enabled = true / false，
+## 实际落在 CollisionPolygon2D.disabled 上（取反）：关掉后物体还在画面上，只是碰撞消失。
+## 也导出到检查器，方便关卡作者一摆出来就关掉某块碰撞。
+## 想在物理回调（body_entered 之类）里改，用 set_enabled_deferred()。
+@export var enabled : bool = true:
+	get:
+		return not disabled
+	set(value):
+		disabled = not value
+
 ## 上一帧的顶点，用来发现 polygon 被改了（原生属性没有 changed 信号）
 var _last_polygon : PackedVector2Array = PackedVector2Array()
 var _last_build_mode : int = CollisionPolygon2D.BUILD_SOLIDS
@@ -27,6 +37,12 @@ func _process(_delta : float) -> void:
 		_last_polygon = polygon
 		_last_build_mode = build_mode
 		queue_redraw()
+
+## 在物理回调（body_entered 之类）里改 enabled 时用这个：
+## CollisionPolygon2D.disabled 不能在同一次物理步里直接写，要延迟到物理帧外。
+func set_enabled_deferred(value : bool) -> void:
+	set_deferred("disabled", not value)
+
 
 func _draw() -> void:
 	if polygon.size() < 3:

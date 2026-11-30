@@ -200,6 +200,9 @@ func _colorize_name(line: String, start: int, names: PackedStringArray, properti
 
 	# 只有一个词（还没打点）时不判断对错，等打完整个路径再说
 	if segments.size() < 2:
+		# true / false 是表达式里的布尔字面量，和数字同色
+		if segments.size() == 1 and (segments[0] == "true" or segments[0] == "false"):
+			colors[starts[0]] = {"color": COLOR_NUMBER}
 		return i
 
 	var object_exists := names.has(segments[0] + "." + CodeRunner.MEMBER)
@@ -271,6 +274,8 @@ func _on_code_completion_requested() -> void:
 			_add_candidates(CodeEdit.KIND_PLAIN_TEXT, VALUE_OPERATORS, "", COLOR_OPERATOR)
 		else:
 			_add_candidates(CodeEdit.KIND_CLASS, _collision_names(), word, COLOR_OBJECT, ".")
+			# 右边也允许布尔字面量，enabled / one_way 直接写 true / false
+			_add_candidates(CodeEdit.KIND_PLAIN_TEXT, ["true", "false"], word, COLOR_NUMBER)
 
 	update_code_completion_options(true)
 

@@ -53,8 +53,17 @@ func run(source: String, root: Node) -> Dictionary:
 			_add_error(result, assignment["line"], "%s 上没有属性 “%s”" % [node.name, assignment["property"]])
 			continue
 
-		node.set_indexed(property_path, assignment["value"])
+		# 规则里的值都是数字，属性本身是 bool（enabled / one_way）时先转成 bool
+		_write_value(node, property_path, assignment["value"])
 	return result
+
+
+## 把规则算出来的数字写到节点属性上；bool 属性按“非 0 即真”转换。
+func _write_value(node: Node, property_path: String, value: float) -> void:
+	if typeof(node.get_indexed(property_path)) == TYPE_BOOL:
+		node.set_indexed(property_path, value != 0.0)
+	else:
+		node.set_indexed(property_path, value)
 
 
 ## 收集 root 子树里的可编程碰撞体，返回 {"<物件名>.collision": 碰撞体节点}。
@@ -128,15 +137,22 @@ func restore_baseline(collisions: Dictionary, values: Dictionary) -> void:
 		for property in entry:
 			var property_path: String = compiler.map.get(property, "")
 			if not property_path.is_empty() and _has_property(node, property_path.split(":")[0]):
-				node.set_indexed(property_path, entry[property])
+				_write_value(node, property_path, entry[property])
 
 
 func _read_properties(node: Node) -> Dictionary:
 	var entry := {}
 	for property in compiler.map:
 		var property_path: String = compiler.map[property]
-		if _has_property(node, property_path.split(":")[0]):
-			entry[property] = float(node.get_indexed(property_path))
+		if not _has_property(node, property_path.split(":")[0]):
+			continue
+
+		# enabled / one_way 这类 bool 属性在规则语言里也是数字，基线统一存 1.0 / 0.0
+		var value: Variant = node.get_indexed(property_path)
+		if typeof(value) == TYPE_BOOL:
+			entry[property] = 1.0 if value else 0.0
+		else:
+			entry[property] = float(value)
 	return entry
 
 

@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://d3eylbyb7h8ef"]
 
-[ext_resource type="PackedScene" uid="uid://be3sg4xc8j3vy" path="res://Scene/Level/level2.tscn" id="1_4dgpf"]
+[ext_resource type="PackedScene" uid="uid://ys8cgjiq2aia" path="res://Scene/Level/demo.tscn" id="1_tihq7"]
 [ext_resource type="Script" uid="uid://brfvhbv1o7bvq" path="res://Scripts/ViewPort/ExitButton.gd" id="3_exit"]
-[ext_resource type="Script" path="res://Scripts/ViewPort/Ruler.gd" id="4_ruler"]
+[ext_resource type="Script" uid="uid://dajkby2sbjp0u" path="res://Scripts/ViewPort/Ruler.gd" id="4_ruler"]
 
 [node name="ViewportBackdrop" type="PanelContainer" unique_id=663588276]
 anchors_preset = 6
@@ -25,7 +25,7 @@ handle_input_locally = false
 size = Vector2i(824, 435)
 render_target_update_mode = 4
 
-[node name="level" parent="ViewportFrame/SubViewport" unique_id=1755004451 instance=ExtResource("1_4dgpf")]
+[node name="level" parent="ViewportFrame/SubViewport" unique_id=2010993225 instance=ExtResource("1_tihq7")]
 
 [node name="UI" type="Control" parent="." unique_id=1604846261]
 layout_mode = 2
