@@ -53,3 +53,7 @@ texture = ExtResource("10_liw1m")
 
 [node name="CollisionShape" parent="." unique_id=1783321643 instance=ExtResource("9_g1hv4")]
 polygon = PackedVector2Array(34, -1, 35, 49, -2, 46, -1, -1)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1047291833]
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
