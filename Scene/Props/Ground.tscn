@@ -2,10 +2,18 @@
 
 [ext_resource type="Script" uid="uid://d156lnj8lr4h0" path="res://Scripts/Props/Ground.gd" id="1_ground"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="2_shape"]
+[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="3_yolws"]
 
 [node name="Ground" type="StaticBody2D" unique_id=1999628161]
 script = ExtResource("1_ground")
 
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=650859331]
+position = Vector2(0.4000206, 0)
+scale = Vector2(3.5546875, 0.2421875)
+texture = ExtResource("3_yolws")
+
 [node name="GroundCollisionShape" parent="." unique_id=1883833289 instance=ExtResource("2_shape")]
 unique_name_in_owner = true
-polygon = PackedVector2Array(96, -24, 116, 66, 21, 80)
+position = Vector2(-163.09999, -48.5)
+polygon = PackedVector2Array(389, 36, 389, 61, -64, 61, -63, 36)
+fill_color = Color(0.36078432, 0.8509804, 0.5019608, 0.39215687)

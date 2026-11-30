@@ -1,11 +1,7 @@
 [gd_scene format=3 uid="uid://d3eylbyb7h8ef"]
 
-[ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="1_5k5n1"]
-[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_s8mr3"]
+[ext_resource type="PackedScene" uid="uid://6v6ne6h0ljlu" path="res://Scene/Level/level0.tscn" id="1_4dgpf"]
 [ext_resource type="Script" uid="uid://brfvhbv1o7bvq" path="res://Scripts/ViewPort/ExitButton.gd" id="3_exit"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_0gpvp"]
-size = Vector2(350, 20)
 
 [node name="ViewportBackdrop" type="PanelContainer" unique_id=663588276]
 anchors_preset = 6
@@ -28,25 +24,13 @@ handle_input_locally = false
 size = Vector2i(824, 435)
 render_target_update_mode = 4
 
-[node name="StaticBody2D" type="StaticBody2D" parent="ViewportFrame/SubViewport" unique_id=354738205]
+[node name="level" parent="ViewportFrame/SubViewport" unique_id=535829595 instance=ExtResource("1_4dgpf")]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ViewportFrame/SubViewport/StaticBody2D" unique_id=1814981740]
-position = Vector2(129, 147)
-shape = SubResource("RectangleShape2D_0gpvp")
-
-[node name="Player" parent="ViewportFrame/SubViewport" unique_id=840496344 instance=ExtResource("1_5k5n1")]
-
-[node name="Ground" parent="ViewportFrame/SubViewport" unique_id=1999628161 instance=ExtResource("2_s8mr3")]
-
-[node name="GroundCollisionShape" parent="ViewportFrame/SubViewport/Ground" index="0" unique_id=1883833289]
-position = Vector2(18, 89)
-polygon = PackedVector2Array(56, 6, 57, 46, -20, 52, 5, 6)
-
-[node name="UI" type="Control" parent="."]
+[node name="UI" type="Control" parent="." unique_id=1604846261]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="ExitButton" type="Button" parent="UI"]
+[node name="ExitButton" type="Button" parent="UI" unique_id=326468004]
 layout_mode = 1
 offset_left = 8.0
 offset_top = 8.0
@@ -54,5 +38,3 @@ offset_right = 72.0
 offset_bottom = 36.0
 text = "退出"
 script = ExtResource("3_exit")
-
-[editable path="ViewportFrame/SubViewport/Ground"]

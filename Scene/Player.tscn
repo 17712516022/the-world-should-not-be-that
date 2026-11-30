@@ -51,8 +51,10 @@ metadata/_custom_type_script = "uid://cox1vhd8tsw3"
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=612635494]
 texture = ExtResource("10_liw1m")
 
-[node name="CollisionShape" parent="." unique_id=1783321643 instance=ExtResource("9_g1hv4")]
-polygon = PackedVector2Array(34, -1, 35, 49, -2, 46, -1, -1)
+[node name="PlayerCollisionShape" parent="." unique_id=1783321643 instance=ExtResource("9_g1hv4")]
+polygon = PackedVector2Array(61, -62, 61, 65, -62, 64, -63, -62)
+fill_color = Color(1, 0.64705884, 0.16470589, 0.39215687)
+outline_color = Color(0.827451, 0.4509804, 0, 1)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1047291833]
 position_smoothing_enabled = true

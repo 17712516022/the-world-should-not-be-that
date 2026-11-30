@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://d3eylbyb7h8ef" path="res://Scene/ViewPort/SubViewport.tscn" id="1_wsa5o"]
 [ext_resource type="PackedScene" uid="uid://djpc360tms467" path="res://Scene/IDE/IDE.tscn" id="2_o6ksy"]
 
-[node name="Test" type="Control"]
+[node name="Test" type="Control" unique_id=1973161227]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,20 +11,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="IDE" parent="." instance=ExtResource("2_o6ksy")]
+[node name="IDE" parent="." unique_id=491996891 instance=ExtResource("2_o6ksy")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = -580.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_right = -798.0
 
-[node name="Viewport" parent="." instance=ExtResource("1_wsa5o")]
+[node name="Viewport" parent="." unique_id=1770151175 instance=ExtResource("1_wsa5o")]
 layout_mode = 1
 anchors_preset = 15
-anchor_right = 1.0
+anchor_left = 0.0
+anchor_top = 0.0
 anchor_bottom = 1.0
-offset_left = 700.0
+offset_left = 486.0
+offset_top = 0.0
+offset_bottom = 0.0
 grow_horizontal = 2
-grow_vertical = 2
