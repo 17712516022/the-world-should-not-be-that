@@ -10,7 +10,7 @@ extends Area2D
 
 ## 判定区，外部通过 key.collision 访问
 @onready var collision : CollisionShape = %KeyCollisionShape
-@onready var _sprite : Sprite2D = $Sprite2D
+@onready var key_sprite_2d: Sprite2D = %KeySprite2D
 
 var _picked : bool = false
 
@@ -31,6 +31,6 @@ func _collect() -> void:
 	collision.set_enabled_deferred(false)
 
 	var tween := create_tween()
-	tween.tween_property(_sprite, "scale", Vector2.ZERO, 0.15)
-	tween.parallel().tween_property(_sprite, "modulate:a", 0.0, 0.15)
-	tween.tween_callback(_sprite.hide)
+	tween.tween_property(key_sprite_2d, "scale", Vector2.ZERO, 0.15)
+	tween.parallel().tween_property(key_sprite_2d, "modulate:a", 0.0, 0.15)
+	tween.tween_callback(key_sprite_2d.hide)

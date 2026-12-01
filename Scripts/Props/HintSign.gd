@@ -10,6 +10,7 @@ extends Area2D
 @onready var collision : CollisionShape = %HintSignCollisionShape
 @onready var _bubble : PanelContainer = %Bubble
 @onready var _label : Label = %Text
+@onready var hint_sprite_2d: AnimatedSprite2D = %HintSprite2D
 
 ## 提示内容；多行直接在检查器里换行
 @export_multiline var text : String = "这里原本应该有一段开发者日志。"
@@ -17,6 +18,7 @@ extends Area2D
 var _players : Array[Player] = []
 
 func _ready() -> void:
+	hint_sprite_2d.play("default")
 	_label.text = text
 	_bubble.hide()
 	# 等一帧让 Label 按换行算完高度，再把气泡摆到牌子上面

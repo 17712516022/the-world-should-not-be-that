@@ -3,31 +3,19 @@
 [ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="3_exit"]
-[ext_resource type="PackedScene" path="res://Scene/Props/HintSign.tscn" id="4_hint"]
-[ext_resource type="PackedScene" path="res://Scene/Props/Switch.tscn" id="5_switch"]
-[ext_resource type="PackedScene" path="res://Scene/Props/PressurePlate.tscn" id="6_plate"]
-[ext_resource type="PackedScene" path="res://Scene/Props/Key.tscn" id="8_key"]
-[ext_resource type="PackedScene" path="res://Scene/Props/MovingPlatform.tscn" id="9_moving"]
-[ext_resource type="PackedScene" path="res://Scene/Props/Hazard.tscn" id="10_hazard"]
-[ext_resource type="PackedScene" path="res://Scene/Props/OneWayPlatform.tscn" id="11_oneway"]
-[ext_resource type="PackedScene" path="res://Scene/Props/TriggerZone.tscn" id="12_zone"]
+[ext_resource type="PackedScene" uid="uid://drwypo2uo0o30" path="res://Scene/Props/HintSign.tscn" id="4_hint"]
+[ext_resource type="PackedScene" uid="uid://bdqppkkbl867u" path="res://Scene/Props/Switch.tscn" id="5_switch"]
+[ext_resource type="PackedScene" uid="uid://dxlodykm1kl5c" path="res://Scene/Props/PressurePlate.tscn" id="6_plate"]
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="8_key"]
+[ext_resource type="PackedScene" uid="uid://23ectlviamcv" path="res://Scene/Props/MovingPlatform.tscn" id="9_moving"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="10_hazard"]
+[ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="11_oneway"]
+[ext_resource type="PackedScene" uid="uid://bqxjgjep8yrho" path="res://Scene/Props/TriggerZone.tscn" id="12_zone"]
 
 [node name="level" type="Node2D" unique_id=2010993225]
 
 [node name="Player" parent="." unique_id=1498933699 instance=ExtResource("1_player")]
 position = Vector2(-600, -80)
-
-[node name="Ground_1" parent="." unique_id=1999628161 instance=ExtResource("2_ground")]
-
-[node name="Sprite2D" parent="Ground_1" index="0" unique_id=650859331]
-offset_left = -716.0
-offset_top = -15.5
-offset_right = 1455.0
-offset_bottom = 15.5
-
-[node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
-position = Vector2(-407.21512, -48.5)
-scale = Vector2(4.801324, 1)
 
 [node name="HintSign_1" parent="." unique_id=868232004 instance=ExtResource("4_hint")]
 position = Vector2(-450, -120)
@@ -49,7 +37,7 @@ travel = Vector2(0, 120)
 duration = 2.5
 
 [node name="Hazard_1" parent="." unique_id=1208143620 instance=ExtResource("10_hazard")]
-position = Vector2(700, -16)
+position = Vector2(700, -12)
 
 [node name="OneWayPlatform_1" parent="." unique_id=1642538235 instance=ExtResource("11_oneway")]
 position = Vector2(900, -150)
@@ -60,4 +48,14 @@ position = Vector2(1100, -100)
 [node name="Exit_1" parent="." unique_id=363495294 instance=ExtResource("3_exit")]
 position = Vector2(1350, -64)
 
-[editable path="Ground_1"]
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("2_ground")]
+position = Vector2(-602, -5)
+
+[node name="Sprite2D" parent="Ground" index="0" unique_id=742153218]
+offset_left = -90.000015
+offset_right = 610.6667
+
+[node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(2086, 32, 2086, 48, -16, 48, -16, 32)
+
+[editable path="Ground"]

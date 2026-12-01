@@ -1,52 +1,61 @@
 [gd_scene format=3 uid="uid://dxt5kr7gigeew"]
 
 [ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="1_yqroo"]
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://5yqglrjsanu2" path="res://Scene/Props/Wall.tscn" id="3_wall"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="4_exit"]
-[ext_resource type="PackedScene" path="res://Scene/Props/HintSign.tscn" id="5_hint"]
-[ext_resource type="PackedScene" path="res://Scene/Props/Hazard.tscn" id="6_hazard"]
+[ext_resource type="PackedScene" uid="uid://drwypo2uo0o30" path="res://Scene/Props/HintSign.tscn" id="5_hint"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="6_hazard"]
 
-[node name="level" type="Node2D"]
+[node name="level" type="Node2D" unique_id=807835521]
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
-position = Vector2(-450, -78)
+[node name="Parallax2D" type="Parallax2D" parent="." unique_id=781613204]
+scroll_scale = Vector2(0.7, 0.7)
 
-[node name="Ground_1" parent="." instance=ExtResource("2_ground")]
-position = Vector2(0, 12)
-scale = Vector2(3.2, 1)
+[node name="Background" parent="Parallax2D" unique_id=1054822284 instance=ExtResource("1_yqroo")]
+modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 
-[node name="Ground_2" parent="." instance=ExtResource("2_ground")]
+[node name="Player" parent="." unique_id=840496344 instance=ExtResource("1_player")]
+position = Vector2(-445, -43)
+
+[node name="Ground_1" parent="." unique_id=1313897352 instance=ExtResource("2_ground")]
+position = Vector2(-517, 9)
+
+[node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
+modiferable = false
+
+[node name="Ground_2" parent="." unique_id=1200010804 instance=ExtResource("2_ground")]
 position = Vector2(-60, -230)
-scale = Vector2(1.6, 1)
 
-[node name="Wall_1" parent="." instance=ExtResource("3_wall")]
+[node name="GroundCollisionShape" parent="Ground_2" index="1" unique_id=1883833289]
+modiferable = false
+
+[node name="Wall_1" parent="." unique_id=1669730531 instance=ExtResource("3_wall")]
 position = Vector2(0, -64)
 
-[node name="HintSign_1" parent="." instance=ExtResource("5_hint")]
+[node name="HintSign_1" parent="." unique_id=1427053481 instance=ExtResource("5_hint")]
 position = Vector2(-370, -80)
-text = "第 1 关 · position\n墙只是画面，真正挡路的是绿色碰撞体。\n把碰撞体往下挪：\nWall_1.collision.position_y += 300\n编译后按 A / D 走到右边出口，按 E。"
+text = "第 1 关 · position
+墙只是画面，真正挡路的是绿色碰撞体。
+把碰撞体往下挪：
+Wall_1.collision.position_y += 300
+编译后按 A / D 走到右边出口，按 E。"
 
-[node name="Exit_1" parent="." instance=ExtResource("4_exit")]
+[node name="HintSignCollisionShape" parent="HintSign_1" index="2" unique_id=1724742011]
+modiferable = false
+
+[node name="Exit_1" parent="." unique_id=897844422 instance=ExtResource("4_exit")]
 position = Vector2(450, -66)
 
-[node name="Hazard_1" parent="." instance=ExtResource("6_hazard")]
+[node name="Hazard_1" parent="." unique_id=417540865 instance=ExtResource("6_hazard")]
 position = Vector2(0, 500)
 scale = Vector2(60, 2)
 
-[node name="GroundCollisionShape" parent="Ground_1" index="1"]
-modiferable = false
-
-[node name="GroundCollisionShape" parent="Ground_2" index="1"]
-modiferable = false
-
-[node name="HazardCollisionShape" parent="Hazard_1" index="1"]
-modiferable = false
-
-[node name="HintSignCollisionShape" parent="HintSign_1" index="2"]
+[node name="HazardCollisionShape" parent="Hazard_1" index="1" unique_id=1314476382]
 modiferable = false
 
 [editable path="Ground_1"]
 [editable path="Ground_2"]
-[editable path="Hazard_1"]
 [editable path="HintSign_1"]
+[editable path="Hazard_1"]

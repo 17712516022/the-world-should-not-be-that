@@ -1,20 +1,36 @@
 [gd_scene format=3 uid="uid://c0devp872tg15"]
 
 [ext_resource type="Script" uid="uid://bj51m7m7gjyyo" path="res://Scripts/Props/Key.gd" id="1_key"]
-[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://cqjchexd48y32" path="res://Asserts/Retro-Lines-16x16/Environment.png" id="2_8xpma"]
+[ext_resource type="Shader" uid="uid://c8k2px5x536my" path="res://Shader/Key.gdshader" id="2_v1psl"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v1psl"]
+shader = ExtResource("2_v1psl")
+shader_parameter/rotate_x = 0.0
+shader_parameter/rotate_y = 0.50000002375
+shader_parameter/rotate_z = 0.0
+shader_parameter/pivot = Vector2(0.5, 0.5)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6q4xe"]
+atlas = ExtResource("2_8xpma")
+region = Rect2(593, 578, 13, 14)
 
 [node name="Key" type="Area2D" unique_id=860438862]
 script = ExtResource("1_key")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2105097937]
+[node name="KeySprite2D" type="Sprite2D" parent="." unique_id=1624676517]
+unique_name_in_owner = true
 modulate = Color(1, 0.92, 0.5, 1)
-scale = Vector2(0.35, 0.35)
-texture = ExtResource("2_icon")
+material = SubResource("ShaderMaterial_v1psl")
+position = Vector2(0, -21)
+scale = Vector2(3, 3)
+texture = SubResource("AtlasTexture_6q4xe")
 
 [node name="KeyCollisionShape" parent="." unique_id=1836678467 instance=ExtResource("3_shape")]
 unique_name_in_owner = true
-polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
+position = Vector2(0, -21)
+polygon = PackedVector2Array(-19, -16, 19, -16, 19, 21, -19, 21)
 fill_color = Color(1, 0.92, 0.5, 0.35)
 outline_color = Color(0.8509804, 0.7019608, 0.14901961, 0.39215687)
 modiferable = true

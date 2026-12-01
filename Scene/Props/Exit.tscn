@@ -1,23 +1,88 @@
 [gd_scene format=3 uid="uid://ylk7m482ghnf"]
 
 [ext_resource type="Script" uid="uid://vuipr47m10vp" path="res://Scripts/Props/Exit.gd" id="1_exit"]
-[ext_resource type="Texture2D" uid="uid://cqjchexd48y32" path="res://Asserts/Retro-Lines-16x16/Environment.png" id="2_env"]
+[ext_resource type="Texture2D" uid="uid://uitae8hwxcy6" path="res://Asserts/Retro-Lines-16x16/Fireworks.png" id="2_4dutn"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="2_shape"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_exit"]
-atlas = ExtResource("2_env")
-region = Rect2(496, 0, 80, 80)
+[sub_resource type="AtlasTexture" id="AtlasTexture_batnj"]
+atlas = ExtResource("2_4dutn")
+region = Rect2(0, 558, 64, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rl4ta"]
+atlas = ExtResource("2_4dutn")
+region = Rect2(64, 558, 64, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b70tw"]
+atlas = ExtResource("2_4dutn")
+region = Rect2(128, 558, 64, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stu6r"]
+atlas = ExtResource("2_4dutn")
+region = Rect2(192, 558, 64, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_erfv7"]
+atlas = ExtResource("2_4dutn")
+region = Rect2(256, 558, 64, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a8fys"]
+atlas = ExtResource("2_4dutn")
+region = Rect2(320, 558, 64, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_83ynp"]
+atlas = ExtResource("2_4dutn")
+region = Rect2(0, 558, 64, 62)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tl4q3"]
+atlas = ExtResource("2_4dutn")
+region = Rect2(64, 558, 64, 62)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_0gpvp"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_batnj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rl4ta")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b70tw")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_stu6r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_erfv7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a8fys")
+}],
+"loop": 0,
+"name": &"Fade",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_83ynp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tl4q3")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 3.0
+}]
 
 [node name="Exit" type="Area2D" unique_id=801075533]
 script = ExtResource("1_exit")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1023693760]
+[node name="ExitAnimSprite2D" type="AnimatedSprite2D" parent="." unique_id=849381023]
 texture_filter = 1
 scale = Vector2(1.55, 1.55)
-texture = SubResource("AtlasTexture_exit")
+sprite_frames = SubResource("SpriteFrames_0gpvp")
 
 [node name="ExitCollisionShape" parent="." unique_id=347791760 instance=ExtResource("2_shape")]
 unique_name_in_owner = true
-polygon = PackedVector2Array(62, -64, 63, 58, -63, 58, -62, -64)
+polygon = PackedVector2Array(37, -30, 38, 40, -38, 40, -38, -30)
 fill_color = Color(0.36078432, 0.8509804, 1, 0.39215687)
 outline_color = Color(0.16078432, 0.4509804, 1, 0.39215687)

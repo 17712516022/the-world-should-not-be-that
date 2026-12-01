@@ -1,20 +1,71 @@
 [gd_scene format=3 uid="uid://bqxjgjep8yrho"]
 
 [ext_resource type="Script" uid="uid://dsxnpdibo364o" path="res://Scripts/Props/TriggerZone.gd" id="1_zone"]
-[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://gsgn0ktip0co" path="res://Asserts/Retro-Lines-16x16/Enemies.png" id="2_s1p0n"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fpnfl"]
+atlas = ExtResource("2_s1p0n")
+region = Rect2(80, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3g2wi"]
+atlas = ExtResource("2_s1p0n")
+region = Rect2(96, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fgnag"]
+atlas = ExtResource("2_s1p0n")
+region = Rect2(112, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_teup2"]
+atlas = ExtResource("2_s1p0n")
+region = Rect2(128, 80, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_203mj"]
+atlas = ExtResource("2_s1p0n")
+region = Rect2(0, 80, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_0gpvp"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fpnfl")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3g2wi")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fgnag")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_teup2")
+}],
+"loop": 1,
+"name": &"active",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_203mj")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [node name="TriggerZone" type="Area2D" unique_id=1657370855]
 script = ExtResource("1_zone")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1906927153]
-modulate = Color(0.35, 0.6, 1, 0.22)
-scale = Vector2(1.6, 1.2)
-texture = ExtResource("2_icon")
+[node name="TriggerZoneSprite2D" type="AnimatedSprite2D" parent="." unique_id=310042480]
+position = Vector2(0, -16)
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_0gpvp")
+animation = &"active"
+frame_progress = 0.8823723
 
 [node name="TriggerZoneCollisionShape" parent="." unique_id=1056982374 instance=ExtResource("3_shape")]
 unique_name_in_owner = true
-polygon = PackedVector2Array(-100, -75, 100, -75, 100, 75, -100, 75)
+position = Vector2(3, -44)
+polygon = PackedVector2Array(-19, 12, 12, 12, 12, 44, -19, 44)
 fill_color = Color(0.35, 0.6, 1, 0.2)
 outline_color = Color(0.2, 0.4, 0.8509804, 0.39215687)
 modiferable = true

@@ -1,27 +1,27 @@
 [gd_scene format=3 uid="uid://bcaq7axqjp3rm"]
 
 [ext_resource type="Script" uid="uid://duw16wrq0oxta" path="res://Scripts/Props/OneWayPlatform.gd" id="1_platform"]
-[ext_resource type="Texture2D" uid="uid://cw6hxbgovafot" path="res://Asserts/Retro-Lines-16x16/Sliced/oneway_strip.png" id="2_strip"]
+[ext_resource type="Texture2D" uid="uid://cqjchexd48y32" path="res://Asserts/Retro-Lines-16x16/Environment.png" id="2_oxx8t"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oxx8t"]
+atlas = ExtResource("2_oxx8t")
+region = Rect2(160, 624, 80, 80)
 
 [node name="OneWayPlatform" type="StaticBody2D" unique_id=1641684693]
 script = ExtResource("1_platform")
 
-[node name="Sprite2D" type="TextureRect" parent="." unique_id=390149498]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=73531274]
 texture_filter = 1
 texture_repeat = 2
-offset_left = -141.0
-offset_top = -14.0
-offset_right = 141.0
-offset_bottom = 14.0
-mouse_filter = 2
-texture = ExtResource("2_strip")
-expand_mode = 1
-stretch_mode = 1
+position = Vector2(0, -12)
+scale = Vector2(3, 0.3)
+texture = SubResource("AtlasTexture_oxx8t")
 
 [node name="OneWayPlatformCollisionShape" parent="." unique_id=830962885 instance=ExtResource("3_shape")]
 unique_name_in_owner = true
-polygon = PackedVector2Array(-130, -12, 130, -12, 130, 12, -130, 12)
+position = Vector2(0, -4.5000005)
+polygon = PackedVector2Array(-120, -19.5, 120, -19.5, 120, 4.5000005, -120, 4.5000005)
 one_way_collision = true
 one_way_collision_margin = 4.0
 fill_color = Color(0.5, 0.9, 1, 0.3)

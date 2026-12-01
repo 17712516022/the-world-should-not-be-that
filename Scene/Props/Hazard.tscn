@@ -1,20 +1,59 @@
 [gd_scene format=3 uid="uid://c0ydle01bu6hx"]
 
 [ext_resource type="Script" uid="uid://bg3dow8m420ct" path="res://Scripts/Props/Hazard.gd" id="1_hazard"]
-[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://gsgn0ktip0co" path="res://Asserts/Retro-Lines-16x16/Enemies.png" id="2_hs5tk"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p4jxt"]
+atlas = ExtResource("2_hs5tk")
+region = Rect2(80, 224, 16, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_todqc"]
+atlas = ExtResource("2_hs5tk")
+region = Rect2(96, 224, 16, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_opuhk"]
+atlas = ExtResource("2_hs5tk")
+region = Rect2(112, 224, 16, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_04xji"]
+atlas = ExtResource("2_hs5tk")
+region = Rect2(128, 224, 16, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_0gpvp"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p4jxt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_todqc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_opuhk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_04xji")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [node name="Hazard" type="Area2D" unique_id=98300350]
 script = ExtResource("1_hazard")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1693900024]
+[node name="HazardSprite2D" type="AnimatedSprite2D" parent="." unique_id=507193315]
 modulate = Color(1, 0.35, 0.35, 1)
-scale = Vector2(0.8, 0.4)
-texture = ExtResource("2_icon")
+position = Vector2(0, -48)
+scale = Vector2(3, 3)
+sprite_frames = SubResource("SpriteFrames_0gpvp")
+frame_progress = 0.2815647
 
 [node name="HazardCollisionShape" parent="." unique_id=1314476382 instance=ExtResource("3_shape")]
 unique_name_in_owner = true
-polygon = PackedVector2Array(-48, -16, 48, -16, 48, 16, -48, 16)
+position = Vector2(0, -6)
+polygon = PackedVector2Array(-21, -20, 21, -20, 21, 6, -21, 6)
 fill_color = Color(1, 0.35, 0.35, 0.35)
 outline_color = Color(0.8509804, 0.14901961, 0.14901961, 0.39215687)
 modiferable = true

@@ -144,14 +144,19 @@ outline_color = Color(0.827451, 0.4509804, 0, 1)
 modiferable = true
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1047291833]
+texture_filter = 1
+position = Vector2(34.333332, 1.6666665)
 offset = Vector2(0, -40)
 zoom = Vector2(2, 2)
+limit_smoothed = true
 position_smoothing_enabled = true
 drag_horizontal_enabled = true
 drag_vertical_enabled = true
+editor_draw_drag_margin = true
 
 [node name="PlayerAnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1347968992]
+texture_filter = 1
 position = Vector2(0, -8)
 sprite_frames = SubResource("SpriteFrames_sehdt")
-animation = &"Walk"
-frame_progress = 0.21959215
+animation = &"Idle"
+frame_progress = 0.9751194

@@ -2,6 +2,7 @@
 .godot/
 .import/
 export.cfg
+export_presets.cfg
 export_credentials.cfg
 *.translation
 
@@ -21,6 +22,9 @@ export/
 *.tmp
 *.log
 *~
+*.bak
+*.orig
+*.rej
 mono_crash.*.json
 ~*.dll
 
@@ -37,6 +41,7 @@ obj/
 .vscode/
 .vs/
 .idea/
+.codebuddy/
 *.user
 *.suo
 .DS_Store
@@ -49,4 +54,7 @@ desktop.ini
 ~$*
 .fuse_hidden*
 
-# 注意：*.gd.uid 需要提交（Godot 4.4+ 靠它保持资源引用稳定），不要加进忽略列表
+# 注意：
+# - *.gd.uid / *.gdshader.uid 需要提交（Godot 4.4+ 靠它保持资源引用稳定），不要加进忽略列表
+# - *.import 需要提交，它记录导入参数
+# - Shader/、Theme/ 是资源，不是导出产物，别按扩展名整类忽略

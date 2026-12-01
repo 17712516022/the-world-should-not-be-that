@@ -1,8 +1,44 @@
 [gd_scene format=3 uid="uid://drwypo2uo0o30"]
 
 [ext_resource type="Script" uid="uid://cthalwjcw1ot0" path="res://Scripts/Props/HintSign.gd" id="1_sign"]
-[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://gsgn0ktip0co" path="res://Asserts/Retro-Lines-16x16/Enemies.png" id="2_qvko4"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c2jxp"]
+atlas = ExtResource("2_qvko4")
+region = Rect2(80, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a63k6"]
+atlas = ExtResource("2_qvko4")
+region = Rect2(96, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xt5wu"]
+atlas = ExtResource("2_qvko4")
+region = Rect2(112, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yvo08"]
+atlas = ExtResource("2_qvko4")
+region = Rect2(128, 16, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_2yduj"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c2jxp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a63k6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xt5wu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yvo08")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bubble"]
 content_margin_left = 10.0
@@ -25,10 +61,14 @@ script = ExtResource("1_sign")
 text = "走近提示牌会自动显示这段文字，走开就消失。
 （在检查器里改 Hint Sign 的 Text，一行一个提示。）"
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=938019278]
+[node name="HintSprite2D" type="AnimatedSprite2D" parent="." unique_id=234013558]
+unique_name_in_owner = true
 modulate = Color(0.95, 0.9, 0.7, 1)
-scale = Vector2(0.6, 0.8)
-texture = ExtResource("2_icon")
+texture_filter = 1
+position = Vector2(0, -24)
+scale = Vector2(3, 3)
+sprite_frames = SubResource("SpriteFrames_2yduj")
+frame_progress = 0.7907651
 
 [node name="Bubble" type="PanelContainer" parent="." unique_id=1570481298]
 unique_name_in_owner = true
@@ -54,7 +94,8 @@ autowrap_mode = 2
 
 [node name="HintSignCollisionShape" parent="." unique_id=1724742011 instance=ExtResource("3_shape")]
 unique_name_in_owner = true
-polygon = PackedVector2Array(-60, -70, 60, -70, 60, 70, -60, 70)
+position = Vector2(8.6426735e-07, -22.5)
+polygon = PackedVector2Array(-18, -22.5, 18, -22.5, 18, 22.5, -18, 22.5)
 fill_color = Color(0.95, 0.9, 0.7, 0.25)
 outline_color = Color(0.7490196, 0.6509804, 0.4, 0.39215687)
 modiferable = true

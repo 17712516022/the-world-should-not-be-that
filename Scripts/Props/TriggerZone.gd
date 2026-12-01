@@ -8,8 +8,10 @@ extends Area2D
 
 ## 判定区，外部通过 zone.collision 访问
 @onready var collision : CollisionShape = %TriggerZoneCollisionShape
+@onready var trigger_zone_sprite_2d: AnimatedSprite2D = $TriggerZoneSprite2D
 
 func _ready() -> void:
+	trigger_zone_sprite_2d.play("default")
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 

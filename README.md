@@ -14,6 +14,8 @@
 
 IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高亮、按住拖进代码区插入 `物件.collision.`；点中某个碰撞体时，子视口会把它和它的父节点一起框出来。出口、开关支持 `interact`（E）交互；开关 / 压力板 / 钥匙只广播信号，具体联动交给规则或以后的事件系统。
 
+美术上做了一轮替换：占位精灵已经全部换掉，出口 / 伤害区 / 提示牌 / 触发区域改用 `AnimatedSprite2D` 播素材表里的帧。新增 `Scene/BackGround/background.tscn` 当关卡背景（`TileMapLayer`，TileSet 存在 `Theme/background.tres`），`level1` 里挂在 `Parallax2D` 下做 0.7 倍视差；钥匙改用 `Shader/Key.gdshader` 在顶点上按欧拉角翻转。
+
 **角色**
 
 | 内容 | 说明 |
@@ -30,21 +32,24 @@ IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高�
 | --- | --- |
 | `Scene/Props/Ground.tscn` | 地面：`StaticBody2D` + 碰撞体；精灵是 16x32 地形条带平铺 |
 | `Scene/Props/Wall.tscn` | 墙壁：`StaticBody2D` + 碰撞体；精灵是素材表里的青灰地形块 |
-| `Scene/Props/Exit.tscn` | 出口：`Area2D` + 判定区域，进入时广播事件；判定区里有玩家时按 `interact` 发交互信号；精灵是绿色空心门框 |
+| `Scene/Props/Exit.tscn` | 出口：`Area2D` + 判定区域，进入时广播事件；判定区里有玩家时按 `interact` 发交互信号；精灵是 `Fireworks.png` 里的传送门动画（`default` 循环，另有 `Fade` 回放） |
 | `Scene/Props/Switch.tscn` | 开关：`Area2D`，玩家站在判定区里按 E 切换，发 `switch_toggled`；只广播，不直接操作别的物件；精灵是齿轮图标 |
 | `Scene/Props/PressurePlate.tscn` | 压力板：`Area2D`，玩家 / 移动平台 / 刚体压上去发 `pressure_plate_changed`，静态地形不算；精灵是金属条带，按下时整块下沉 |
-| `Scene/Props/Key.tscn` | 钥匙：`Area2D`，碰到即拾取，记到 `PlayerDataManager.has_key` 并消失；一关只放一把；素材包里没有钥匙，保留占位精灵 |
-| `Scene/Props/MovingPlatform.tscn` | 移动平台：`AnimatableBody2D`，沿 `travel` 往返移动，站上去会被带着走；精灵是黄色条带 |
-| `Scene/Props/Hazard.tscn` | 伤害区 / 尖刺：`Area2D`，玩家碰到发 `player_hit_hazard`，由玩家自己回到出生点；关卡里整体放大 60 倍，条带贴图会被拉长，保留红色占位精灵 |
-| `Scene/Props/HintSign.tscn` | 提示牌：`Area2D`，玩家靠近自动弹出世界内气泡，离开隐藏；文字在检查器里配；素材包里没有告示牌，保留占位精灵 |
-| `Scene/Props/OneWayPlatform.tscn` | 单向平台：`StaticBody2D`，默认 `one_way_collision`，规则可写 `one_way = false` 改成双向；精灵是蓝色条带 |
-| `Scene/Props/TriggerZone.tscn` | 触发区域：只有 `Area2D` 判定区，进出广播 `zone_entered` / `zone_exited`；保留半透明占位精灵 |
+| `Scene/Props/Key.tscn` | 钥匙：`Area2D`，碰到即拾取，记到 `PlayerDataManager.has_key` 并消失；一关只放一把；精灵用 `Shader/Key.gdshader` 绕 Y 轴翻面 |
+| `Scene/Props/MovingPlatform.tscn` | 移动平台：`AnimatableBody2D`，沿 `travel` 往返移动，站上去会被带着走；精灵是 `Environment.png` 里 80x80 的黄铜平台块 |
+| `Scene/Props/Hazard.tscn` | 伤害区 / 尖刺：`Area2D`，玩家碰到发 `player_hit_hazard`，由玩家自己回到出生点；精灵是 `Enemies.png` 里的尖刺动画（16x32） |
+| `Scene/Props/HintSign.tscn` | 提示牌：`Area2D`，玩家靠近自动弹出世界内气泡，离开隐藏；文字在检查器里配；精灵是 `Enemies.png` 里的告示牌动画 |
+| `Scene/Props/OneWayPlatform.tscn` | 单向平台：`StaticBody2D`，默认 `one_way_collision`，规则可写 `one_way = false` 改成双向；精灵是 `Environment.png` 里 80x80 的木质平台块 |
+| `Scene/Props/TriggerZone.tscn` | 触发区域：只有 `Area2D` 判定区，进出广播 `zone_entered` / `zone_exited`；精灵是 `Enemies.png` 里的眼睛，`default` / `active` 两段动画 |
 | `Asserts/Retro-Lines-16x16/Sliced/` | 从素材表裁出的 16x32 可平铺条带（地面 / 单向 / 移动平台 / 压力板），供 `TextureRect` 平铺 |
 | `Scripts/Props/*.gd` | 物件脚本，统一以 `collision` 暴露碰撞体 |
 | `Scene/CollisionShape.tscn` | 共享的碰撞体场景（`CollisionPolygon2D`），物件里实例化它 |
 | `Scene/Level/level0.tscn` | 最早的主场景关卡，现在没有地方实例化它，留着当参考 |
 | `Scene/Level/level1~5.tscn` | 五关教学：position / rotation / scale / enabled + one_way / 综合（关卡顺序见下方「关卡」） |
 | `Scene/Level/demo.tscn` | 演示关：八种物件各摆一个，玩家、地面、出口齐全，可直接 `F6` 试 |
+| `Scene/BackGround/background.tscn` | 关卡背景：`TileMapLayer`（`scale = 2`），TileSet 存成外部资源，铺的是 `Environment.png` 的地形块和树 |
+| `Theme/background.tres` | 背景用的 `TileSet`：一个 atlas 源 + 地形集 + 54 个存好的图案（Patterns），盖同一片草地 / 树时直接刷图案 |
+| `Shader/Key.gdshader` | 钥匙用的 `canvas_item` 着色器：顶点阶段按 `rotate_x` / `rotate_y` / `rotate_z` 绕三轴旋转，`pivot` 是局部像素坐标 |
 
 **其它**
 
@@ -120,14 +125,17 @@ OneWay_1.collision.one_way = true
 
 ## 美术素材
 
-`Asserts/Retro-Lines-16x16/` 是 VEXED 的 **Retro Lines 16x16** 素材包（CC0），目前用了 `Environment.png` 的地形块和 `Player.png` 的角色帧：
+`Asserts/Retro-Lines-16x16/` 是 VEXED 的 **Retro Lines 16x16** 素材包（CC0），目前用了 `Environment.png` 的地形块、`Enemies.png` 的机关、`Fireworks.png` 的传送门和 `Player.png` 的角色帧：
 
 - **玩家**：`Player.png` 的 16x16 帧，`AnimatedSprite2D` 播放 Idle / Walk / Fall / Die；素材默认朝右，`flip_h` 按移动方向翻转，停下保持最后朝向。
-- **地面 / 单向平台 / 移动平台 / 压力板**：从地形块中间列裁出 16x32 的条带（`Asserts/Retro-Lines-16x16/Sliced/*.png`），Props 里用 `TextureRect`（`stretch_mode = TILE`、`texture_filter = 1`）平铺；关卡覆写直接改 `offset_*` 控制宽度，不再缩放精灵。
+- **地面 / 压力板**：`TextureRect`（`stretch_mode = TILE`、`texture_filter = 1`）平铺。地面直接用 `Environment.png` 里 72x16 的地形块（`AtlasTexture`）配 `scale = (3, 1)`；压力板仍用 `Sliced/plate_strip.png` 的 16x32 条带。
+- **移动平台 / 单向平台**：`Sprite2D` + `AtlasTexture`，从 `Environment.png` 裁 80x80 的整块平台，不再用条带平铺。
 - **墙**：`With-Background/Environment.png` 里青灰地形块（`AtlasTexture` 裁 80x80），放大 1.55 倍。
-- **出口**：`Environment.png` 里绿色空心门框（`AtlasTexture` 裁 80x80），内部透明，能看到关卡背景。
-- **开关**：黄色齿轮图标（`AtlasTexture` 裁 46x46）。
-- **钥匙 / 提示牌 / 伤害区 / 触发区域**：素材包里没有对应物件，保留原来的占位精灵。伤害区在关卡里整体放大 60 倍，条带贴图会被拉成长条，所以没有套用。
+- **出口**：`Fireworks.png` 里的传送门，64x62 一帧，`AnimatedSprite2D`；`default` 是两帧循环的光，`Fade` 是六帧的消散序列（非循环，脚本暂时没用到）。
+- **开关**：`Environment.png` 里的齿轮图标（`AtlasTexture` 裁 46x46）。
+- **钥匙**：`Environment.png` 里 13x14 的钥匙图，`Sprite2D` 放大 3 倍并叠一个 `ShaderMaterial`（`Shader/Key.gdshader`，`rotate_y = 0.5`）做翻面。
+- **伤害区 / 提示牌 / 触发区域**：`Enemies.png` 里分别是 16x32 的尖刺、16x16 的告示牌、16x16 的眼睛；都用 `AnimatedSprite2D`，`_ready()` 里 `play("default")`（触发区域另有一段 `active`）。
+- **背景**：`Scene/BackGround/background.tscn` 的 `TileMapLayer` 铺 `Environment.png` 的地形和树，TileSet 是 `Theme/background.tres`，图案（Patterns）也存这个 TileSet 里。
 
 `TextureRect` 的矩形也算进侧边栏高亮的父节点外框：`CollisionHighlight._collect_visual_points()` 现在同时处理 `Sprite2D`、`Polygon2D` 和 `TextureRect`。
 
@@ -172,7 +180,10 @@ godot --path . res://Scene/IDE/IDE.tscn
 ```
 Docs/              设计文档
 Asserts/           美术素材（Retro-Lines-16x16 地形包，Sliced/ 是从素材表裁出的条带）
+Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转）
+Theme/             共用资源（background.tres：背景 TileSet 与图案库）
 Scene/             场景
+  BackGround/      关卡背景（TileMapLayer）
   Props/           地面 / 墙壁 / 出口 + 八个新物件
   Level/           关卡（level1~5.tscn 是五关教学，level0.tscn 是旧关，demo.tscn 是物件演示关）
   ViewPort/        子视口场景（SubViewportContainer + SubViewport）
@@ -206,10 +217,11 @@ project.godot      工程配置（输入映射、自动加载、渲染设置）
 
 **精灵**
 
-- 地面 / 单向平台 / 移动平台 / 压力板用 `TextureRect` 平铺 `Asserts/Retro-Lines-16x16/Sliced/*.png`：`stretch_mode = TILE`、`texture_filter = Nearest`、`expand_mode = IGNORE_SIZE`。调宽度改 `offset_right - offset_left`，不要改 `scale`，否则 16px 贴图会被拉宽。
-- 墙 / 出口 / 开关用 `Sprite2D` + `AtlasTexture` 直接裁 `Asserts/Retro-Lines-16x16/Environment.png`（墙用 `With-Background` 版，内部是实心深色）；`texture_filter` 保持 Nearest。
-- 关卡里 `Ground_*` / `OneWay_*` 的精灵覆写也是改 `offset_*`（不是 `scale`），换关 / 换宽度只动这一步。
-- 钥匙 / 提示牌 / 伤害区 / 触发区域没有合适素材，保留占位精灵；想换就把对应 Props 场景里的 `Sprite2D` 贴图替换掉，碰撞体不用动。
+- 地面 / 压力板用 `TextureRect` 平铺：`stretch_mode = TILE`、`texture_filter = Nearest`、`expand_mode = IGNORE_SIZE`。调宽度改 `offset_right - offset_left`，不要改用 `scale` 拉长（地面自身的 `scale = (3, 1)` 是为了让 16px 地形块对上 48px 的格子，改之前先确认碰撞体尺寸）。
+- 墙 / 开关 / 钥匙 / 移动平台 / 单向平台用 `Sprite2D` + `AtlasTexture` 直接裁 `Asserts/Retro-Lines-16x16/Environment.png`（墙用 `With-Background` 版，内部是实心深色）；`texture_filter` 保持 Nearest。
+- 出口 / 伤害区 / 提示牌 / 触发区域用 `AnimatedSprite2D`，帧也是 `AtlasTexture` 直接从素材表裁，不单独存 png；`_ready()` 里统一 `play("default")`，要加动画就在 `SpriteFrames` 里新建一段。脚本里的精灵引用用 `%唯一名`（如 `%KeySprite2D`），改名时只改场景里的唯一名。
+- 背景是独立场景 `Scene/BackGround/background.tscn`，TileSet 存外部资源 `Theme/background.tres`；关卡里要视差就在 `Parallax2D` 下实例化它，`scroll_scale` 越小离得越远。图案（Patterns）存在 TileSet 里，不随关卡走。
+- 着色器 `Shader/Key.gdshader` 的 `rotate_x` / `rotate_y` / `rotate_z` 是 **0~1 的比例**（内部乘 `TAU`），不是角度；`pivot` 是**局部像素坐标**，默认 `(0, 0)` 就是节点原点，要绕贴图中心转得自己填。
 
 **物件行为**
 
@@ -255,8 +267,9 @@ project.godot      工程配置（输入映射、自动加载、渲染设置）
 
 **版本管理**
 
-- `*.gd.uid` 要提交，不要加进 `.gitignore`。
-- `.godot/` 是编辑器缓存，不入库。
+- `*.gd.uid` / `*.gdshader.uid` 要提交，不要加进 `.gitignore`；`.godot/` 是编辑器缓存，不入库。
+- 提交前先关掉 Godot：编辑中的场景会在旁边留 `xxx.tscn<数字>.tmp` 这类中间文件，已按 `*.tmp` 忽略。
+- 有外部暂存仓库时，改完工作区只同步代码与资源（`Scene/`、`Scripts/`、`Shader/`、`Theme/`、`Asserts/`、`Docs/`、`project.godot`、`README.md`），不要整目录复制，免得把 `.godot/` 一起带过去。
 
 ## 许可
 

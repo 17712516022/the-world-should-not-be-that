@@ -1,27 +1,27 @@
 [gd_scene format=3 uid="uid://23ectlviamcv"]
 
 [ext_resource type="Script" uid="uid://bk32rx6si87dx" path="res://Scripts/Props/MovingPlatform.gd" id="1_platform"]
-[ext_resource type="Texture2D" uid="uid://cn82lwd8vh5ws" path="res://Asserts/Retro-Lines-16x16/Sliced/moving_strip.png" id="2_strip"]
+[ext_resource type="Texture2D" uid="uid://cqjchexd48y32" path="res://Asserts/Retro-Lines-16x16/Environment.png" id="2_8e4u5"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0gpvp"]
+atlas = ExtResource("2_8e4u5")
+region = Rect2(0, 0, 80, 80)
 
 [node name="MovingPlatform" type="AnimatableBody2D" unique_id=1472740851]
 script = ExtResource("1_platform")
 
-[node name="Sprite2D" type="TextureRect" parent="." unique_id=656568844]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2024836924]
 texture_filter = 1
 texture_repeat = 2
-offset_left = -115.0
-offset_top = -16.0
-offset_right = 115.0
-offset_bottom = 16.0
-mouse_filter = 2
-texture = ExtResource("2_strip")
-expand_mode = 1
-stretch_mode = 1
+position = Vector2(0, -12)
+scale = Vector2(3, 0.3)
+texture = SubResource("AtlasTexture_0gpvp")
 
 [node name="MovingPlatformCollisionShape" parent="." unique_id=1909375215 instance=ExtResource("3_shape")]
 unique_name_in_owner = true
-polygon = PackedVector2Array(-100, -16, 100, -16, 100, 16, -100, 16)
+position = Vector2(-8.34465e-07, 8.245851)
+polygon = PackedVector2Array(-120, -32.24585, 120, -32.24585, 120, -8.245851, -120, -8.245851)
 fill_color = Color(0.7, 0.6, 1, 0.35)
 outline_color = Color(0.4509804, 0.34901962, 0.8, 0.39215687)
 modiferable = true

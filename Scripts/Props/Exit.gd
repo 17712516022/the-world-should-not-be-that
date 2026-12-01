@@ -12,12 +12,14 @@ class_name Exit extends Area2D
 
 ## 判定区域，外部通过 exit.collision 访问
 @onready var collision: CollisionShape = %ExitCollisionShape
+@onready var exit_anim_sprite_2d: AnimatedSprite2D = $ExitAnimSprite2D
 
 ## 当前站在判定区域里的玩家（地面这类碰撞体压进来不算）
 var _bodies: Array[Node2D] = []
 
 
 func _ready() -> void:
+	exit_anim_sprite_2d.play("default")
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 

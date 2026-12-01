@@ -13,11 +13,13 @@ script = ExtResource("1_switch")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1665126626]
 texture_filter = 1
+position = Vector2(0, -23)
 texture = SubResource("AtlasTexture_switch")
 
 [node name="SwitchCollisionShape" parent="." unique_id=1240494415 instance=ExtResource("3_shape")]
 unique_name_in_owner = true
-polygon = PackedVector2Array(-24, -24, 24, -24, 24, 24, -24, 24)
+position = Vector2(0, -24)
+polygon = PackedVector2Array(-23, -22, 23, -22, 23, 24, -23, 24)
 fill_color = Color(1, 0.85, 0.3, 0.35)
 outline_color = Color(0.9019608, 0.6509804, 0.101960786, 0.39215687)
 modiferable = true

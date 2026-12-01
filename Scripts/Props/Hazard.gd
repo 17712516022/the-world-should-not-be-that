@@ -6,8 +6,10 @@ extends Area2D
 
 ## 判定区，外部通过 hazard.collision 访问
 @onready var collision : CollisionShape = %HazardCollisionShape
+@onready var hazard_sprite_2d: AnimatedSprite2D = $HazardSprite2D
 
 func _ready() -> void:
+	hazard_sprite_2d.play("default")
 	body_entered.connect(_on_body_entered)
 
 func _on_body_entered(body : Node2D) -> void:
