@@ -367,6 +367,8 @@ layout_mode = 2
 
 [node name="Cursor" type="Label" parent="Layout/StatusBar/Margin/Row" unique_id=1655609181]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.65, 0.65, 0.65, 1)
 theme_override_font_sizes/font_size = 12
 text = "Ln 1, Col 1"
+autowrap_mode = 3

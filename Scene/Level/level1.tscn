@@ -4,24 +4,49 @@
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://5yqglrjsanu2" path="res://Scene/Props/Wall.tscn" id="3_wall"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="4_exit"]
+[ext_resource type="PackedScene" path="res://Scene/Props/HintSign.tscn" id="5_hint"]
+[ext_resource type="PackedScene" path="res://Scene/Props/Hazard.tscn" id="6_hazard"]
 
-[node name="level" type="Node2D" unique_id=840318265]
+[node name="level" type="Node2D"]
 
-[node name="Player" parent="." unique_id=840496344 instance=ExtResource("1_player")]
-position = Vector2(-400, -64)
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector2(-450, -78)
 
-[node name="Ground_1" parent="." unique_id=1999628161 instance=ExtResource("2_ground")]
+[node name="Ground_1" parent="." instance=ExtResource("2_ground")]
 position = Vector2(0, 12)
 scale = Vector2(3.2, 1)
 
-[node name="Wall_1" parent="." unique_id=1734564506 instance=ExtResource("3_wall")]
-position = Vector2(-50, -64)
+[node name="Ground_2" parent="." instance=ExtResource("2_ground")]
+position = Vector2(-60, -230)
+scale = Vector2(1.6, 1)
 
-[node name="WallCollisionShape" parent="Wall_1" index="1"]
-position = Vector2(-177.1875, 264.0435276)
+[node name="Wall_1" parent="." instance=ExtResource("3_wall")]
+position = Vector2(0, -64)
 
-[node name="Wall_2" parent="." unique_id=1734564506 instance=ExtResource("3_wall")]
-position = Vector2(620, -64)
+[node name="HintSign_1" parent="." instance=ExtResource("5_hint")]
+position = Vector2(-370, -80)
+text = "第 1 关 · position\n墙只是画面，真正挡路的是绿色碰撞体。\n把碰撞体往下挪：\nWall_1.collision.position_y += 300\n编译后按 A / D 走到右边出口，按 E。"
 
-[node name="Exit_1" parent="." unique_id=801075533 instance=ExtResource("4_exit")]
-position = Vector2(380, -64)
+[node name="Exit_1" parent="." instance=ExtResource("4_exit")]
+position = Vector2(450, -66)
+
+[node name="Hazard_1" parent="." instance=ExtResource("6_hazard")]
+position = Vector2(0, 500)
+scale = Vector2(60, 2)
+
+[node name="GroundCollisionShape" parent="Ground_1" index="1"]
+modiferable = false
+
+[node name="GroundCollisionShape" parent="Ground_2" index="1"]
+modiferable = false
+
+[node name="HazardCollisionShape" parent="Hazard_1" index="1"]
+modiferable = false
+
+[node name="HintSignCollisionShape" parent="HintSign_1" index="2"]
+modiferable = false
+
+[editable path="Ground_1"]
+[editable path="Ground_2"]
+[editable path="Hazard_1"]
+[editable path="HintSign_1"]

@@ -1,6 +1,8 @@
 class_name PlayerRunState
 extends PlayerState
 
+func enter() -> void:
+	player_animation_sprite.play("Walk")
 
 func physics_process(_delta : float) -> void:
 	if not player.is_on_floor():

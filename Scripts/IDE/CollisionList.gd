@@ -4,7 +4,7 @@ class_name CollisionList extends VBoxContainer
 ## 场景里那些静态的假文件树只是占位，进游戏后会被这份真实列表替换。
 ##
 ## 三种用法：
-##   - 点一下某一行：在代码区光标处补成 “物件.collision.”，同时在子视口里把它和父节点框出来
+##   - 点一下某一行：只在子视口里把它和父节点框出来，不动代码区
 ##   - 按住拖到代码区：在松手的位置插入 “物件.collision.”
 ##   - 上面的搜索框：按名字过滤这个列表
 
@@ -37,7 +37,7 @@ var _selected_name: String = ""
 var _highlight: CollisionHighlight
 
 
-## 一行碰撞体：点一下插到代码区并在子视口里高亮，按住可以拖进去
+## 一行碰撞体：点一下在子视口里高亮，按住拖到代码区才插入
 class CollisionRow extends PanelContainer:
 	var collision_name: String
 	var list: CollisionList
@@ -73,7 +73,7 @@ class CollisionRow extends PanelContainer:
 		if label != null:
 			label.add_theme_color_override("font_color", Color(1, 1, 1, 1) if on else item_color)
 
-	## 点一下（按下再在行内松开）才插入，拖走的松开不算
+	## 点一下（按下再在行内松开）才高亮，拖走的松开不算
 	func _gui_input(event: InputEvent) -> void:
 		if not (event is InputEventMouseButton) or event.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -143,22 +143,13 @@ func queue_refresh() -> void:
 	refresh.call_deferred()
 
 
-## 点一下某一行的碰撞体：插到代码区，同时在子视口里框出它和它的父节点
+## 点一下某一行的碰撞体：只在子视口里框出它和它的父节点，不碰代码区
 func select_name(name: String) -> void:
 	_selected_name = name
 	for child in get_children():
 		if child is CollisionRow:
 			(child as CollisionRow).set_selected((child as CollisionRow).collision_name == name)
-	insert_name(name)
 	highlight(name)
-
-
-## 把 “碰撞体.” 插到代码区当前光标处
-func insert_name(name: String) -> void:
-	var editor := get_tree().get_first_node_in_group("code_editor") as CodeEditor
-	if editor == null:
-		return
-	editor.insert_collision_reference(name)
 
 
 ## 在子视口里框出这个碰撞体和它所属的父节点；节点已经不在了就什么也不做
@@ -232,7 +223,7 @@ func _add_collision_row(name: String) -> void:
 	row.collision_name = name
 	row.list = self
 	row.custom_minimum_size = Vector2(0, ROW_HEIGHT)
-	row.tooltip_text = "点一下插入 %s. 并在子视口里高亮，也可以拖到代码区" % name
+	row.tooltip_text = "点一下在子视口里高亮 %s，按住拖到代码区才插入" % name
 
 	var label := _make_label(INDENT + name, COLOR_ITEM)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -6,6 +6,7 @@ extends Node
 
 @export var state : PlayerStateMachine.State = PlayerStateMachine.State.IDLE
 
+var player_animation_sprite : AnimatedSprite2D
 var machine : PlayerStateMachine
 var player : Player
 

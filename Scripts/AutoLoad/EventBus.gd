@@ -3,6 +3,14 @@ extends Node
 ## 全局事件总线（autoload）。
 ## 物件之间不互相拿引用，事件都从这里转一手：谁发生、谁需要就自己连信号。
 
+## 视口当前的显示模式：true = 画出碰撞体，false = 只看渲染画面。
+## 由子视口左上角的“显示碰撞”开关切换；碰撞体和高亮层自己读这个值决定画不画。
+## 只影响绘制，不影响物理：关掉后碰撞照常生效。
+var collision_display_visible: bool = true
+
+## 碰撞体显示模式变化，参数是切换后的状态。
+signal collision_display_changed(visible: bool)
+
 ## 有物体进入某个出口/交互区域（Exit 的判定区域）
 signal player_enter_exit(body: Node2D)
 

@@ -10,9 +10,9 @@
 
 ## 当前进度
 
-概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」），`Scene/Level/level1~5.tscn` 已经按策划案摆出「看得见的墙 / 空气墙 / 墙里的出口 / 碰撞搭桥 / 综合关」五种错位。新增了八个物件（开关 / 钥匙 / 压力板 / 移动平台 / 伤害区 / 提示牌 / 单向平台 / 触发区域）和 `enabled`、`one_way` 两个规则属性，`Scene/Level/demo.tscn` 把八种物件摆在一起，可直接 `F6` 跑。错位目前还是关卡里手工摆的实例覆盖，碰撞层可视化、提示、关卡切换这些外围系统还没做。
+概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」）。`Scene/Level/level1~5.tscn` 是五关教学：第一关教 `position`，第二关 `rotation`，第三关 `scale`，第四关 `enabled` + `one_way`，第五关综合。关卡顺序已经接上：站在出口里按 **E** 进下一关，换关时自动清空代码区。新增了八个物件（开关 / 钥匙 / 压力板 / 移动平台 / 伤害区 / 提示牌 / 单向平台 / 触发区域）和 `enabled`、`one_way` 两个规则属性，`Scene/Level/demo.tscn` 把八种物件摆在一起，可直接 `F6` 跑。
 
-IDE 侧边栏已经能用：搜索过滤碰撞体、点一下插入 `物件.collision.`、按住拖进代码区；点中某个碰撞体时，子视口会把它和它的父节点一起框出来。出口、开关支持 `interact`（E）交互；开关 / 压力板 / 钥匙只广播信号，具体联动交给规则或以后的事件系统。
+IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高亮、按住拖进代码区插入 `物件.collision.`；点中某个碰撞体时，子视口会把它和它的父节点一起框出来。出口、开关支持 `interact`（E）交互；开关 / 压力板 / 钥匙只广播信号，具体联动交给规则或以后的事件系统。
 
 **角色**
 
@@ -28,21 +28,22 @@ IDE 侧边栏已经能用：搜索过滤碰撞体、点一下插入 `物件.coll
 
 | 内容 | 说明 |
 | --- | --- |
-| `Scene/Props/Ground.tscn` | 地面：`StaticBody2D` + 碰撞体 |
-| `Scene/Props/Wall.tscn` | 墙壁：`StaticBody2D` + 碰撞体 |
-| `Scene/Props/Exit.tscn` | 出口：`Area2D` + 判定区域，进入时广播事件；判定区里有玩家时按 `interact` 发交互信号 |
-| `Scene/Props/Switch.tscn` | 开关：`Area2D`，玩家站在判定区里按 E 切换，发 `switch_toggled`；只广播，不直接操作别的物件 |
-| `Scene/Props/PressurePlate.tscn` | 压力板：`Area2D`，玩家 / 移动平台 / 刚体压上去发 `pressure_plate_changed`，静态地形不算 |
-| `Scene/Props/Key.tscn` | 钥匙：`Area2D`，碰到即拾取，记到 `PlayerDataManager.has_key` 并消失；一关只放一把 |
-| `Scene/Props/MovingPlatform.tscn` | 移动平台：`AnimatableBody2D`，沿 `travel` 往返移动，站上去会被带着走 |
-| `Scene/Props/Hazard.tscn` | 伤害区 / 尖刺：`Area2D`，玩家碰到发 `player_hit_hazard`，由玩家自己回到出生点 |
-| `Scene/Props/HintSign.tscn` | 提示牌：`Area2D`，玩家靠近自动弹出世界内气泡，离开隐藏；文字在检查器里配 |
-| `Scene/Props/OneWayPlatform.tscn` | 单向平台：`StaticBody2D`，默认 `one_way_collision`，规则可写 `one_way = false` 改成双向 |
-| `Scene/Props/TriggerZone.tscn` | 触发区域：只有 `Area2D` 判定区，进出广播 `zone_entered` / `zone_exited` |
+| `Scene/Props/Ground.tscn` | 地面：`StaticBody2D` + 碰撞体；精灵是 16x32 地形条带平铺 |
+| `Scene/Props/Wall.tscn` | 墙壁：`StaticBody2D` + 碰撞体；精灵是素材表里的青灰地形块 |
+| `Scene/Props/Exit.tscn` | 出口：`Area2D` + 判定区域，进入时广播事件；判定区里有玩家时按 `interact` 发交互信号；精灵是绿色空心门框 |
+| `Scene/Props/Switch.tscn` | 开关：`Area2D`，玩家站在判定区里按 E 切换，发 `switch_toggled`；只广播，不直接操作别的物件；精灵是齿轮图标 |
+| `Scene/Props/PressurePlate.tscn` | 压力板：`Area2D`，玩家 / 移动平台 / 刚体压上去发 `pressure_plate_changed`，静态地形不算；精灵是金属条带，按下时整块下沉 |
+| `Scene/Props/Key.tscn` | 钥匙：`Area2D`，碰到即拾取，记到 `PlayerDataManager.has_key` 并消失；一关只放一把；素材包里没有钥匙，保留占位精灵 |
+| `Scene/Props/MovingPlatform.tscn` | 移动平台：`AnimatableBody2D`，沿 `travel` 往返移动，站上去会被带着走；精灵是黄色条带 |
+| `Scene/Props/Hazard.tscn` | 伤害区 / 尖刺：`Area2D`，玩家碰到发 `player_hit_hazard`，由玩家自己回到出生点；关卡里整体放大 60 倍，条带贴图会被拉长，保留红色占位精灵 |
+| `Scene/Props/HintSign.tscn` | 提示牌：`Area2D`，玩家靠近自动弹出世界内气泡，离开隐藏；文字在检查器里配；素材包里没有告示牌，保留占位精灵 |
+| `Scene/Props/OneWayPlatform.tscn` | 单向平台：`StaticBody2D`，默认 `one_way_collision`，规则可写 `one_way = false` 改成双向；精灵是蓝色条带 |
+| `Scene/Props/TriggerZone.tscn` | 触发区域：只有 `Area2D` 判定区，进出广播 `zone_entered` / `zone_exited`；保留半透明占位精灵 |
+| `Asserts/Retro-Lines-16x16/Sliced/` | 从素材表裁出的 16x32 可平铺条带（地面 / 单向 / 移动平台 / 压力板），供 `TextureRect` 平铺 |
 | `Scripts/Props/*.gd` | 物件脚本，统一以 `collision` 暴露碰撞体 |
 | `Scene/CollisionShape.tscn` | 共享的碰撞体场景（`CollisionPolygon2D`），物件里实例化它 |
-| `Scene/Level/level0.tscn` | 主场景用的关卡：玩家、地面等物件的摆放，碰撞体形状是这一层的实例覆盖 |
-| `Scene/Level/level1~5.tscn` | 按策划案搭的五关：看得见的墙 / 空气墙 / 墙里的出口 / 碰撞搭桥 / 综合关 |
+| `Scene/Level/level0.tscn` | 最早的主场景关卡，现在没有地方实例化它，留着当参考 |
+| `Scene/Level/level1~5.tscn` | 五关教学：position / rotation / scale / enabled + one_way / 综合（关卡顺序见下方「关卡」） |
 | `Scene/Level/demo.tscn` | 演示关：八种物件各摆一个，玩家、地面、出口齐全，可直接 `F6` 试 |
 
 **其它**
@@ -50,7 +51,7 @@ IDE 侧边栏已经能用：搜索过滤碰撞体、点一下插入 `物件.coll
 | 内容 | 说明 |
 | --- | --- |
 | `Scripts/AutoLoad/EventBus.gd` | 全局信号总线：`player_enter_exit`、`player_interact`、`switch_toggled`、`pressure_plate_changed`、`key_picked`、`player_hit_hazard`、`zone_entered` / `zone_exited`、`hint_requested` |
-| `Scripts/CollisionShape.gd` | 碰撞多边形的填充 / 描边绘制；`enabled` 属性（底层 `disabled` 取反）供规则语言开关碰撞 |
+| `Scripts/CollisionShape.gd` | 碰撞多边形的填充 / 描边绘制（视口关掉「显示碰撞」时跳过）；`enabled` 属性（底层 `disabled` 取反）供规则语言开关碰撞 |
 | `Scene/test.tscn` | 当前主场景 |
 
 **视口**
@@ -59,8 +60,10 @@ IDE 侧边栏已经能用：搜索过滤碰撞体、点一下插入 `物件.coll
 | --- | --- |
 | `Scene/ViewPort/SubViewport.tscn` | 子视口：玩家、地面、`Camera2D` 都跑在 `SubViewport` 里，`SubViewportContainer` 把画面填满右侧面板（随面板尺寸伸缩） |
 | `Scene/Player.tscn` 的 `Camera2D` | 挂在玩家下面，`position_smoothing` 跟随 |
-| `Scripts/ViewPort/CollisionHighlight.gd` | 高亮覆盖层：侧边栏点中碰撞体时，在子视口里框出它（黄色）和它的父节点（青色） |
+| `Scripts/ViewPort/CollisionHighlight.gd` | 高亮覆盖层：侧边栏点中碰撞体时，在子视口里框出它（黄色）和它的父节点（青色）；父节点的 `Sprite2D` / `Polygon2D` / `TextureRect` 都算可见范围 |
+| `Scripts/ViewPort/CollisionToggle.gd` | 子视口左上角「显示碰撞」开关：勾上画绿色碰撞体，取消只看渲染画面（碰撞照常生效） |
 | `Scripts/ViewPort/Ruler.gd` | 上沿 / 左沿的世界坐标刻度尺：跟着相机滚，数字就是该刻度对应的世界 x / y，用来量碰撞体大概偏了多少 |
+| `Scripts/ViewPort/LevelFlow.gd` | 关卡顺序：站在出口里按 E 换下一关，换关时替换子视口里的 `level` 节点并清空代码区 |
 | `Scene/test.tscn` | 主场景：`Control` 根铺满窗口，左侧 IDE、右侧子视口，两块等高对齐 |
 
 **IDE 界面**
@@ -72,7 +75,7 @@ IDE 侧边栏已经能用：搜索过滤碰撞体、点一下插入 `物件.coll
 | `Scripts/IDE/CodeCompiler.gd` | 规则编译器：词法、表达式解析、编译期求值 |
 | `Scripts/IDE/CodeRunner.gd` | 在场景里找碰撞体（`<物件名>.collision`），编译后把结果写回节点属性 |
 | `Scripts/IDE/CompileButton.gd` | 「编译」按钮：先查错，通过才应用并把按键交给子视口 |
-| `Scripts/IDE/CollisionList.gd` | 侧边栏碰撞体列表：搜索过滤、点击插入、拖动到代码区、点中时联动子视口高亮 |
+| `Scripts/IDE/CollisionList.gd` | 侧边栏碰撞体列表：搜索过滤、点击高亮、拖动到代码区插入 |
 | `Scripts/ViewPort/ExitButton.gd` | 子视口左上角「退出」按钮：把焦点还给代码编辑器 |
 
 ## 规则语言
@@ -99,28 +102,63 @@ OneWay_1.collision.one_way = true
 
 用 `<物件名>.collision` 而不是碰撞体子节点自己的名字，是因为实例化场景的子节点没法改名：一关里多个 `Ground` 的碰撞体都叫 `GroundCollisionShape`，按节点名写没法区分。物件名是关卡作者自己起的，天然唯一。
 
+## 关卡
+
+`Scene/Level/level1~5.tscn` 是五关教学，子视口默认实例化第一关。站在出口判定区里按 **E** 进入下一关；换关后代码区清空，状态栏显示「第 N / 5 关」。
+
+| 关卡 | 教什么 | 通关写法 |
+| --- | --- | --- |
+| `level1` | `position`：把挡路的碰撞体挪出画面 | `Wall_1.collision.position_y += 300` |
+| `level2` | `rotation`：把被转竖的桥转平 | `Ground_2.collision.rotation = 0` |
+| `level3` | `scale`：把只搭到中间一截的桥拉长 | `Ground_2.collision.scale_x = 2.5` |
+| `level4` | `enabled` + `one_way`：关掉墙的碰撞，再穿过被两堵墙夹住的单向平台 | `Wall_1.collision.enabled = false`、`OneWay_1.collision.one_way = true` |
+| `level5` | 综合：五样连着用一遍 | 五块提示牌依次给出 position / rotation / scale / enabled / one_way 的写法 |
+
+- 每关都有提示牌（走近自动弹出），写明要动的物件、属性和参考写法；关卡下方铺了伤害区，掉下去回出生点，不会丢已写的代码。
+- `level4` / `level5` 的单向平台两侧用悬空墙夹住，边缘没有能侧跳上去的缺口：只能把 `one_way` 改成 `true`，从下往上穿过。
+- 想单独调某一关：打开对应 `.tscn` 按 `F6`（没有 IDE，只能看摆放）；要看规则效果就把 `SubViewport.tscn` 里实例化的关卡换成它，再按 `F5`。摆的不是这五关时 `LevelFlow` 不接管出口，按 E 不会换关。
+
+## 美术素材
+
+`Asserts/Retro-Lines-16x16/` 是 VEXED 的 **Retro Lines 16x16** 素材包（CC0），目前用了 `Environment.png` 的地形块和 `Player.png` 的角色帧：
+
+- **玩家**：`Player.png` 的 16x16 帧，`AnimatedSprite2D` 播放 Idle / Walk / Fall / Die；素材默认朝右，`flip_h` 按移动方向翻转，停下保持最后朝向。
+- **地面 / 单向平台 / 移动平台 / 压力板**：从地形块中间列裁出 16x32 的条带（`Asserts/Retro-Lines-16x16/Sliced/*.png`），Props 里用 `TextureRect`（`stretch_mode = TILE`、`texture_filter = 1`）平铺；关卡覆写直接改 `offset_*` 控制宽度，不再缩放精灵。
+- **墙**：`With-Background/Environment.png` 里青灰地形块（`AtlasTexture` 裁 80x80），放大 1.55 倍。
+- **出口**：`Environment.png` 里绿色空心门框（`AtlasTexture` 裁 80x80），内部透明，能看到关卡背景。
+- **开关**：黄色齿轮图标（`AtlasTexture` 裁 46x46）。
+- **钥匙 / 提示牌 / 伤害区 / 触发区域**：素材包里没有对应物件，保留原来的占位精灵。伤害区在关卡里整体放大 60 倍，条带贴图会被拉成长条，所以没有套用。
+
+`TextureRect` 的矩形也算进侧边栏高亮的父节点外框：`CollisionHighlight._collect_visual_points()` 现在同时处理 `Sprite2D`、`Polygon2D` 和 `TextureRect`。
+
 ## 操作
 
 - 启动后焦点在代码编辑器：此时按键不会传给子视口，角色不动。
 - IDE 标题栏的 **编译**：查错 → 应用规则 → 焦点交给子视口，A/D/Shift/空格开始控制角色。
 - 子视口左上角的 **退出**：焦点回到代码编辑器，继续写规则。
-- 子视口里按 **E**（`interact`）：站在出口判定区域内发 `EventBus.player_interact`；站在开关判定区内切换开关。具体过关反应还没接。
+- 子视口左上角的 **显示碰撞**：勾上画绿色碰撞体，取消只看渲染画面；只改绘制，碰撞照常生效，换关后保持当前选择。
+- 子视口里按 **E**（`interact`）：站在出口判定区域内进入下一关；站在开关判定区内切换开关。
 - 钥匙碰到就拾取（不需要按键）；压力板、伤害区、提示牌、触发区域都是自动判定。
 - 碰到伤害区会回到关卡出生点，代码和已编译的规则都保留。
 
 ## 运行
 
-用 **Godot 4.7（.NET 版）** 打开本目录，按 `F5`。主场景是 `Scene/test.tscn`。
+用 **Godot 4.7（.NET 版）** 打开本目录，按 `F5`。主场景是 `Scene/test.tscn`，从第一关开始，出口按 E 一路打到第五关。
 
 演示关：打开 `Scene/Level/demo.tscn` 按 `F6` 直接跑。八种物件都摆在这一关里，但**直接跑关卡没有 IDE**；想用规则验证 `enabled` 这类属性，把 `Scene/ViewPort/SubViewport.tscn` 里实例化的关卡换成 `demo.tscn`（或把 demo 拖进子视口），再按 `F5`。
+
+单独看某一关的摆放：打开 `Scene/Level/levelN.tscn` 按 `F6`；想带着 IDE 调这一关，就把子视口里实例化的关卡换成它。
 
 单独看 IDE 界面：在编辑器里打开 `Scene/IDE/IDE.tscn` 按 `F6`，代码区可以直接打字。
 
 命令行：
 
 ```bash
-# 主场景
+# 主场景（第一关）
 godot --path .
+
+# 单独跑某一关（没有 IDE）
+godot --path . res://Scene/Level/level3.tscn
 
 # 演示关
 godot --path . res://Scene/Level/demo.tscn
@@ -133,9 +171,10 @@ godot --path . res://Scene/IDE/IDE.tscn
 
 ```
 Docs/              设计文档
+Asserts/           美术素材（Retro-Lines-16x16 地形包，Sliced/ 是从素材表裁出的条带）
 Scene/             场景
   Props/           地面 / 墙壁 / 出口 + 八个新物件
-  Level/           关卡（level0.tscn 主场景用，level1~5.tscn 是策划案的五关，demo.tscn 是物件演示关）
+  Level/           关卡（level1~5.tscn 是五关教学，level0.tscn 是旧关，demo.tscn 是物件演示关）
   ViewPort/        子视口场景（SubViewportContainer + SubViewport）
   IDE/             IDE 界面场景
   Player.tscn      玩家
@@ -146,7 +185,7 @@ Scripts/
   Props/           物件脚本（Ground / Wall / Exit / Switch / Key / PressurePlate / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone）
   StateMachine/    玩家状态机
   IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表）
-  ViewPort/        子视口脚本（退出按钮、碰撞体高亮）
+  ViewPort/        子视口脚本（退出按钮、显示碰撞开关、碰撞体高亮、关卡顺序）
   Player.gd        玩家控制
   PlayerData.gd    玩家数值
   CollisionShape.gd 碰撞多边形绘制
@@ -164,6 +203,13 @@ project.godot      工程配置（输入映射、自动加载、渲染设置）
 - 关卡里每个物件实例的名字要**在本关内唯一**（`Ground_1`、`Ground_2`、`Wall_1`……）：规则语言用 `<物件名>.collision` 定位碰撞体，重名就分不清了。碰撞体子节点保留 `GroundCollisionShape` 这种原名字，不用管。
 - 所有物件脚本统一以 `collision` 暴露碰撞体（`ground.collision` / `wall.collision` / `door.collision`……），脚本不会覆盖你画的多边形。
 - 新物件的碰撞体默认都勾了 `modiferable`，全部能进侧边栏、能写规则；不想要就把那个实例的勾去掉。
+
+**精灵**
+
+- 地面 / 单向平台 / 移动平台 / 压力板用 `TextureRect` 平铺 `Asserts/Retro-Lines-16x16/Sliced/*.png`：`stretch_mode = TILE`、`texture_filter = Nearest`、`expand_mode = IGNORE_SIZE`。调宽度改 `offset_right - offset_left`，不要改 `scale`，否则 16px 贴图会被拉宽。
+- 墙 / 出口 / 开关用 `Sprite2D` + `AtlasTexture` 直接裁 `Asserts/Retro-Lines-16x16/Environment.png`（墙用 `With-Background` 版，内部是实心深色）；`texture_filter` 保持 Nearest。
+- 关卡里 `Ground_*` / `OneWay_*` 的精灵覆写也是改 `offset_*`（不是 `scale`），换关 / 换宽度只动这一步。
+- 钥匙 / 提示牌 / 伤害区 / 触发区域没有合适素材，保留占位精灵；想换就把对应 Props 场景里的 `Sprite2D` 贴图替换掉，碰撞体不用动。
 
 **物件行为**
 
@@ -197,12 +243,14 @@ project.godot      工程配置（输入映射、自动加载、渲染设置）
 - 相机挂在 `Player/Camera2D`，`SubViewport.size` 就是相机的可视范围；想改取景调 `zoom` 或改视口尺寸。
 - 容器 `stretch = true` 时子视口尺寸跟容器走，不要手填 `SubViewport.size`。
 - 刻度尺 `UI/Ruler` 画在子视口上面的 UI 层，世界坐标从子视口的 `canvas_transform` 反算，不依赖 `Camera2D` 节点：改 `zoom`、加相机限制都不用动它。刻度间隔会按缩放自动在 50/100/200/500…… 之间换，零刻度用黄色标出来。
+- 碰撞体画不画由 `EventBus.collision_display_visible` 统一控制：左上角「显示碰撞」开关改这个值并广播 `collision_display_changed`，`CollisionShape` 和高亮层连信号重画。只跳过绘制，物理照旧；换关后新实例化的碰撞体也读同一个值，不要各自缓存一份。
 
 **IDE 界面**
 
 - 代码区是真正的 `CodeEdit`：视觉（字体、行距、行号、当前行高亮）配在场景里，行为（着色、自动补齐、自动取焦、状态栏行列、输入过滤）在 `Scripts/IDE/CodeEditor.gd`。
-- 侧边栏列出 `level` 组里所有带碰撞体的物件，名字是 `<物件名>.collision`（`CodeRunner.find_collisions()` 扫描，和代码里能写的路径、自动补齐的候选是同一份数据）；点中某一行会把碰撞体节点交给 `Scripts/ViewPort/CollisionHighlight.gd` 画高亮。
+- 侧边栏列出 `level` 组里所有带碰撞体的物件，名字是 `<物件名>.collision`（`CodeRunner.find_collisions()` 扫描，和代码里能写的路径、自动补齐的候选是同一份数据）；点中某一行只在子视口里画高亮，不动代码区，要把路径写进代码就按住该行拖进代码区松手。
 - 主体 `Layout/Body` 是竖排：上面代码区，下面 180px 高的碰撞体栏（`Sidebar`）；想换回左右排就把它改成 `HBoxContainer` 并调整两侧的 `size_flags`。
+- 状态栏文本由 `CodeEditor._refresh_status()` 写进 `StatusBar/Margin/Row/Cursor` 这一个 `Label`：开了自动换行并横向填满，行列 / 操作提示 / 编译消息太长时会折行，状态栏随内容增高、`Body` 相应变矮，不用手动截断。
 - 写代码时按键不进子视口：`KeysUnit.is_typing()` 检测焦点是否在文本输入框里，是就返回空输入。所以切换靠「编译 / 退出」两个按钮，不靠快捷键。
 
 **版本管理**

@@ -4,7 +4,7 @@ class_name CollisionHighlight extends Node2D
 ##
 ## 画在 level 子视口的画布坐标上（本节点直接挂在子视口下面）：
 ##   - 碰撞体：按 CollisionPolygon2D / CollisionShape2D 的形状画半透明填充 + 亮色描边
-##   - 父节点：按它自己的可见部分（Sprite2D 的矩形、Polygon2D 的多边形）画外框；
+##   - 父节点：按它自己的可见部分（Sprite2D / TextureRect 的矩形、Polygon2D 的多边形）画外框；
 ##     没有可见部分（只有碰撞体的 Wall / Exit 这类）就退化成碰撞体范围再放大一圈
 ##
 ## 每帧重画：编译改 position / scale、播放中角色移动，框都要跟着走。
@@ -24,6 +24,12 @@ func _ready() -> void:
 	set_process(false)
 	# 盖在关卡内容上面；子视口里除了关卡没有别的东西，100 足够
 	z_index = 100
+	EventBus.collision_display_changed.connect(_on_collision_display_changed)
+
+
+## 视口切到“不显示碰撞”时高亮也跟着收起来，切回来再画
+func _on_collision_display_changed(_visible: bool) -> void:
+	queue_redraw()
 
 
 ## 框住这个碰撞体；传 null 等同于 clear()
@@ -44,6 +50,8 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	if not EventBus.collision_display_visible:
+		return
 	if not is_instance_valid(_target) or not (_target is Node2D):
 		_target = null
 		set_process(false)
@@ -123,17 +131,21 @@ func _collect_visual_points(node: Node, exclude: Node, points: Array[Vector2]) -
 	if node is CanvasItem and not (node as CanvasItem).is_visible_in_tree():
 		return
 
-	if node != exclude and node is Node2D:
-		var visual := node as Node2D
-		if visual is Sprite2D:
-			for corner in _rect_corners((visual as Sprite2D).get_rect()):
+	if node != exclude:
+		if node is Sprite2D:
+			for corner in _rect_corners((node as Sprite2D).get_rect()):
+				points.append(_to_local(node as Sprite2D, corner))
+		elif node is Polygon2D:
+			for point in (node as Polygon2D).polygon:
+				points.append(_to_local(node as Polygon2D, point))
+		elif node is TextureRect:
+			# 地面 / 平台现在是平铺的 TextureRect，按它自己的矩形算
+			var visual := node as TextureRect
+			for corner in _rect_corners(Rect2(Vector2.ZERO, visual.size)):
 				points.append(_to_local(visual, corner))
-		elif visual is Polygon2D:
-			for point in (visual as Polygon2D).polygon:
-				points.append(_to_local(visual, point))
 
 	for child in node.get_children():
-		if child is Node2D:
+		if child is CanvasItem:
 			_collect_visual_points(child, exclude, points)
 
 #endregion
@@ -142,7 +154,7 @@ func _collect_visual_points(node: Node, exclude: Node, points: Array[Vector2]) -
 #region 工具
 
 ## node 局部坐标里的点 → 本覆盖节点的坐标系（子视口的画布坐标）
-func _to_local(node: Node2D, point: Vector2) -> Vector2:
+func _to_local(node: CanvasItem, point: Vector2) -> Vector2:
 	return get_global_transform().affine_inverse() * node.get_global_transform() * point
 
 

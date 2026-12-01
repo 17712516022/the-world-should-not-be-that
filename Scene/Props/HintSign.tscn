@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://drwypo2uo0o30"]
 
-[ext_resource type="Script" path="res://Scripts/Props/HintSign.gd" id="1_sign"]
+[ext_resource type="Script" uid="uid://cthalwjcw1ot0" path="res://Scripts/Props/HintSign.gd" id="1_sign"]
 [ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="2_icon"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
 
@@ -20,16 +20,17 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="HintSign" type="Area2D"]
+[node name="HintSign" type="Area2D" unique_id=1825513226]
 script = ExtResource("1_sign")
-text = "走近提示牌会自动显示这段文字，走开就消失。\n（在检查器里改 Hint Sign 的 Text，一行一个提示。）"
+text = "走近提示牌会自动显示这段文字，走开就消失。
+（在检查器里改 Hint Sign 的 Text，一行一个提示。）"
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=938019278]
 modulate = Color(0.95, 0.9, 0.7, 1)
 scale = Vector2(0.6, 0.8)
 texture = ExtResource("2_icon")
 
-[node name="Bubble" type="PanelContainer" parent="."]
+[node name="Bubble" type="PanelContainer" parent="." unique_id=1570481298]
 unique_name_in_owner = true
 visible = false
 z_index = 20
@@ -42,19 +43,18 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bubble")
 
-[node name="Text" type="Label" parent="Bubble"]
+[node name="Text" type="Label" parent="Bubble" unique_id=1421777982]
 unique_name_in_owner = true
-layout_mode = 2
 custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 14
-text = ""
-autowrap_mode = 2
 horizontal_alignment = 1
+autowrap_mode = 2
 
-[node name="HintSignCollisionShape" parent="." instance=ExtResource("3_shape")]
+[node name="HintSignCollisionShape" parent="." unique_id=1724742011 instance=ExtResource("3_shape")]
 unique_name_in_owner = true
-modiferable = true
 polygon = PackedVector2Array(-60, -70, 60, -70, 60, 70, -60, 70)
 fill_color = Color(0.95, 0.9, 0.7, 0.25)
-outline_color = Color(0.75, 0.65, 0.4, 1)
+outline_color = Color(0.7490196, 0.6509804, 0.4, 0.39215687)
+modiferable = true

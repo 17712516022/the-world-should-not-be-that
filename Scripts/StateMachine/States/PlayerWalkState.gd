@@ -2,7 +2,8 @@ class_name PlayerWalkState
 extends PlayerState
 
 ## 走路：普通速度移动中。停止要等速度真的降下来才回待机，避免松手瞬间来回闪。
-
+func enter() -> void:
+	player_animation_sprite.play("Walk")
 
 func physics_process(_delta : float) -> void:
 	if not player.is_on_floor():

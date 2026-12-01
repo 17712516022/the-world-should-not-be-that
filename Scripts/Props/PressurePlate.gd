@@ -9,7 +9,8 @@ extends Area2D
 
 ## 判定区，外部通过 plate.collision 访问
 @onready var collision : CollisionShape = %PressurePlateCollisionShape
-@onready var _sprite : Sprite2D = $Sprite2D
+## 板面用 TextureRect 平铺地形条带，按下时整块下沉
+@onready var _sprite : Control = $Sprite2D
 
 ## 按下时精灵下沉的像素
 @export var pressed_offset : Vector2 = Vector2(0.0, 5.0)

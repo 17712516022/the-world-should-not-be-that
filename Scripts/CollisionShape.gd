@@ -29,6 +29,7 @@ var _last_build_mode : int = CollisionPolygon2D.BUILD_SOLIDS
 func _ready() -> void:
 	_last_polygon = polygon
 	_last_build_mode = build_mode
+	EventBus.collision_display_changed.connect(_on_collision_display_changed)
 	queue_redraw()
 
 func _process(_delta : float) -> void:
@@ -38,6 +39,10 @@ func _process(_delta : float) -> void:
 		_last_build_mode = build_mode
 		queue_redraw()
 
+## 视口切到“不显示碰撞”时只清掉绘制，物理照旧
+func _on_collision_display_changed(_visible : bool) -> void:
+	queue_redraw()
+
 ## 在物理回调（body_entered 之类）里改 enabled 时用这个：
 ## CollisionPolygon2D.disabled 不能在同一次物理步里直接写，要延迟到物理帧外。
 func set_enabled_deferred(value : bool) -> void:
@@ -45,7 +50,8 @@ func set_enabled_deferred(value : bool) -> void:
 
 
 func _draw() -> void:
-	if polygon.size() < 3:
+	# 视口切到“不显示碰撞”时什么都不画，碰撞本身不受影响
+	if polygon.size() < 3 or not EventBus.collision_display_visible:
 		return
 	
 	# SOLIDS 填内部；SEGMENTS 只是几条边，填了反而是错的

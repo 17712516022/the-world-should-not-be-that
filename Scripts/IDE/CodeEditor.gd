@@ -416,16 +416,10 @@ func _is_name_char(c: String) -> bool:
 #endregion
 
 
-#region 侧边栏：点击 / 拖拽插入碰撞体
+#region 侧边栏：拖拽插入碰撞体
 
 ## 和 CollisionList.DRAG_TYPE 是同一个字符串，拖拽数据靠它认领
 const DRAG_TYPE := "collision_name"
-
-## 侧边栏点一下碰撞体：在光标处补成 “物件.collision.”，紧接着弹属性补齐
-func insert_collision_reference(name: String) -> void:
-	insert_text_at_caret(name + ".")
-	grab_focus()
-	request_code_completion.call_deferred(true)
 
 
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:

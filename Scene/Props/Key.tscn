@@ -1,20 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c0devp872tg15"]
 
-[ext_resource type="Script" path="res://Scripts/Props/Key.gd" id="1_key"]
+[ext_resource type="Script" uid="uid://bj51m7m7gjyyo" path="res://Scripts/Props/Key.gd" id="1_key"]
 [ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="2_icon"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
 
-[node name="Key" type="Area2D"]
+[node name="Key" type="Area2D" unique_id=860438862]
 script = ExtResource("1_key")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2105097937]
 modulate = Color(1, 0.92, 0.5, 1)
 scale = Vector2(0.35, 0.35)
 texture = ExtResource("2_icon")
 
-[node name="KeyCollisionShape" parent="." instance=ExtResource("3_shape")]
+[node name="KeyCollisionShape" parent="." unique_id=1836678467 instance=ExtResource("3_shape")]
 unique_name_in_owner = true
-modiferable = true
 polygon = PackedVector2Array(-20, -20, 20, -20, 20, 20, -20, 20)
 fill_color = Color(1, 0.92, 0.5, 0.35)
-outline_color = Color(0.85, 0.7, 0.15, 1)
+outline_color = Color(0.8509804, 0.7019608, 0.14901961, 0.39215687)
+modiferable = true

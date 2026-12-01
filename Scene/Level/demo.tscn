@@ -20,8 +20,10 @@ position = Vector2(-600, -80)
 [node name="Ground_1" parent="." unique_id=1999628161 instance=ExtResource("2_ground")]
 
 [node name="Sprite2D" parent="Ground_1" index="0" unique_id=650859331]
-position = Vector2(369.5, 0)
-scale = Vector2(16.960938, 0.2421875)
+offset_left = -716.0
+offset_top = -15.5
+offset_right = 1455.0
+offset_bottom = 15.5
 
 [node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
 position = Vector2(-407.21512, -48.5)

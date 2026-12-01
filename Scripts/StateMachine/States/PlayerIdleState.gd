@@ -2,7 +2,8 @@ class_name PlayerIdleState
 extends PlayerState
 
 ## 待机：站在地上、没在移动。
-
+func enter() -> void:
+	player_animation_sprite.play("Idle")
 
 func physics_process(_delta : float) -> void:
 	# 起跳（Player 已经把 velocity.y 设成负数）或走下平台

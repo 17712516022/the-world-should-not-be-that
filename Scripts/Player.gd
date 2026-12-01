@@ -2,6 +2,7 @@ class_name Player extends CharacterBody2D
 
 @onready var player_data: PlayerData = %PlayerData
 @onready var player_state_machine : PlayerStateMachine = %PlayerStateMachine
+@onready var player_animated_sprite_2d: AnimatedSprite2D = $PlayerAnimatedSprite2D
 
 ## 土狼时间还剩多少秒：站在地上时一直是满的，离开地面后才开始倒数
 var _coyote_left : float = 0.0
@@ -20,7 +21,7 @@ func _ready() -> void:
 
 func SetUp() -> void:
 	# 初始状态固定是待机（PlayerStateMachine.initial_state，默认 IDLE）
-	player_state_machine.SetUp(self)
+	player_state_machine.SetUp(self,player_animated_sprite_2d)
 
 func _physics_process(delta: float) -> void:
 	if _invulnerable_left > 0.0:
@@ -91,7 +92,9 @@ func _blink() -> void:
 # 处理左右移动
 func _player_move(delta : float) -> void:
 	var direction = get_move_axis()
-	if direction:
+	if not is_zero_approx(direction):
+		# 素材默认朝右：只有往左走才翻转；停下时不改，保持最后朝向
+		player_animated_sprite_2d.flip_h = direction < 0.0
 		velocity.x = direction * PlayerDataManager.get_move_speed(player_data, is_sprinting())
 	else:
 		# 减速度是「每秒」的量，乘 delta 才不会一改帧率手感就变

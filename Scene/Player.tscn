@@ -9,9 +9,96 @@
 [ext_resource type="Script" uid="uid://bohnbne5j615h" path="res://Scripts/StateMachine/States/PlayerIdleState.gd" id="7_liw1m"]
 [ext_resource type="Script" uid="uid://cox1vhd8tsw3" path="res://Scripts/PlayerData.gd" id="8_jriwm"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="9_g1hv4"]
-[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="10_liw1m"]
+[ext_resource type="Texture2D" uid="uid://b1dqrlhc12rmo" path="res://Asserts/Retro-Lines-16x16/Player.png" id="10_liw1m"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jriwm"]
+atlas = ExtResource("10_liw1m")
+region = Rect2(0, 112, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7dww1"]
+atlas = ExtResource("10_liw1m")
+region = Rect2(16, 112, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_inyuv"]
+atlas = ExtResource("10_liw1m")
+region = Rect2(16, 64, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6q824"]
+atlas = ExtResource("10_liw1m")
+region = Rect2(0, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c7h21"]
+atlas = ExtResource("10_liw1m")
+region = Rect2(16, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eol6p"]
+atlas = ExtResource("10_liw1m")
+region = Rect2(0, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q3xbo"]
+atlas = ExtResource("10_liw1m")
+region = Rect2(16, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_parcb"]
+atlas = ExtResource("10_liw1m")
+region = Rect2(32, 16, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4b564"]
+atlas = ExtResource("10_liw1m")
+region = Rect2(48, 16, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_sehdt"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jriwm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7dww1")
+}],
+"loop": 1,
+"name": &"Die",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_inyuv")
+}],
+"loop": 1,
+"name": &"Fall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6q824")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c7h21")
+}],
+"loop": 1,
+"name": &"Idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eol6p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q3xbo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_parcb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4b564")
+}],
+"loop": 1,
+"name": &"Walk",
+"speed": 5.0
+}]
 
 [node name="Player" type="CharacterBody2D" unique_id=840496344]
+scale = Vector2(3, 3)
 script = ExtResource("1_6l3be")
 
 [node name="PlayerStateMachine" type="Node" parent="." unique_id=507906284]
@@ -48,15 +135,23 @@ unique_name_in_owner = true
 script = ExtResource("8_jriwm")
 metadata/_custom_type_script = "uid://cox1vhd8tsw3"
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=612635494]
-texture = ExtResource("10_liw1m")
-
 [node name="PlayerCollisionShape" parent="." unique_id=1783321643 instance=ExtResource("9_g1hv4")]
-modiferable = true
-polygon = PackedVector2Array(61, -62, 61, 65, -62, 64, -63, -62)
+position = Vector2(2.3841858e-07, -9)
+scale = Vector2(0.12701611, 0.12701613)
+polygon = PackedVector2Array(39.365086, -55.111115, 39.365086, 70.85715, -39.365086, 70.85715, -39.365086, -55.111115)
 fill_color = Color(1, 0.64705884, 0.16470589, 0.39215687)
 outline_color = Color(0.827451, 0.4509804, 0, 1)
+modiferable = true
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1047291833]
+offset = Vector2(0, -40)
+zoom = Vector2(2, 2)
 position_smoothing_enabled = true
-position_smoothing_speed = 8.0
+drag_horizontal_enabled = true
+drag_vertical_enabled = true
+
+[node name="PlayerAnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1347968992]
+position = Vector2(0, -8)
+sprite_frames = SubResource("SpriteFrames_sehdt")
+animation = &"Walk"
+frame_progress = 0.21959215

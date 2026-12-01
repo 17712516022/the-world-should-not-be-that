@@ -1,19 +1,26 @@
 [gd_scene format=3 uid="uid://5yqglrjsanu2"]
 
 [ext_resource type="Script" uid="uid://fcbe3qprw0nf" path="res://Scripts/Props/Wall.gd" id="1_wall"]
-[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="2_nafsw"]
+[ext_resource type="Texture2D" uid="uid://7bsn57brtwxw" path="res://Asserts/Retro-Lines-16x16/With-Background/Environment.png" id="2_env"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="2_shape"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wall"]
+atlas = ExtResource("2_env")
+region = Rect2(0, 624, 80, 80)
 
 [node name="Wall" type="StaticBody2D" unique_id=1734564506]
 script = ExtResource("1_wall")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=157443995]
-texture = ExtResource("2_nafsw")
+texture_filter = 1
+scale = Vector2(1.55, 1.55)
+texture = SubResource("AtlasTexture_wall")
 
 [node name="WallCollisionShape" parent="." unique_id=112221716 instance=ExtResource("2_shape")]
 unique_name_in_owner = true
-modiferable = true
 position = Vector2(-177.1875, 4.0435276)
 scale = Vector2(4.921875, 7.087053)
 polygon = PackedVector2Array(23.403175, -9.460001, 48.596825, -9.460001, 48.596825, 8.318899, 23.403175, 8.318899)
-fill_color = Color(0.36078432, 0.8509804, 0.5019608, 0.39215687)
+fill_color = Color(0.36078432, 0.8509804, 0.5019608, 0.19607843)
+outline_color = Color(0.16078432, 0.4509804, 0.25882354, 0.39215687)
+modiferable = true
