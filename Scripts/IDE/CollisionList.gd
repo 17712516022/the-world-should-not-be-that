@@ -14,9 +14,9 @@ const INDENT := "        "
 ## 拖拽数据的标记，CodeEditor._dropped_text() 认的就是这个字符串
 const DRAG_TYPE := "collision_name"
 
-const COLOR_HEADER := Color(0.78, 0.78, 0.78, 1)
-const COLOR_ITEM := Color(0.62, 0.68, 0.74, 1)
-const COLOR_EMPTY := Color(0.5, 0.5, 0.5, 1)
+const COLOR_HEADER := Color(0.922, 0.929, 0.914, 1)
+const COLOR_ITEM := Color(0.62, 0.65, 0.61, 1)
+const COLOR_EMPTY := Color(0.42, 0.44, 0.42, 1)
 
 ## 搜索框；留空时按下面的相对路径找（手写 .tscn 里塞 NodePath 是解析不出来的）
 @export var search_edit: LineEdit
@@ -42,7 +42,7 @@ class CollisionRow extends PanelContainer:
 	var collision_name: String
 	var list: CollisionList
 	var label: Label
-	var item_color: Color = Color(0.62, 0.68, 0.74, 1)
+	var item_color: Color = Color(0.62, 0.65, 0.61, 1)
 
 	var _pressed: bool = false
 	var _selected: bool = false
@@ -57,11 +57,10 @@ class CollisionRow extends PanelContainer:
 		_normal = StyleBoxFlat.new()
 		_normal.bg_color = Color(0, 0, 0, 0)
 		_hover = StyleBoxFlat.new()
-		_hover.bg_color = Color(1, 1, 1, 0.07)
+		_hover.bg_color = Color(0.922, 0.929, 0.914, 0.06)
 		_selected_box = StyleBoxFlat.new()
-		# 和 IDE 场景里的 SB_row_selected 一个颜色
-		_selected_box.bg_color = Color(0.216, 0.216, 0.239, 1)
-		_selected_box.set_corner_radius_all(3)
+		# 和标题栏 / 状态栏同一块暗红
+		_selected_box.bg_color = Color(0.459, 0.141, 0.22, 1)
 		add_theme_stylebox_override("panel", _normal)
 
 		mouse_entered.connect(_set_hover.bind(true))
@@ -71,7 +70,7 @@ class CollisionRow extends PanelContainer:
 		_selected = on
 		add_theme_stylebox_override("panel", _selected_box if on else _normal)
 		if label != null:
-			label.add_theme_color_override("font_color", Color(1, 1, 1, 1) if on else item_color)
+			label.add_theme_color_override("font_color", Color(0.922, 0.929, 0.914, 1) if on else item_color)
 
 	## 点一下（按下再在行内松开）才高亮，拖走的松开不算
 	func _gui_input(event: InputEvent) -> void:
@@ -98,14 +97,17 @@ class CollisionRow extends PanelContainer:
 	func _make_preview() -> Control:
 		var panel := PanelContainer.new()
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color(0.16, 0.18, 0.24, 0.95)
-		box.set_corner_radius_all(3)
+		box.bg_color = Color(0.459, 0.141, 0.22, 0.96)
+		box.set_border_width_all(1)
+		box.border_color = Color(0.922, 0.929, 0.914, 1)
 		panel.add_theme_stylebox_override("panel", box)
 
 		var label := Label.new()
 		label.text = "  %s.  " % collision_name
-		label.add_theme_color_override("font_color", Color(0.612, 0.863, 0.996, 1))
+		label.add_theme_color_override("font_color", Color(0.922, 0.929, 0.914, 1))
 		label.add_theme_font_size_override("font_size", 12)
+		if list._font != null:
+			label.add_theme_font_override("font", list._font)
 		panel.add_child(label)
 		return panel
 
@@ -198,7 +200,7 @@ func refresh() -> void:
 			names.append(String(key))
 	names.sort()
 
-	_add_label("▾ 碰撞体（%d）" % names.size(), COLOR_HEADER)
+	_add_label("- 碰撞体（%d）" % names.size(), COLOR_HEADER)
 
 	if names.is_empty():
 		var hint := "（没有匹配的碰撞体）" if not needle.is_empty() else "（场景里还没有碰撞体）"

@@ -15,12 +15,13 @@ const ASSIGN_OPERATORS: Array[String] = ["=", "+=", "-=", "*=", "/="]
 ## 表达式里写完一个值之后补算术运算符
 const VALUE_OPERATORS: Array[String] = ["+", "-", "*", "/", "%", ")"]
 
-const COLOR_OBJECT := Color(0.612, 0.863, 0.996)
-const COLOR_PROPERTY := Color(0.863, 0.863, 0.667)
-const COLOR_OPERATOR := Color(0.831, 0.831, 0.831)
-const COLOR_COMMENT := Color(0.416, 0.6, 0.333)
-const COLOR_NUMBER := Color(0.71, 0.808, 0.659)
-const COLOR_ERROR := Color(0.95, 0.4, 0.4)
+## 1-bit 调色板：奶油白 / 暗红 / 灰绿，和 Asserts/UI 里的界面素材一致
+const COLOR_OBJECT := Color(0.922, 0.929, 0.914)
+const COLOR_PROPERTY := Color(0.851, 0.522, 0.549)
+const COLOR_OPERATOR := Color(0.62, 0.65, 0.61)
+const COLOR_COMMENT := Color(0.38, 0.48, 0.38)
+const COLOR_NUMBER := Color(0.72, 0.82, 0.66)
+const COLOR_ERROR := Color(0.9, 0.35, 0.38)
 
 ## 状态栏里显示行列的标签；留空时自动按下面的相对路径查找
 ## （手写 .tscn 里给节点引用塞 NodePath 是解析不出来的，所以这里做兜底）
@@ -457,14 +458,13 @@ func _dropped_text(data: Variant) -> String:
 ## 输入行数变多后会出现滚动条，默认主题是浅色的，这里换成和编辑器一致的深色
 func _style_scrollbars() -> void:
 	var track := StyleBoxFlat.new()
-	track.bg_color = Color(0.118, 0.118, 0.118, 1)
+	track.bg_color = Color(0.031, 0.035, 0.059, 1)
 
 	var grabber := StyleBoxFlat.new()
-	grabber.bg_color = Color(0.28, 0.28, 0.3, 1)
-	grabber.set_corner_radius_all(3)
+	grabber.bg_color = Color(0.318, 0.345, 0.318, 1)
 
 	var grabber_hover := grabber.duplicate() as StyleBoxFlat
-	grabber_hover.bg_color = Color(0.36, 0.36, 0.38, 1)
+	grabber_hover.bg_color = Color(0.549, 0.576, 0.541, 1)
 
 	var vbar := get_v_scroll_bar()
 	var hbar := get_h_scroll_bar()

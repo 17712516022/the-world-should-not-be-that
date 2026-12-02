@@ -4,86 +4,86 @@
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://5yqglrjsanu2" path="res://Scene/Props/Wall.tscn" id="3_wall"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="4_exit"]
-[ext_resource type="PackedScene" path="res://Scene/Props/OneWayPlatform.tscn" id="5_oneway"]
-[ext_resource type="PackedScene" path="res://Scene/Props/HintSign.tscn" id="6_hint"]
-[ext_resource type="PackedScene" path="res://Scene/Props/Hazard.tscn" id="7_hazard"]
+[ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="5_oneway"]
+[ext_resource type="PackedScene" uid="uid://drwypo2uo0o30" path="res://Scene/Props/HintSign.tscn" id="6_hint"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="7_hazard"]
 
-[node name="level" type="Node2D"]
+[node name="level" type="Node2D" unique_id=890375152]
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
+[node name="Player" parent="." unique_id=1252004126 instance=ExtResource("1_player")]
 position = Vector2(-900, -78)
 
-[node name="Ground_1" parent="." instance=ExtResource("2_ground")]
+[node name="Ground_1" parent="." unique_id=1094233297 instance=ExtResource("2_ground")]
 position = Vector2(-300, 12)
 scale = Vector2(3.2, 1)
 
-[node name="Ground_2" parent="." instance=ExtResource("2_ground")]
+[node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
+modiferable = false
+
+[node name="Ground_2" parent="." unique_id=812858634 instance=ExtResource("2_ground")]
 position = Vector2(-750, -230)
 scale = Vector2(1.4, 1)
 
-[node name="Wall_1" parent="." instance=ExtResource("3_wall")]
+[node name="GroundCollisionShape" parent="Ground_2" index="1" unique_id=1883833289]
+modiferable = false
+
+[node name="Wall_1" parent="." unique_id=1777234962 instance=ExtResource("3_wall")]
 position = Vector2(-700, -64)
 
-[node name="HintSign_1" parent="." instance=ExtResource("6_hint")]
+[node name="HintSign_1" parent="." unique_id=1401916218 instance=ExtResource("6_hint")]
 position = Vector2(-820, -80)
-text = "第 4 关 · enabled\n这堵墙挡着路，但碰撞体可以整个关掉：\nWall_1.collision.enabled = false\n碰撞没了，画面里的墙还在。"
+text = "第 4 关：enabled
+这堵墙挡着路，但碰撞体可以整个关掉：
+Wall_1.collision.enabled = false
+碰撞没了，画面里的墙还在。"
 
-[node name="Wall_2" parent="." instance=ExtResource("3_wall")]
+[node name="HintSignCollisionShape" parent="HintSign_1" index="2" unique_id=1724742011]
+modiferable = false
+
+[node name="Wall_2" parent="." unique_id=1053057239 instance=ExtResource("3_wall")]
 position = Vector2(38, -210)
 
-[node name="Wall_3" parent="." instance=ExtResource("3_wall")]
+[node name="WallCollisionShape" parent="Wall_2" index="1" unique_id=112221716]
+modiferable = false
+
+[node name="Wall_3" parent="." unique_id=1005388938 instance=ExtResource("3_wall")]
 position = Vector2(462, -210)
 
-[node name="OneWay_1" parent="." instance=ExtResource("5_oneway")]
+[node name="WallCollisionShape" parent="Wall_3" index="1" unique_id=112221716]
+modiferable = false
+
+[node name="OneWay_1" parent="." unique_id=1319354689 instance=ExtResource("5_oneway")]
 position = Vector2(250, -150)
 
-[node name="Sprite2D" parent="OneWay_1" index="0"]
-offset_left = -150.0
-offset_top = -14.0
-offset_right = 150.0
-offset_bottom = 14.0
-
-[node name="OneWayPlatformCollisionShape" parent="OneWay_1" index="1"]
-one_way_collision = false
+[node name="OneWayPlatformCollisionShape" parent="OneWay_1" index="1" unique_id=830962885]
 polygon = PackedVector2Array(-150, -12, 150, -12, 150, 12, -150, 12)
+one_way_collision = false
 
-[node name="HintSign_2" parent="." instance=ExtResource("6_hint")]
+[node name="HintSign_2" parent="." unique_id=276122980 instance=ExtResource("6_hint")]
 position = Vector2(0, -80)
-text = "第 4 关 · one_way\n前面那个平台现在是双向的，跳不上去。\n把它改成单向，从下面穿过去：OneWay_1.collision.one_way = true\n站上去，出口就在头顶。"
+text = "第 4 关：one_way
+前面那个平台现在是双向的，跳不上去。
+把它改成单向，从下面穿过去：OneWay_1.collision.one_way = true
+站上去，出口就在头顶。"
 
-[node name="Exit_1" parent="." instance=ExtResource("4_exit")]
+[node name="HintSignCollisionShape" parent="HintSign_2" index="2" unique_id=1724742011]
+modiferable = false
+
+[node name="Exit_1" parent="." unique_id=237171741 instance=ExtResource("4_exit")]
 position = Vector2(250, -330)
 
-[node name="Hazard_1" parent="." instance=ExtResource("7_hazard")]
+[node name="Hazard_1" parent="." unique_id=867014143 instance=ExtResource("7_hazard")]
 position = Vector2(0, 600)
 scale = Vector2(60, 2)
 
-[node name="GroundCollisionShape" parent="Ground_1" index="1"]
-modiferable = false
-
-[node name="GroundCollisionShape" parent="Ground_2" index="1"]
-modiferable = false
-
-[node name="WallCollisionShape" parent="Wall_2" index="1"]
-modiferable = false
-
-[node name="WallCollisionShape" parent="Wall_3" index="1"]
-modiferable = false
-
-[node name="HazardCollisionShape" parent="Hazard_1" index="1"]
-modiferable = false
-
-[node name="HintSignCollisionShape" parent="HintSign_1" index="2"]
-modiferable = false
-
-[node name="HintSignCollisionShape" parent="HintSign_2" index="2"]
+[node name="HazardCollisionShape" parent="Hazard_1" index="1" unique_id=1314476382]
 modiferable = false
 
 [editable path="Ground_1"]
 [editable path="Ground_2"]
+[editable path="HintSign_1"]
 [editable path="Wall_2"]
 [editable path="Wall_3"]
 [editable path="OneWay_1"]
-[editable path="HintSign_1"]
 [editable path="HintSign_2"]
 [editable path="Hazard_1"]

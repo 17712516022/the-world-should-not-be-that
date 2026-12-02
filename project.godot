@@ -32,6 +32,10 @@ window/stretch/aspect="expand"
 
 project/assembly_name="这个世界不应该是这样的"
 
+[gui]
+
+theme/custom="res://Theme/project_theme.tres"
+
 [input]
 
 WalkLeft={

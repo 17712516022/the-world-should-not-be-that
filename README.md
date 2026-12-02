@@ -16,6 +16,8 @@ IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高�
 
 美术上做了一轮替换：占位精灵已经全部换掉，出口 / 伤害区 / 提示牌 / 触发区域改用 `AnimatedSprite2D` 播素材表里的帧。新增 `Scene/BackGround/background.tscn` 当关卡背景（`TileMapLayer`，TileSet 存在 `Theme/background.tres`），`level1` 里挂在 `Parallax2D` 下做 0.7 倍视差；钥匙改用 `Shader/Key.gdshader` 在顶点上按欧拉角翻转。
 
+IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油白发丝框 + 暗红标题栏 / 状态栏 + 近黑代码区），配色取自 `Asserts/UI/` 的界面素材包，和关卡美术同一套调色板。点「编译」现在会先播一段过场（`VFX/`）：扫描线扫过代码区，出错时屏幕震动 + 大红叉 + 状态栏连闪，通过时绿色辉光扩散 + 绿勾。文字统一换成两个像素字体（`Theme/font_ui.tres` / `Theme/font_code.tres`），代码区用英文像素字，其余用中文像素字。
+
 **角色**
 
 | 内容 | 说明 |
@@ -64,6 +66,8 @@ IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高�
 | 内容 | 说明 |
 | --- | --- |
 | `Scene/ViewPort/SubViewport.tscn` | 子视口：玩家、地面、`Camera2D` 都跑在 `SubViewport` 里，`SubViewportContainer` 把画面填满右侧面板（随面板尺寸伸缩） |
+| `Scene/BackGround/viewport_background.tscn` | 子视口背景，纯节点搭的、没有脚本：`BaseColor` 垫底色，`Pattern` 是 `TextureRect`（`stretch_mode = tile` + `texture_repeat`，`scale` 就是像素放大倍数，`modulate` 是染色），`Drift` 是 `AnimationPlayer`，让花纹每 90 秒横移一格后无缝循环 |
+| 各关的 `ScreenBackground` | 背景按关配：每关场景里一个 `CanvasLayer`（`layer = -10`）+ `viewport_background.tscn` 实例，换关时跟着关卡一起换；改实例里 `Pattern` 的 `texture` 就换这一关的图案 |
 | `Scene/Player.tscn` 的 `Camera2D` | 挂在玩家下面，`position_smoothing` 跟随 |
 | `Scripts/ViewPort/CollisionHighlight.gd` | 高亮覆盖层：侧边栏点中碰撞体时，在子视口里框出它（黄色）和它的父节点（青色）；父节点的 `Sprite2D` / `Polygon2D` / `TextureRect` 都算可见范围 |
 | `Scripts/ViewPort/CollisionToggle.gd` | 子视口左上角「显示碰撞」开关：勾上画绿色碰撞体，取消只看渲染画面（碰撞照常生效） |
@@ -75,11 +79,14 @@ IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高�
 
 | 内容 | 说明 |
 | --- | --- |
-| `Scene/IDE/IDE.tscn` | IDE 界面：标题栏（含「编译」）/ 代码区 / 底部碰撞体栏 / 状态栏 |
+| `Scene/IDE/IDE.tscn` | IDE 界面：标题栏 / 菜单栏（含「编译」按钮）/ 文件标签条 / 代码区 / 底部碰撞体栏 / 状态栏 |
 | `Scripts/IDE/CodeEditor.gd` | 代码编辑器：只认 `物件.collision.属性 = 表达式` 这一种语句，负责着色、补齐、输入过滤、自动取焦、行列回写状态栏 |
 | `Scripts/IDE/CodeCompiler.gd` | 规则编译器：词法、表达式解析、编译期求值 |
 | `Scripts/IDE/CodeRunner.gd` | 在场景里找碰撞体（`<物件名>.collision`），编译后把结果写回节点属性 |
-| `Scripts/IDE/CompileButton.gd` | 「编译」按钮：先查错，通过才应用并把按键交给子视口 |
+| `Scripts/IDE/CompileButton.gd` | 「编译」按钮：先扫一遍代码区（过场），扫完再查错，通过才应用并把按键交给子视口 |
+| `VFX/CompileVFX.gd` | 编译过场：扫描线 → 出错时屏幕震动 + 大红叉 + 状态栏连闪，通过时绿色辉光 + 绿勾 |
+| `VFX/scan_fx.gdshader` | 扫描线着色器：一条带余辉的亮带从上往下走，`progress` 由 tween 推 |
+| `VFX/flash_fx.gdshader` | 结果辉光着色器：从指定点扩散的圆环 + 中心柔光，成功时扩环、失败时原地一记红光 |
 | `Scripts/IDE/CollisionList.gd` | 侧边栏碰撞体列表：搜索过滤、点击高亮、拖动到代码区插入 |
 | `Scripts/ViewPort/ExitButton.gd` | 子视口左上角「退出」按钮：把焦点还给代码编辑器 |
 
@@ -139,10 +146,30 @@ OneWay_1.collision.one_way = true
 
 `TextureRect` 的矩形也算进侧边栏高亮的父节点外框：`CollisionHighlight._collect_visual_points()` 现在同时处理 `Sprite2D`、`Polygon2D` 和 `TextureRect`。
 
+## 字体
+
+`Asserts/Font/` 里两个像素字体分工明确，包一层 `FontVariation` 放在 `Theme/`，只改字号就能用：
+
+| 资源 | 底字体 | 用在哪 | 字号 |
+| --- | --- | --- | --- |
+| `Theme/font_ui.tres` | `VonwaonBitmap-12px.ttf`（6763 个汉字 + ASCII） | 除代码区以外的所有文字：菜单、侧边栏、状态栏、按钮、提示牌、刻度尺数字 | 12（24 也行） |
+| `Theme/font_code.tres` | `MyDearestBit.ttf`（只有 ASCII，代码就够用） | IDE 代码区 | 16（8 的倍数） |
+
+`Theme/project_theme.tres` 把 `font_ui` 设成默认字体，并在 `project.godot` 里注册为 `gui/theme/custom`，所以新加控件的文字自动就是这个字体，不用每个节点单独指定。`font_code` 里挂了 `VonwaonBitmap` 和系统字体做 fallback，代码注释里写中文也不会变成缺字方块。
+
+两个坑，改字号前先看：
+
+- 像素字体只在设计字号的整数倍下才锐利：`VonwaonBitmap` 是 12，`MyDearestBit` 是 8。用 11、13、14 这类字号会糊边，字体会按半像素采样。两个 `.ttf` 的 `.import` 里已经把 `antialiasing`、`subpixel_positioning`、`hinting` 全关掉；这三个只要开着（尤其是默认的灰度抗锯齿），像素字的边缘就会糊成灰边。
+- `MyDearestBit` 的字形比它自己声明的 ascent 高出 4px（16px 字号下），直接排会顶到上一行、首行被裁。`font_code.tres` 里用 `baseline_offset = 0.25`（字高的 1/4 = 4px）把基线压回去，所以代码区行距看上去是 `16px 字 + 4px 行距`。
+
+`VonwaonBitmap` 缺 `▾ ▶ · — −` 这些符号（会被系统字体接管、风格不统一），界面里已经换成它有的字或干脆不用字：侧边栏 `- 碰撞体`、`…`、`・`，关卡提示的「第 N 关 · xxx」统一成了「第 N 关：xxx」。
+
+编译按钮前面那个三角是**代码画的**，不是字体字符：这个像素字体里的 `△` 是 1px 阶梯描边，顶角几格会断成一坨、看着是歪的。`Scripts/IDE/CompileButton.gd` 里用 `ICON_ROWS` 遮罩拼出一张 7x7 实心三角 `ImageTexture` 交给 `Button.icon`，居中由引擎负责，状态色走 `icon_normal_color` / `icon_hover_color` / `icon_pressed_color`，和文字同步变深变浅。想换形状改那七行 `#` / `.` 就行。
+
 ## 操作
 
 - 启动后焦点在代码编辑器：此时按键不会传给子视口，角色不动。
-- IDE 标题栏的 **编译**：查错 → 应用规则 → 焦点交给子视口，A/D/Shift/空格开始控制角色。
+- IDE 菜单栏的 **编译**：先扫一遍代码区，再查错 → 应用规则 → 焦点交给子视口，A/D/Shift/空格开始控制角色。出错时弹大红叉并震屏，通过时绿色辉光 + 绿勾。
 - 子视口左上角的 **退出**：焦点回到代码编辑器，继续写规则。
 - 子视口左上角的 **显示碰撞**：勾上画绿色碰撞体，取消只看渲染画面；只改绘制，碰撞照常生效，换关后保持当前选择。
 - 子视口里按 **E**（`interact`）：站在出口判定区域内进入下一关；站在开关判定区内切换开关。
@@ -179,9 +206,13 @@ godot --path . res://Scene/IDE/IDE.tscn
 
 ```
 Docs/              设计文档
-Asserts/           美术素材（Retro-Lines-16x16 地形包，Sliced/ 是从素材表裁出的条带）
+Asserts/           美术素材
+  Retro-Lines-16x16/  地形 / 角色 / 机关素材表，Sliced/ 是裁出的条带
+  Font/               两个像素字体（中文 12px、英文 8px）
+  UI/                 界面素材包（1-bit UI pack、Retro Windows GUI），目前只取配色参考
 Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转）
-Theme/             共用资源（background.tres：背景 TileSet 与图案库）
+VFX/               编译过场（CompileVFX.gd + 扫描线 / 结果辉光两个 canvas_item 着色器）
+Theme/             共用资源（background.tres：背景 TileSet；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题）
 Scene/             场景
   BackGround/      关卡背景（TileMapLayer）
   Props/           地面 / 墙壁 / 出口 + 八个新物件
@@ -203,6 +234,28 @@ Scripts/
 icon.svg           项目图标
 project.godot      工程配置（输入映射、自动加载、渲染设置）
 ```
+
+## 仓库
+
+编辑在工作区 `C:\Users\ash72\Documents\这个世界不应该是这样的`（没有 `.git`），提交在暂存区 `D:\godot\the-world-should-not-be-that`，两者是同一份工程的拷贝：
+
+```bash
+# 把工作区同步进暂存区（跳过 Godot 缓存、编辑器临时文件）
+cd "/c/Users/ash72/Documents/这个世界不应该是这样的"
+tar -cf - --exclude=.godot --exclude=.codebuddy --exclude='*.tmp' . \
+  | (cd "/d/godot/the-world-should-not-be-that" && tar -xf -)
+
+# 看一眼再提交
+cd "/d/godot/the-world-should-not-be-that"
+git status
+git add -A
+git commit -m "feat: ..."
+```
+
+远端是 `https://github.com/17712516022/the-world-should-not-be-that.git`，分支 `main`。
+
+会入库的：`*.tscn` / `*.tres` / `*.gd` / `*.gdshader` / `project.godot` / `*.import` / `*.uid`（Godot 4.4+ 靠 `uid` 保持资源引用稳定）/ 素材原图 / `Docs/`。
+不会入库的（见 `.gitignore`）：`.godot/` 缓存、导出产物、`*.tmp`（编辑器崩溃留下的 `xxx.tscn<数字>.tmp`）、编辑器与系统文件、`.codebuddy/`、素材包里自带的 `*.unitypackage`。
 
 ## 约定
 
@@ -254,12 +307,12 @@ project.godot      工程配置（输入映射、自动加载、渲染设置）
 - `SubViewport` 是独立的 `World2D`：玩家、地面、相机必须放在同一个 `SubViewport` 里，只把玩家拖进去而地面留在外面会直接掉穿。
 - 相机挂在 `Player/Camera2D`，`SubViewport.size` 就是相机的可视范围；想改取景调 `zoom` 或改视口尺寸。
 - 容器 `stretch = true` 时子视口尺寸跟容器走，不要手填 `SubViewport.size`。
-- 刻度尺 `UI/Ruler` 画在子视口上面的 UI 层，世界坐标从子视口的 `canvas_transform` 反算，不依赖 `Camera2D` 节点：改 `zoom`、加相机限制都不用动它。刻度间隔会按缩放自动在 50/100/200/500…… 之间换，零刻度用黄色标出来。
+- 刻度尺 `UI/Ruler` 画在子视口上面的 UI 层，世界坐标从子视口的 `canvas_transform` 反算，不依赖 `Camera2D` 节点：改 `zoom`、加相机限制都不用动它。刻度间隔会按缩放自动在 50/100/200/500…… 之间换，间隔够宽时在大刻度之间再插二分 / 五分小刻度；零刻度用暗红色条标出来，交角小方章写单位 `px`。配色和 IDE 同一套 1-bit 调色板（暗底 + 奶油白发丝线），所有线都按屏幕像素取整对齐，不会发灰。
 - 碰撞体画不画由 `EventBus.collision_display_visible` 统一控制：左上角「显示碰撞」开关改这个值并广播 `collision_display_changed`，`CollisionShape` 和高亮层连信号重画。只跳过绘制，物理照旧；换关后新实例化的碰撞体也读同一个值，不要各自缓存一份。
 
 **IDE 界面**
 
-- 代码区是真正的 `CodeEdit`：视觉（字体、行距、行号、当前行高亮）配在场景里，行为（着色、自动补齐、自动取焦、状态栏行列、输入过滤）在 `Scripts/IDE/CodeEditor.gd`。
+- 代码区是真正的 `CodeEdit`：视觉（字体、行距、行号、当前行高亮）配在场景里，行为（着色、自动补齐、自动取焦、状态栏行列、输入过滤）在 `Scripts/IDE/CodeEditor.gd`。代码区用 `Theme/font_code.tres`（16px 像素英文字体），IDE 其它文字和状态栏用 `Theme/font_ui.tres`（12px 中文像素字体），两者分工见上面「字体」一节。
 - 侧边栏列出 `level` 组里所有带碰撞体的物件，名字是 `<物件名>.collision`（`CodeRunner.find_collisions()` 扫描，和代码里能写的路径、自动补齐的候选是同一份数据）；点中某一行只在子视口里画高亮，不动代码区，要把路径写进代码就按住该行拖进代码区松手。
 - 主体 `Layout/Body` 是竖排：上面代码区，下面 180px 高的碰撞体栏（`Sidebar`）；想换回左右排就把它改成 `HBoxContainer` 并调整两侧的 `size_flags`。
 - 状态栏文本由 `CodeEditor._refresh_status()` 写进 `StatusBar/Margin/Row/Cursor` 这一个 `Label`：开了自动换行并横向填满，行列 / 操作提示 / 编译消息太长时会折行，状态栏随内容增高、`Body` 相应变矮，不用手动截断。

@@ -7,22 +7,27 @@
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="4_exit"]
 [ext_resource type="PackedScene" uid="uid://drwypo2uo0o30" path="res://Scene/Props/HintSign.tscn" id="5_hint"]
 [ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="6_hazard"]
+[ext_resource type="PackedScene" uid="uid://bue6c17fu1ct0" path="res://Scene/BackGround/front_ground.tscn" id="8_6pnh6"]
 
-[node name="level" type="Node2D" unique_id=807835521]
+[node name="level1" type="Node2D" unique_id=807835521]
 
-[node name="Parallax2D" type="Parallax2D" parent="." unique_id=781613204]
+[node name="Background" type="Parallax2D" parent="." unique_id=781613204]
 scroll_scale = Vector2(0.7, 0.7)
 
-[node name="Background" parent="Parallax2D" unique_id=1054822284 instance=ExtResource("1_yqroo")]
+[node name="Background" parent="Background" unique_id=1054822284 instance=ExtResource("1_yqroo")]
 modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 
 [node name="Player" parent="." unique_id=840496344 instance=ExtResource("1_player")]
 position = Vector2(-445, -43)
 
 [node name="Ground_1" parent="." unique_id=1313897352 instance=ExtResource("2_ground")]
-position = Vector2(-517, 9)
+position = Vector2(-523, 8)
+
+[node name="Sprite2D" parent="Ground_1" index="0" unique_id=742153218]
+offset_right = 382.33334
 
 [node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(1221, 33, 1221, 51, 74.09999, 48.5, 74.09999, 32.5)
 modiferable = false
 
 [node name="Ground_2" parent="." unique_id=1200010804 instance=ExtResource("2_ground")]
@@ -36,7 +41,7 @@ position = Vector2(0, -64)
 
 [node name="HintSign_1" parent="." unique_id=1427053481 instance=ExtResource("5_hint")]
 position = Vector2(-370, -80)
-text = "第 1 关 · position
+text = "第 1 关：position
 墙只是画面，真正挡路的是绿色碰撞体。
 把碰撞体往下挪：
 Wall_1.collision.position_y += 300
@@ -54,6 +59,13 @@ scale = Vector2(60, 2)
 
 [node name="HazardCollisionShape" parent="Hazard_1" index="1" unique_id=1314476382]
 modiferable = false
+
+[node name="Front" type="Parallax2D" parent="." unique_id=1879686186]
+scroll_scale = Vector2(1.2, 1.2)
+scroll_offset = Vector2(152, -159)
+
+[node name="FrontGround" parent="Front" unique_id=1121108384 instance=ExtResource("8_6pnh6")]
+modulate = Color(0.21, 0.21, 0.21, 0.41960785)
 
 [editable path="Ground_1"]
 [editable path="Ground_2"]

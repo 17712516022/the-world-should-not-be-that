@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://dajkby2sbjp0u" path="res://Scripts/ViewPort/Ruler.gd" id="4_ruler"]
 [ext_resource type="Script" path="res://Scripts/ViewPort/LevelFlow.gd" id="5_flow"]
 [ext_resource type="Script" path="res://Scripts/ViewPort/CollisionToggle.gd" id="6_toggle"]
+[ext_resource type="FontVariation" path="res://Theme/font_ui.tres" id="7_font_ui"]
 
 [node name="ViewportBackdrop" type="PanelContainer" unique_id=663588276]
 anchors_preset = 6
@@ -42,6 +43,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+label_font = ExtResource("7_font_ui")
 script = ExtResource("4_ruler")
 
 [node name="ExitButton" type="Button" parent="UI" unique_id=326468004]

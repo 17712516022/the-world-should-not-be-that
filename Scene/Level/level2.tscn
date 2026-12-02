@@ -3,61 +3,64 @@
 [ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="3_exit"]
-[ext_resource type="PackedScene" path="res://Scene/Props/HintSign.tscn" id="4_hint"]
-[ext_resource type="PackedScene" path="res://Scene/Props/Hazard.tscn" id="5_hazard"]
+[ext_resource type="PackedScene" uid="uid://drwypo2uo0o30" path="res://Scene/Props/HintSign.tscn" id="4_hint"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="5_hazard"]
 
-[node name="level" type="Node2D"]
+[node name="level2" type="Node2D" unique_id=1282833057]
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
+[node name="Player" parent="." unique_id=1821590408 instance=ExtResource("1_player")]
 position = Vector2(-1400, -78)
 
-[node name="Ground_1" parent="." instance=ExtResource("2_ground")]
+[node name="Ground_1" parent="." unique_id=1004522151 instance=ExtResource("2_ground")]
 position = Vector2(-900, 12)
 scale = Vector2(3.2, 1)
 
-[node name="Ground_2" parent="." instance=ExtResource("2_ground")]
+[node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
+modiferable = false
+
+[node name="Ground_2" parent="." unique_id=365433100 instance=ExtResource("2_ground")]
 position = Vector2(300, 12)
 
-[node name="Sprite2D" parent="Ground_2" index="0"]
+[node name="Sprite2D" parent="Ground_2" index="0" unique_id=742153218]
 offset_left = -455.0
 offset_top = -15.5
 offset_right = 455.0
 offset_bottom = 15.5
 
-[node name="GroundCollisionShape" parent="Ground_2" index="1"]
+[node name="GroundCollisionShape" parent="Ground_2" index="1" unique_id=1883833289]
 position = Vector2(0, 0)
 rotation = 1.5707964
 polygon = PackedVector2Array(-455, -12.5, 455, -12.5, 455, 12.5, -455, 12.5)
 
-[node name="Ground_3" parent="." instance=ExtResource("2_ground")]
+[node name="Ground_3" parent="." unique_id=1751601973 instance=ExtResource("2_ground")]
 position = Vector2(1200, 12)
 scale = Vector2(2.4, 1)
 
-[node name="HintSign_1" parent="." instance=ExtResource("4_hint")]
-position = Vector2(-1320, -80)
-text = "第 2 关 · rotation\n桥的碰撞体被转了 90 度，画面里的桥却是平的。\n把它转回来：Ground_2.collision.rotation = 0\n直接踩会掉下去，编译后再走。"
+[node name="GroundCollisionShape" parent="Ground_3" index="1" unique_id=1883833289]
+modiferable = false
 
-[node name="Exit_1" parent="." instance=ExtResource("3_exit")]
+[node name="HintSign_1" parent="." unique_id=1150370981 instance=ExtResource("4_hint")]
+position = Vector2(-1320, -80)
+text = "第 2 关：rotation
+桥的碰撞体被转了 90 度，画面里的桥却是平的。
+把它转回来：Ground_2.collision.rotation = 0
+直接踩会掉下去，编译后再走。"
+
+[node name="HintSignCollisionShape" parent="HintSign_1" index="2" unique_id=1724742011]
+modiferable = false
+
+[node name="Exit_1" parent="." unique_id=1596298224 instance=ExtResource("3_exit")]
 position = Vector2(1450, -66)
 
-[node name="Hazard_1" parent="." instance=ExtResource("5_hazard")]
+[node name="Hazard_1" parent="." unique_id=1252207614 instance=ExtResource("5_hazard")]
 position = Vector2(0, 500)
 scale = Vector2(60, 2)
 
-[node name="GroundCollisionShape" parent="Ground_1" index="1"]
-modiferable = false
-
-[node name="GroundCollisionShape" parent="Ground_3" index="1"]
-modiferable = false
-
-[node name="HazardCollisionShape" parent="Hazard_1" index="1"]
-modiferable = false
-
-[node name="HintSignCollisionShape" parent="HintSign_1" index="2"]
+[node name="HazardCollisionShape" parent="Hazard_1" index="1" unique_id=1314476382]
 modiferable = false
 
 [editable path="Ground_1"]
 [editable path="Ground_2"]
 [editable path="Ground_3"]
-[editable path="Hazard_1"]
 [editable path="HintSign_1"]
+[editable path="Hazard_1"]

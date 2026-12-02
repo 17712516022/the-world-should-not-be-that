@@ -11,8 +11,18 @@
 [ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="10_hazard"]
 [ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="11_oneway"]
 [ext_resource type="PackedScene" uid="uid://bqxjgjep8yrho" path="res://Scene/Props/TriggerZone.tscn" id="12_zone"]
+[ext_resource type="PackedScene" path="res://Scene/BackGround/viewport_background.tscn" id="9_bg"]
+[ext_resource type="Texture2D" uid="uid://b8pfsipa3iprf" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Clouds simple 27.png" id="10_bgtex"]
 
 [node name="level" type="Node2D" unique_id=2010993225]
+
+[node name="ScreenBackground" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("9_bg")]
+
+[node name="Pattern" parent="ScreenBackground/ViewportBackground" index="1"]
+texture = ExtResource("10_bgtex")
 
 [node name="Player" parent="." unique_id=1498933699 instance=ExtResource("1_player")]
 position = Vector2(-600, -80)

@@ -6,12 +6,14 @@ export_presets.cfg
 export_credentials.cfg
 *.translation
 
-# 导出产物
+# 导出产物与压缩包
 build/
 export/
 *.exe
 *.pck
 *.zip
+*.7z
+*.rar
 *.dmg
 *.apk
 *.aab
@@ -44,6 +46,7 @@ obj/
 .codebuddy/
 *.user
 *.suo
+*.lnk
 .DS_Store
 Thumbs.db
 desktop.ini
@@ -54,7 +57,12 @@ desktop.ini
 ~$*
 .fuse_hidden*
 
+# 素材包自带的第三方工程文件，不参与 Godot 构建
+*.unitypackage
+*.unity
+
 # 注意：
 # - *.gd.uid / *.gdshader.uid 需要提交（Godot 4.4+ 靠它保持资源引用稳定），不要加进忽略列表
 # - *.import 需要提交，它记录导入参数
-# - Shader/、Theme/ 是资源，不是导出产物，别按扩展名整类忽略
+# - Shader/、Theme/、VFX/ 是资源与脚本，不是导出产物，别按扩展名整类忽略
+# - 编辑器崩溃留下的 Scene/Level/*.tscn<数字>.tmp 会被 *.tmp 挡掉
