@@ -1,0 +1,121 @@
+[gd_resource type="Theme" load_steps=11 format=3]
+
+[sub_resource type="StyleBoxFlat" id="SB_frame"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.090196, 0.109804, 0.156863, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.921569, 0.929412, 0.913725, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_title"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.458824, 0.141176, 0.219608, 1)
+border_width_bottom = 2
+border_color = Color(0.921569, 0.929412, 0.913725, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_menubar"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.12549, 0.152941, 0.215686, 1)
+border_width_bottom = 1
+border_color = Color(0.243137, 0.278431, 0.25098, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_tabbar"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.039216, 0.047059, 0.070588, 1)
+border_width_bottom = 1
+border_color = Color(0.243137, 0.278431, 0.25098, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_tab_active"]
+content_margin_left = 14.0
+content_margin_top = 3.0
+content_margin_right = 14.0
+content_margin_bottom = 3.0
+bg_color = Color(0.921569, 0.929412, 0.913725, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_code"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.019608, 0.023529, 0.039216, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.243137, 0.278431, 0.25098, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_sidebar"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.058824, 0.07451, 0.105882, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.243137, 0.278431, 0.25098, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_status"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.458824, 0.141176, 0.219608, 1)
+border_width_top = 1
+border_color = Color(0.921569, 0.929412, 0.913725, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_win"]
+content_margin_left = 5.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+bg_color = Color(0.062745, 0.078431, 0.117647, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.921569, 0.929412, 0.913725, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_win_close"]
+content_margin_left = 5.0
+content_margin_top = 1.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+bg_color = Color(0.921569, 0.929412, 0.913725, 1)
+
+[resource]
+IdeCodeArea/base_type = &"PanelContainer"
+IdeCodeArea/styles/panel = SubResource("SB_code")
+IdeFrame/base_type = &"PanelContainer"
+IdeFrame/styles/panel = SubResource("SB_frame")
+IdeMenuBar/base_type = &"PanelContainer"
+IdeMenuBar/styles/panel = SubResource("SB_menubar")
+IdeSidebar/base_type = &"PanelContainer"
+IdeSidebar/styles/panel = SubResource("SB_sidebar")
+IdeStatusBar/base_type = &"PanelContainer"
+IdeStatusBar/styles/panel = SubResource("SB_status")
+IdeTabActive/base_type = &"PanelContainer"
+IdeTabActive/styles/panel = SubResource("SB_tab_active")
+IdeTabBar/base_type = &"PanelContainer"
+IdeTabBar/styles/panel = SubResource("SB_tabbar")
+IdeTitleBar/base_type = &"PanelContainer"
+IdeTitleBar/styles/panel = SubResource("SB_title")
+IdeWinButton/base_type = &"PanelContainer"
+IdeWinButton/styles/panel = SubResource("SB_win")
+IdeWinClose/base_type = &"PanelContainer"
+IdeWinClose/styles/panel = SubResource("SB_win_close")

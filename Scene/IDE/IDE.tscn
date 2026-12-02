@@ -5,58 +5,15 @@
 [ext_resource type="Script" uid="uid://d0slebyfsq3ve" path="res://Scripts/IDE/CollisionList.gd" id="3_collisions"]
 [ext_resource type="FontVariation" path="res://Theme/font_ui.tres" id="4_font_ui"]
 [ext_resource type="FontVariation" path="res://Theme/font_code.tres" id="5_font_code"]
+[ext_resource type="Theme" path="res://Theme/ide_panels.tres" id="6_ide_panels"]
+[ext_resource type="Texture2D" uid="uid://btqerf4m5uhpi" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Square lined dark medium B 4.png" id="7_grid_code"]
+[ext_resource type="Texture2D" uid="uid://r5o485e5j6xf" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Square lined dark A 1.png" id="8_grid_side"]
 
 [sub_resource type="Theme" id="Theme"]
 default_font = ExtResource("4_font_ui")
 default_font_size = 12
 
-[sub_resource type="StyleBoxFlat" id="SB_frame"]
-bg_color = Color(0.047059, 0.054902, 0.090196, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.921569, 0.929412, 0.913725, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_title"]
-bg_color = Color(0.458824, 0.141176, 0.219608, 1)
-border_width_bottom = 1
-border_color = Color(0.921569, 0.929412, 0.913725, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_menubar"]
-bg_color = Color(0.047059, 0.054902, 0.090196, 1)
-border_width_bottom = 1
-border_color = Color(0.317647, 0.345098, 0.317647, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_tabbar"]
-bg_color = Color(0.019608, 0.023529, 0.039216, 1)
-border_width_bottom = 1
-border_color = Color(0.317647, 0.345098, 0.317647, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_tab_active"]
-content_margin_left = 14.0
-content_margin_top = 3.0
-content_margin_right = 14.0
-content_margin_bottom = 3.0
-bg_color = Color(0.458824, 0.141176, 0.219608, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_editor"]
-bg_color = Color(0.031373, 0.035294, 0.058824, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.317647, 0.345098, 0.317647, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_editor_plain"]
-bg_color = Color(0.031373, 0.035294, 0.058824, 1)
-
 [sub_resource type="StyleBoxEmpty" id="SB_empty"]
-
-[sub_resource type="StyleBoxFlat" id="SB_sidebar"]
-bg_color = Color(0.047059, 0.054902, 0.090196, 1)
-border_width_top = 1
-border_color = Color(0.317647, 0.345098, 0.317647, 1)
 
 [sub_resource type="StyleBoxFlat" id="SB_search"]
 content_margin_left = 8.0
@@ -80,11 +37,6 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.921569, 0.929412, 0.913725, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_status"]
-bg_color = Color(0.458824, 0.141176, 0.219608, 1)
-border_width_top = 1
 border_color = Color(0.921569, 0.929412, 0.913725, 1)
 
 [sub_resource type="StyleBoxFlat" id="SB_button_normal"]
@@ -135,30 +87,6 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.317647, 0.345098, 0.317647, 1)
 
-[sub_resource type="StyleBoxFlat" id="SB_win_normal"]
-content_margin_left = 5.0
-content_margin_top = 1.0
-content_margin_right = 5.0
-content_margin_bottom = 1.0
-bg_color = Color(0.019608, 0.023529, 0.039216, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.317647, 0.345098, 0.317647, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_win_close"]
-content_margin_left = 5.0
-content_margin_top = 1.0
-content_margin_right = 5.0
-content_margin_bottom = 1.0
-bg_color = Color(0.458824, 0.141176, 0.219608, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.921569, 0.929412, 0.913725, 1)
-
 [node name="IDE" type="Control" unique_id=1452669334]
 layout_mode = 3
 anchors_preset = 15
@@ -189,7 +117,9 @@ offset_right = -4.0
 offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("SB_frame")
+theme = ExtResource("6_ide_panels")
+theme_type_variation = &"IdeFrame"
+
 
 [node name="Layout" type="VBoxContainer" parent="Frame" unique_id=1265847421]
 layout_mode = 2
@@ -198,7 +128,9 @@ theme_override_constants/separation = 0
 [node name="TitleBar" type="PanelContainer" parent="Frame/Layout" unique_id=2007789066]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
-theme_override_styles/panel = SubResource("SB_title")
+theme = ExtResource("6_ide_panels")
+theme_type_variation = &"IdeTitleBar"
+
 
 [node name="Margin" type="MarginContainer" parent="Frame/Layout/TitleBar" unique_id=1532602914]
 layout_mode = 2
@@ -255,7 +187,9 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("SB_win_normal")
+theme = ExtResource("6_ide_panels")
+theme_type_variation = &"IdeWinButton"
+
 
 [node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinMin"]
 layout_mode = 2
@@ -269,7 +203,9 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("SB_win_normal")
+theme = ExtResource("6_ide_panels")
+theme_type_variation = &"IdeWinButton"
+
 
 [node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinMax"]
 layout_mode = 2
@@ -283,11 +219,13 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("SB_win_close")
+theme = ExtResource("6_ide_panels")
+theme_type_variation = &"IdeWinClose"
+
 
 [node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinClose"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
+theme_override_colors/font_color = Color(0.458824, 0.141176, 0.219608, 1)
 theme_override_font_sizes/font_size = 12
 text = "×"
 horizontal_alignment = 1
@@ -296,7 +234,9 @@ vertical_alignment = 1
 [node name="MenuBar" type="PanelContainer" parent="Frame/Layout"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
-theme_override_styles/panel = SubResource("SB_menubar")
+theme = ExtResource("6_ide_panels")
+theme_type_variation = &"IdeMenuBar"
+
 
 [node name="Margin" type="MarginContainer" parent="Frame/Layout/MenuBar"]
 layout_mode = 2
@@ -383,7 +323,9 @@ theme_override_constants/separation = 0
 [node name="TabStrip" type="PanelContainer" parent="Frame/Layout/Body/MainArea"]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
-theme_override_styles/panel = SubResource("SB_tabbar")
+theme = ExtResource("6_ide_panels")
+theme_type_variation = &"IdeTabBar"
+
 
 [node name="Margin" type="MarginContainer" parent="Frame/Layout/Body/MainArea/TabStrip"]
 layout_mode = 2
@@ -399,11 +341,13 @@ theme_override_constants/separation = 2
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("SB_tab_active")
+theme = ExtResource("6_ide_panels")
+theme_type_variation = &"IdeTabActive"
+
 
 [node name="Label" type="Label" parent="Frame/Layout/Body/MainArea/TabStrip/Margin/Row/TabPlayer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
+theme_override_colors/font_color = Color(0.458824, 0.141176, 0.219608, 1)
 theme_override_fonts/font = ExtResource("4_font_ui")
 theme_override_font_sizes/font_size = 12
 text = "Player.gd"
@@ -432,7 +376,18 @@ vertical_alignment = 1
 [node name="CodeArea" type="PanelContainer" parent="Frame/Layout/Body/MainArea" unique_id=805540748]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/panel = SubResource("SB_editor")
+theme = ExtResource("6_ide_panels")
+theme_type_variation = &"IdeCodeArea"
+
+
+[node name="Grid" type="TextureRect" parent="Frame/Layout/Body/MainArea/CodeArea"]
+texture_repeat = 2
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("7_grid_code")
+expand_mode = 1
+stretch_mode = 1
+modulate = Color(0.28, 0.36, 0.54, 0.85)
 
 [node name="Margin" type="MarginContainer" parent="Frame/Layout/Body/MainArea/CodeArea" unique_id=586912148]
 layout_mode = 2
@@ -452,7 +407,7 @@ theme_override_colors/line_number_color = Color(0.301961, 0.32549, 0.301961, 1)
 theme_override_constants/line_spacing = 4
 theme_override_fonts/font = ExtResource("5_font_code")
 theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("SB_editor_plain")
+theme_override_styles/normal = SubResource("SB_empty")
 theme_override_styles/focus = SubResource("SB_empty")
 placeholder_text = "物件.collision.属性 = 表达式    # 例：Wall_1.collision.position_y += 10"
 scroll_smooth = true
@@ -465,7 +420,18 @@ script = ExtResource("1_ide")
 [node name="Sidebar" type="PanelContainer" parent="Frame/Layout/Body" unique_id=672684062]
 custom_minimum_size = Vector2(0, 190)
 layout_mode = 2
-theme_override_styles/panel = SubResource("SB_sidebar")
+theme = ExtResource("6_ide_panels")
+theme_type_variation = &"IdeSidebar"
+
+
+[node name="Weave" type="TextureRect" parent="Frame/Layout/Body/Sidebar"]
+texture_repeat = 2
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8_grid_side")
+expand_mode = 1
+stretch_mode = 1
+modulate = Color(0.375, 0.479167, 0.6875, 1)
 
 [node name="SidebarLayout" type="VBoxContainer" parent="Frame/Layout/Body/Sidebar" unique_id=1527296641]
 layout_mode = 2
@@ -562,7 +528,9 @@ text = "点击高亮 ・ 拖到代码区插入"
 [node name="StatusBar" type="PanelContainer" parent="Frame/Layout" unique_id=296812523]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
-theme_override_styles/panel = SubResource("SB_status")
+theme = ExtResource("6_ide_panels")
+theme_type_variation = &"IdeStatusBar"
+
 
 [node name="Margin" type="MarginContainer" parent="Frame/Layout/StatusBar" unique_id=3724986]
 layout_mode = 2

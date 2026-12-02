@@ -1,12 +1,14 @@
-# Godot 4 生成的缓存与导入数据
+# ============ Godot 4 生成物 ============
+# 导入缓存、临时编译产物；换机器/重开项目会自动重建，不需要入库
 .godot/
 .import/
 export.cfg
 export_presets.cfg
 export_credentials.cfg
 *.translation
+*.godot_import
 
-# 导出产物与压缩包
+# ============ 导出产物 ============
 build/
 export/
 *.exe
@@ -14,32 +16,46 @@ export/
 *.zip
 *.7z
 *.rar
+*.tar.gz
 *.dmg
 *.apk
 *.aab
+*.ipa
 /android/
 .nomedia
 
-# 临时文件与崩溃日志
+# ============ 编译中间产物（.NET / C#）============
+# 本工程目前是纯 GDScript，留着防止以后误提交
+.mono/
+data_*/
+bin/
+obj/
+*.dll
+*.pdb
+*.so
+*.dylib
+*.deps.json
+*.runtimeconfig.json
+
+# ============ 临时文件与崩溃日志 ============
 *.tmp
+*.temp
 *.log
 *~
 *.bak
 *.orig
 *.rej
+*.swp
+*.swo
 mono_crash.*.json
-~*.dll
 
-# 本地覆盖配置（不想入库的机器相关设置写这里）
+# 编辑器崩溃时留下的 "xxx.tscn1234567890.tmp" 会被上面的 *.tmp 挡掉
+
+# ============ 本地覆盖配置 ============
+# 不想入库的机器相关设置写这里
 override.cfg
 
-# .NET / Mono（本工程目前是纯 GDScript，留着防止误提交）
-.mono/
-data_*/
-bin/
-obj/
-
-# 编辑器与系统文件
+# ============ 编辑器与系统文件 ============
 .vscode/
 .vs/
 .idea/
@@ -48,21 +64,28 @@ obj/
 *.suo
 *.lnk
 .DS_Store
+._*
 Thumbs.db
 desktop.ini
-*.swp
-*.swo
 
-# Office / WPS 打开文档时产生的临时锁文件（Docs/ 里放了 .docx）
+# ============ Office / WPS 临时锁文件 ============
+# Docs/ 里放了 .docx，打开时会生成 ~$xxx.docx
 ~$*
 .fuse_hidden*
 
-# 素材包自带的第三方工程文件，不参与 Godot 构建
+# ============ 素材包里自带的第三方工程文件 ============
+# 不参与 Godot 构建，只保留图片和许可
 *.unitypackage
 *.unity
+*.blend1
+*.psd
 
-# 注意：
-# - *.gd.uid / *.gdshader.uid 需要提交（Godot 4.4+ 靠它保持资源引用稳定），不要加进忽略列表
-# - *.import 需要提交，它记录导入参数
-# - Shader/、Theme/、VFX/ 是资源与脚本，不是导出产物，别按扩展名整类忽略
-# - 编辑器崩溃留下的 Scene/Level/*.tscn<数字>.tmp 会被 *.tmp 挡掉
+# ================================================================
+# 以下内容必须提交，不要加进忽略列表：
+#   - *.gd.uid / *.gdshader.uid   Godot 4.4+ 靠它维持资源引用稳定
+#   - *.import                     记录每张图的导入参数，删了会重新导入成默认值
+#   - *.tscn / *.tres             场景与资源
+#   - Shader/ Theme/ VFX/         是源码和资源，不是导出产物
+#   - Docs/                       设计文档（含 .docx）
+#   - .editorconfig .gitattributes 跨机器的编码与换行约定
+# ================================================================

@@ -18,6 +18,8 @@ IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高�
 
 IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油白发丝框 + 暗红标题栏 / 状态栏 + 近黑代码区），配色取自 `Asserts/UI/` 的界面素材包，和关卡美术同一套调色板。点「编译」现在会先播一段过场（`VFX/`）：扫描线扫过代码区，出错时屏幕震动 + 大红叉 + 状态栏连闪，通过时绿色辉光扩散 + 绿勾。文字统一换成两个像素字体（`Theme/font_ui.tres` / `Theme/font_code.tres`），代码区用英文像素字，其余用中文像素字。
 
+11 个面板的底板收进了 `Theme/ide_panels.tres`，用 10 个类型变体区分窗框 / 标题栏 / 菜单栏 / 标签条 / 代码区 / 侧栏 / 状态栏 / 窗口按钮；代码区和侧栏另叠一层 16px / 8px 的点线格纹。色阶是四层往上抬（底背景 → 标签条 → 窗框 → 菜单栏），当前标签和关闭按钮翻成奶油白底反白字。
+
 **角色**
 
 | 内容 | 说明 |
@@ -166,6 +168,61 @@ OneWay_1.collision.one_way = true
 
 编译按钮前面那个三角是**代码画的**，不是字体字符：这个像素字体里的 `△` 是 1px 阶梯描边，顶角几格会断成一坨、看着是歪的。`Scripts/IDE/CompileButton.gd` 里用 `ICON_ROWS` 遮罩拼出一张 7x7 实心三角 `ImageTexture` 交给 `Button.icon`，居中由引擎负责，状态色走 `icon_normal_color` / `icon_hover_color` / `icon_pressed_color`，和文字同步变深变浅。想换形状改那七行 `#` / `.` 就行。
 
+## IDE 面板主题
+
+IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，靠 **类型变体（theme_type_variation）** 分工：节点上写 `theme_type_variation = &"IdeTitleBar"`，主题里用 `IdeTitleBar/styles/panel` + `IdeTitleBar/base_type = &"PanelContainer"` 提供样式。`base_type` 必须有，否则变体查不到 `PanelContainer` 的默认项，样式会整个落空。
+
+| 变体 | 用在哪 | 底色 | 描边 / 高光 |
+| --- | --- | --- | --- |
+| `IdeFrame` | 最外层窗框 | `#171C28` | 四边 1px 奶油白 |
+| `IdeTitleBar` | 标题栏 | `#752438` | 底边 **2px** 奶油白 |
+| `IdeMenuBar` | 菜单栏 | `#202737` | 底边 1px 灰绿 |
+| `IdeTabBar` | 标签条 | `#0A0C12` | 底边 1px 灰绿 |
+| `IdeTabActive` | 当前文件标签 | **`#EBEDE9` 奶油白** | 文字反白成暗红 |
+| `IdeCodeArea` | 代码区 | `#05060A` | 四边 1px 灰绿 |
+| `IdeSidebar` | 碰撞体侧边栏 | `#0F131B` | 四边 1px 灰绿 |
+| `IdeStatusBar` | 状态栏 | `#752438` | 顶边 1px 奶油白 |
+| `IdeWinButton` | 最小化 / 最大化 | `#10141E` | 四边 1px 奶油白 |
+| `IdeWinClose` | 关闭 | **`#EBEDE9` 奶油白** | `×` 反白成暗红 |
+
+设计上是四层灰阶往上抬：底背景 `#05060A`（6）→ 标签条（12）→ 窗框（28）→ 菜单栏（39），越靠外的面板越亮，内容区压到最黑；暗红只给标题栏、状态栏这两条「窗口装饰」，奶油白只用在三处需要一眼看到的地方——当前标签、关闭按钮、两根分隔线。
+
+### 代码区和侧栏的格纹
+
+这两个面板的底色是纯色 + 一层平铺格纹，格纹是 `CodeArea/Grid` 和 `Sidebar/Weave` 两个 `TextureRect`：
+
+| 面板 | 图 | 格距 | 线色 |
+| --- | --- | --- | --- |
+| 代码区 | `Square lined dark medium B 4` | 16px | `#181E2E`（亮度 30，压得很淡，只作纸面感） |
+| 侧栏 | `Square lined dark A 1` | 8px | `#242E42`（亮度 45） |
+
+格纹**没有**做成 `StyleBoxTexture`，而是场景里的子节点，原因是 `StyleBoxTexture` 不能画描边：换掉它之后两个面板才拿到 1px 灰绿边框，边框是面板「读得出边界」的关键。`TextureRect` 的平铺写法沿用项目里 `Scene/BackGround/viewport_background.tscn` 已经跑通的那套：
+
+- `texture_repeat = 2`（`TEXTURE_REPEAT_ENABLED`）—— 不开只会把边缘像素拉长，看不到重复
+- `stretch_mode = 1`（`STRETCH_TILE`）—— 按原图 1:1 铺，不缩放
+- `expand_mode = 1`（`EXPAND_IGNORE_SIZE`）—— 最小尺寸归零，否则 160x144 的原图会撑大面板
+- `mouse_filter = 2` —— 只画不吃点击
+- `modulate` 给线条上色：线色 = 原图 `#606060` × modulate，底色本来就是纯黑，不受影响
+
+`CodeEdit` 自己的 `normal` / `focus` 样式必须是 `StyleBoxEmpty`，否则它不透明底色会盖住格纹。
+
+格纹浓淡只由 `Grid` / `Weave` 的 `modulate` 决定：线色 = `#606060` × modulate，再按 `modulate.a` 与面板底色混合。代码区现在用 `Color(0.28, 0.36, 0.54, 0.85)`（线色 `#181E2E`），嫌淡就等比加大 RGB，嫌重就减小；改 alpha 是整体淡出。
+
+### 上一版为什么看不出来
+
+第一版把这些样式搬进主题时，颜色值基本照搬了改造前的数值，逐层亮度差只有 2–8 级（0–255 标度），面板彼此几乎同色，所以「换了主题但看不出变化」。现在同一批对照点：
+
+| 位置 | 改造前 Δ | 现在 Δ |
+| --- | --- | --- |
+| 底背景 → 窗框 | 8 | 22 |
+| 窗框 → 菜单栏 | 2 | 11 |
+| 菜单栏 → 标签条 | 6 | 27 |
+| 代码区底色 → 格线 | 27 | 24（比早期压得更淡） |
+| 侧栏底色 → 织纹 | 9 | 27 |
+| 当前标签（底 → 字） | 182 | 182，但底色从暗红翻成奶油白 |
+
+素材包限制：`Asserts/BackGround/` 里能当暗色底纹的只有 5 张 `Square lined dark *`（黑底 + 1px 灰线）。`Warning stripe` / `Stripes` 那几张是**白底**（87%–94% 纯白），乘 `modulate` 后底色跟着变亮，做不了暗色面板，所以其余面板走纯色 + 描边。
+
 ## 操作
 
 - 启动后焦点在代码编辑器：此时按键不会传给子视口，角色不动。
@@ -212,7 +269,7 @@ Asserts/           美术素材
   UI/                 界面素材包（1-bit UI pack、Retro Windows GUI），目前只取配色参考
 Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转）
 VFX/               编译过场（CompileVFX.gd + 扫描线 / 结果辉光两个 canvas_item 着色器）
-Theme/             共用资源（background.tres：背景 TileSet；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题）
+Theme/             共用资源（background.tres：背景 TileSet；ide_panels.tres：IDE 全部面板的主题；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题）
 Scene/             场景
   BackGround/      关卡背景（TileMapLayer）
   Props/           地面 / 墙壁 / 出口 + 八个新物件
@@ -254,8 +311,19 @@ git commit -m "feat: ..."
 
 远端是 `https://github.com/17712516022/the-world-should-not-be-that.git`，分支 `main`。
 
-会入库的：`*.tscn` / `*.tres` / `*.gd` / `*.gdshader` / `project.godot` / `*.import` / `*.uid`（Godot 4.4+ 靠 `uid` 保持资源引用稳定）/ 素材原图 / `Docs/`。
-不会入库的（见 `.gitignore`）：`.godot/` 缓存、导出产物、`*.tmp`（编辑器崩溃留下的 `xxx.tscn<数字>.tmp`）、编辑器与系统文件、`.codebuddy/`、素材包里自带的 `*.unitypackage`。
+`.gitignore` 按用途分了七段，逐段说明：
+
+| 段 | 忽略什么 | 为什么 |
+| --- | --- | --- |
+| Godot 生成物 | `.godot/`、`.import/`、`export_presets.cfg`、`*.translation` | 重开项目会自动重建，体积大且和机器相关 |
+| 导出产物 | `build/`、`export/`、`*.exe`、`*.pck`、`*.apk`、各种压缩包 | 由源码生成，不入库 |
+| 编译中间产物 | `bin/`、`obj/`、`*.dll`、`*.pdb`、`*.so`、`*.dylib` | 本工程是纯 GDScript，留着防止以后接 .NET / GDExtension 时误提交 |
+| 临时与日志 | `*.tmp`、`*.log`、`*~`、`*.bak`、`mono_crash.*.json` | 编辑器崩溃会留下 `xxx.tscn<数字>.tmp` 这类文件 |
+| 本地覆盖 | `override.cfg` | 放机器相关设置，不该共享 |
+| 编辑器与系统 | `.vscode/`、`.idea/`、`.codebuddy/`、`Thumbs.db`、`*.lnk` | 个人环境文件 |
+| 第三方工程与源文件 | `*.unitypackage`、`*.unity`、`*.psd`、`*.blend1` | 素材包自带的引擎工程文件和分层源文件，Godot 用不上 |
+
+**必须提交、不要加进忽略列表**：`*.gd.uid` / `*.gdshader.uid`（Godot 4.4+ 靠它保持资源引用稳定，删了引用会断）、`*.import`（记录每张图的导入参数）、`*.tscn` / `*.tres`、`Shader/` `Theme/` `VFX/`（是源码和资源，不是导出产物）、`Docs/`、`.editorconfig` / `.gitattributes`（跨机器的编码与换行约定）。
 
 ## 约定
 
@@ -313,6 +381,7 @@ git commit -m "feat: ..."
 **IDE 界面**
 
 - 代码区是真正的 `CodeEdit`：视觉（字体、行距、行号、当前行高亮）配在场景里，行为（着色、自动补齐、自动取焦、状态栏行列、输入过滤）在 `Scripts/IDE/CodeEditor.gd`。代码区用 `Theme/font_code.tres`（16px 像素英文字体），IDE 其它文字和状态栏用 `Theme/font_ui.tres`（12px 中文像素字体），两者分工见上面「字体」一节。
+- 面板底板统一由 `Theme/ide_panels.tres` 提供，节点上只写 `theme` + `theme_type_variation`；代码区和侧边栏另外各叠了一层 `TextureRect` 格纹（16px / 8px）。逐项说明见上面「IDE 面板主题」一节。
 - 侧边栏列出 `level` 组里所有带碰撞体的物件，名字是 `<物件名>.collision`（`CodeRunner.find_collisions()` 扫描，和代码里能写的路径、自动补齐的候选是同一份数据）；点中某一行只在子视口里画高亮，不动代码区，要把路径写进代码就按住该行拖进代码区松手。
 - 主体 `Layout/Body` 是竖排：上面代码区，下面 180px 高的碰撞体栏（`Sidebar`）；想换回左右排就把它改成 `HBoxContainer` 并调整两侧的 `size_flags`。
 - 状态栏文本由 `CodeEditor._refresh_status()` 写进 `StatusBar/Margin/Row/Cursor` 这一个 `Label`：开了自动换行并横向填满，行列 / 操作提示 / 编译消息太长时会折行，状态栏随内容增高、`Body` 相应变矮，不用手动截断。
