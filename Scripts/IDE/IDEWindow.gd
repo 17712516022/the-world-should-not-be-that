@@ -145,7 +145,7 @@ func open() -> void:
 	if restore != null and restore.is_running():
 		await restore.finished
 
-	# 先交焦点再撤动画标记：否则「未激活」那层会有半帧淡入又淡出
+	# 先交焦点再撤动画标记：否则「未激活」那层会先盖上、再收笔
 	var editor := get_tree().get_first_node_in_group("code_editor") as CodeEditor
 	if editor != null and editor.is_visible_in_tree():
 		editor.grab_focus()

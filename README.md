@@ -90,7 +90,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `VFX/CompileVFX.gd` | 编译过场：扫描线 → 出错时屏幕震动 + 大红叉 + 状态栏连闪，通过时绿色辉光 + 绿勾 |
 | `VFX/scan_fx.gdshader` | 扫描线着色器：一条带余辉的亮带从上往下走，`progress` 由 tween 推 |
 | `VFX/flash_fx.gdshader` | 结果辉光着色器：从指定点扩散的圆环 + 中心柔光，成功时扩环、失败时原地一记红光 |
-| `VFX/IDEDormantVFX.gd` | 「IDE 未激活」罩子：焦点不在 IDE 里时整块压暗，中间三个大方块做波浪起伏；只画不吃鼠标，点回代码区自己淡掉。等编译结果（`compile_vfx` 组）收干净、再空 0.14 秒才起，不会盖住绿勾 |
+| `VFX/IDEDormantVFX.gd` | 「IDE 未激活」罩子：焦点不在 IDE 里时整块压暗，中间三个大方块像省略号一样做波浪起伏；焦点回到 IDE 时省略号收笔——停波、依次亮、压成横线擦掉，罩子随后淡出；只画不吃鼠标。等编译结果（`compile_vfx` 组）收干净、再空 0.14 秒才起，不会盖住绿勾 |
 | `VFX/ViewportDormantVFX.gd` | 「子视口失活」罩子：焦点进 IDE 时连闪四下再压暗（0.5），交回子视口时连闪四下再亮起来；盖在刻度尺和按钮上面，只画不吃鼠标 |
 | `Scripts/IDE/CollisionList.gd` | 侧边栏碰撞体列表：搜索过滤、点击高亮、拖动到代码区插入 |
 | `Scripts/ViewPort/ExitButton.gd` | 子视口左上角「退出」按钮：把焦点还给代码编辑器（IDE 收起时改为把 IDE 放回来） |
