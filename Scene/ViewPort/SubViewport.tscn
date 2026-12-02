@@ -6,8 +6,10 @@
 [ext_resource type="Script" path="res://Scripts/ViewPort/LevelFlow.gd" id="5_flow"]
 [ext_resource type="Script" path="res://Scripts/ViewPort/CollisionToggle.gd" id="6_toggle"]
 [ext_resource type="FontVariation" path="res://Theme/font_ui.tres" id="7_font_ui"]
+[ext_resource type="Script" path="res://Scripts/ViewPort/OpenIDEWindow.gd" id="8_open_ide"]
+[ext_resource type="Script" path="res://VFX/ViewportDormantVFX.gd" id="9_vfx_dormant"]
 
-[node name="ViewportBackdrop" type="PanelContainer" unique_id=663588276]
+[node name="ViewportBackdrop" type="PanelContainer" unique_id=663588276 groups=["viewport_panel"]]
 anchors_preset = 6
 anchor_left = 1.0
 anchor_top = 0.5
@@ -64,3 +66,19 @@ offset_bottom = 92.0
 tooltip_text = "勾上：画出碰撞体；取消：只看渲染画面（碰撞照常生效）"
 text = "显示碰撞"
 script = ExtResource("6_toggle")
+
+[node name="OpenIDE" type="Button" parent="UI" groups=["ide_open_button"]]
+visible = false
+layout_mode = 1
+offset_left = 30.0
+offset_top = 98.0
+offset_right = 170.0
+offset_bottom = 126.0
+tooltip_text = "把 IDE 放回来，接着写规则"
+text = "打开 IDE"
+script = ExtResource("8_open_ide")
+
+[node name="DormantVFX" type="Control" parent="." groups=["viewport_dormant_vfx"]]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("9_vfx_dormant")

@@ -87,4 +87,6 @@ func _announce(extra: String = "") -> void:
 	if not extra.is_empty():
 		message += "（%s）" % extra
 	editor.show_message(message)
-	editor.grab_focus()
+	# IDE 收起来的时候不抢焦点：看不见的编辑器拿到焦点，按键会被当成打字吞掉
+	if editor.is_visible_in_tree():
+		editor.grab_focus()

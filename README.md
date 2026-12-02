@@ -82,6 +82,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | 内容 | 说明 |
 | --- | --- |
 | `Scene/IDE/IDE.tscn` | IDE 界面：标题栏 / 菜单栏（含「编译」按钮）/ 文件标签条 / 代码区 / 底部碰撞体栏 / 状态栏 |
+| `Scripts/IDE/IDEWindow.gd` | IDE 窗口本体：标题栏的 `×` 收起 IDE（CRT 关机：纵向压成一条亮线再熄掉），子视口同时铺满整块画面；放回时反过来从一条线亮起来，并按场景里摆好的分栏还原 |
 | `Scripts/IDE/CodeEditor.gd` | 代码编辑器：只认 `物件.collision.属性 = 表达式` 这一种语句，负责着色、补齐、输入过滤、自动取焦、行列回写状态栏 |
 | `Scripts/IDE/CodeCompiler.gd` | 规则编译器：词法、表达式解析、编译期求值 |
 | `Scripts/IDE/CodeRunner.gd` | 在场景里找碰撞体（`<物件名>.collision`），编译后把结果写回节点属性 |
@@ -89,8 +90,11 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `VFX/CompileVFX.gd` | 编译过场：扫描线 → 出错时屏幕震动 + 大红叉 + 状态栏连闪，通过时绿色辉光 + 绿勾 |
 | `VFX/scan_fx.gdshader` | 扫描线着色器：一条带余辉的亮带从上往下走，`progress` 由 tween 推 |
 | `VFX/flash_fx.gdshader` | 结果辉光着色器：从指定点扩散的圆环 + 中心柔光，成功时扩环、失败时原地一记红光 |
+| `VFX/IDEDormantVFX.gd` | 「IDE 未激活」罩子：焦点不在 IDE 里时整块压暗，中间三个大方块做波浪起伏；只画不吃鼠标，点回代码区自己淡掉。等编译结果（`compile_vfx` 组）收干净、再空 0.14 秒才起，不会盖住绿勾 |
+| `VFX/ViewportDormantVFX.gd` | 「子视口失活」罩子：焦点进 IDE 时连闪四下再压暗（0.5），交回子视口时连闪四下再亮起来；盖在刻度尺和按钮上面，只画不吃鼠标 |
 | `Scripts/IDE/CollisionList.gd` | 侧边栏碰撞体列表：搜索过滤、点击高亮、拖动到代码区插入 |
-| `Scripts/ViewPort/ExitButton.gd` | 子视口左上角「退出」按钮：把焦点还给代码编辑器 |
+| `Scripts/ViewPort/ExitButton.gd` | 子视口左上角「退出」按钮：把焦点还给代码编辑器（IDE 收起时改为把 IDE 放回来） |
+| `Scripts/ViewPort/OpenIDEWindow.gd` | 子视口左上角「打开 IDE」按钮：只在 IDE 收起后出现，按一下放回来 |
 
 ## 规则语言
 
@@ -268,7 +272,7 @@ Asserts/           美术素材
   Font/               两个像素字体（中文 12px、英文 8px）
   UI/                 界面素材包（1-bit UI pack、Retro Windows GUI），目前只取配色参考
 Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转）
-VFX/               编译过场（CompileVFX.gd + 扫描线 / 结果辉光两个 canvas_item 着色器）
+VFX/               表现层（CompileVFX.gd 编译过场 + 扫描线 / 结果辉光两个 canvas_item 着色器；IDEDormantVFX.gd IDE 未激活时的方块波浪罩；ViewportDormantVFX.gd 子视口失活闪暗）
 Theme/             共用资源（background.tres：背景 TileSet；ide_panels.tres：IDE 全部面板的主题；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题）
 Scene/             场景
   BackGround/      关卡背景（TileMapLayer）
@@ -283,8 +287,8 @@ Scripts/
   AutoLoad/        自动加载：KeysUnit、PlayerDataManager、EventBus
   Props/           物件脚本（Ground / Wall / Exit / Switch / Key / PressurePlate / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone）
   StateMachine/    玩家状态机
-  IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表）
-  ViewPort/        子视口脚本（退出按钮、显示碰撞开关、碰撞体高亮、关卡顺序）
+  IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表、窗口收起 / 放回 IDEWindow.gd）
+  ViewPort/        子视口脚本（退出按钮、显示碰撞开关、碰撞体高亮、关卡顺序、打开 IDE 按钮）
   Player.gd        玩家控制
   PlayerData.gd    玩家数值
   CollisionShape.gd 碰撞多边形绘制

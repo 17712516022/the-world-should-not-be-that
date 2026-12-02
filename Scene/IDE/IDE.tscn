@@ -8,6 +8,7 @@
 [ext_resource type="Theme" path="res://Theme/ide_panels.tres" id="6_ide_panels"]
 [ext_resource type="Texture2D" uid="uid://btqerf4m5uhpi" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Square lined dark medium B 4.png" id="7_grid_code"]
 [ext_resource type="Texture2D" uid="uid://r5o485e5j6xf" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Square lined dark A 1.png" id="8_grid_side"]
+[ext_resource type="Script" path="res://Scripts/IDE/IDEWindow.gd" id="9_window"]
 
 [sub_resource type="Theme" id="Theme"]
 default_font = ExtResource("4_font_ui")
@@ -95,6 +96,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = SubResource("Theme")
+script = ExtResource("9_window")
 
 [node name="Backdrop" type="ColorRect" parent="." unique_id=1048224330]
 layout_mode = 1
@@ -219,6 +221,9 @@ vertical_alignment = 1
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 2
 size_flags_vertical = 4
+mouse_filter = 0
+mouse_default_cursor_shape = 2
+tooltip_text = "关闭 IDE：整块画面让给子视口（左上角「打开 IDE」放回来）"
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeWinClose"
 

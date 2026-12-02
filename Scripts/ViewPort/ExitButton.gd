@@ -13,5 +13,11 @@ func _ready() -> void:
 
 func _on_pressed() -> void:
 	var editor := get_tree().get_first_node_in_group("code_editor") as CodeEditor
-	if editor != null:
-		editor.grab_focus()
+	if editor == null:
+		return
+	# IDE 收起来的时候代码区看不见，焦点也没处给：先把窗口放回来，它自己会把焦点交给编辑器
+	var ide := get_tree().get_first_node_in_group("ide_window") as IDEWindow
+	if ide != null and not ide.is_open():
+		ide.open()
+		return
+	editor.grab_focus()

@@ -2,10 +2,13 @@ extends Node
 
 ## 焦点在文本输入框（代码编辑器的 CodeEdit / TextEdit、LineEdit）里时，
 ## 游戏输入一律当成没按：写代码按 A / D / 空格 不会把子视口里的角色带跑。
+## 看不见的输入框不算（比如 IDE 被收起）：那时没有人在打字，按键还是给角色。
 func is_typing() -> bool:
 	if not is_inside_tree():
 		return false
 	var focused := get_viewport().gui_get_focus_owner()
+	if focused == null or not focused.is_visible_in_tree():
+		return false
 	return focused is LineEdit or focused is TextEdit
 
 # --- 通用读取（给一次性按键、扩展新动作用）---

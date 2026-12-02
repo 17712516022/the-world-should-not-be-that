@@ -89,8 +89,15 @@ func _ready() -> void:
 	set_process(false)
 	_build_layers()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# 别的层（比如 VFX/IDEDormantVFX.gd 的未激活罩子）靠这个组打听「结果还在播吗」
+	add_to_group("compile_vfx")
 	# 换分辨率时叉 / 勾的位置跟着代码区走
 	resized.connect(_on_resized)
+
+
+## 红叉 / 绿勾还在屏幕上（含淡出那一段）。false 表示结果已经收干净、可以盖别的东西了
+func is_showing_result() -> bool:
+	return _mark_kind != 0
 
 
 func _on_resized() -> void:
