@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bcaq7axqjp3rm"]
 
 [ext_resource type="Script" uid="uid://duw16wrq0oxta" path="res://Scripts/Props/OneWayPlatform.gd" id="1_platform"]
-[ext_resource type="Texture2D" uid="uid://cqjchexd48y32" path="res://Asserts/Retro-Lines-16x16/Environment.png" id="2_oxx8t"]
+[ext_resource type="Texture2D" uid="uid://7bsn57brtwxw" path="res://Asserts/Retro-Lines-16x16/With-Background/Environment.png" id="2_oxx8t"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_oxx8t"]
