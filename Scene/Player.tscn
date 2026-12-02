@@ -158,5 +158,4 @@ editor_draw_drag_margin = true
 texture_filter = 1
 position = Vector2(0, -8)
 sprite_frames = SubResource("SpriteFrames_sehdt")
-animation = &"Idle"
-frame_progress = 0.9751194
+animation = &"Die"

@@ -1,4 +1,4 @@
-[gd_resource type="FontVariation" load_steps=4 format=3]
+[gd_resource type="FontVariation" format=3 uid="uid://dx4svo6rg5mql"]
 
 [ext_resource type="FontFile" uid="uid://c7qr184o6a51s" path="res://Asserts/Font/MyDearestBit.ttf" id="1_base"]
 [ext_resource type="FontFile" uid="uid://blijwaj7yf0hu" path="res://Asserts/Font/VonwaonBitmap-12px.ttf" id="2_cjk"]
@@ -6,9 +6,8 @@
 [sub_resource type="SystemFont" id="SystemFont_rare"]
 font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "SimSun")
 antialiasing = 0
-allow_system_fallback = true
 
 [resource]
-base_font = ExtResource("1_base")
 fallbacks = Array[Font]([ExtResource("2_cjk"), SubResource("SystemFont_rare")])
+base_font = ExtResource("1_base")
 baseline_offset = 0.25

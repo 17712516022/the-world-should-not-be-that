@@ -1,12 +1,11 @@
-[gd_resource type="FontVariation" load_steps=3 format=3]
+[gd_resource type="FontVariation" format=3 uid="uid://csmi2qktcpsmm"]
 
 [ext_resource type="FontFile" uid="uid://blijwaj7yf0hu" path="res://Asserts/Font/VonwaonBitmap-12px.ttf" id="1_base"]
 
 [sub_resource type="SystemFont" id="SystemFont_rare"]
 font_names = PackedStringArray("Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "SimSun")
 antialiasing = 0
-allow_system_fallback = true
 
 [resource]
-base_font = ExtResource("1_base")
 fallbacks = Array[Font]([SubResource("SystemFont_rare")])
+base_font = ExtResource("1_base")
