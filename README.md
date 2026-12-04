@@ -71,7 +71,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scene/BackGround/viewport_background.tscn` | 子视口背景，纯节点搭的、没有脚本：`BaseColor` 垫底色，`Pattern` 是 `TextureRect`（`stretch_mode = tile` + `texture_repeat`，`scale` 就是像素放大倍数，`modulate` 是染色），`Drift` 是 `AnimationPlayer`，让花纹每 90 秒横移一格后无缝循环 |
 | 各关的 `ScreenBackground` | 背景按关配：每关场景里一个 `CanvasLayer`（`layer = -10`）+ `viewport_background.tscn` 实例，换关时跟着关卡一起换；改实例里 `Pattern` 的 `texture` 就换这一关的图案 |
 | `Scene/Player.tscn` 的 `Camera2D` | 挂在玩家下面，`position_smoothing` 跟随 |
-| `Scripts/ViewPort/CollisionHighlight.gd` | 高亮覆盖层：侧边栏点中碰撞体时，在子视口里框出它（黄色）和它的父节点（青色）；父节点的 `Sprite2D` / `Polygon2D` / `TextureRect` 都算可见范围 |
+| `Scripts/ViewPort/CollisionHighlight.gd` | 高亮覆盖层：侧边栏点中碰撞体时，在子视口里框出它（6px 近黑底衬 + 3px 黄色亮线，关抗锯齿）和它的父节点（青色 2px）；亮线有呼吸、轮廓上有跑动的小方点；父节点的 `Sprite2D` / `Polygon2D` / `TextureRect` 都算可见范围 |
 | `Scripts/ViewPort/CollisionToggle.gd` | 子视口左上角「显示碰撞」开关：勾上画绿色碰撞体，取消只看渲染画面（碰撞照常生效） |
 | `Scripts/ViewPort/Ruler.gd` | 上沿 / 左沿的世界坐标刻度尺：跟着相机滚，数字就是该刻度对应的世界 x / y，用来量碰撞体大概偏了多少 |
 | `Scripts/ViewPort/LevelFlow.gd` | 关卡顺序：站在出口里按 E 换下一关，换关时替换子视口里的 `level` 节点并清空代码区 |
