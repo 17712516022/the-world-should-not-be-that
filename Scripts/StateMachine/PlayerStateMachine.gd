@@ -7,6 +7,7 @@ enum State {
 	RUN,
 	JUMP,
 	FALL,
+	DEAD,
 }
 
 @export var initial_state : State = State.IDLE

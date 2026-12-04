@@ -47,6 +47,7 @@ obj/
 *.rej
 *.swp
 *.swo
+*.dmp
 mono_crash.*.json
 
 # 编辑器崩溃时留下的 "xxx.tscn1234567890.tmp" 会被上面的 *.tmp 挡掉

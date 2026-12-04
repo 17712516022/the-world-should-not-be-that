@@ -10,7 +10,7 @@
 
 ## 当前进度
 
-概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」）。`Scene/Level/level1~5.tscn` 是五关教学：第一关教 `position`，第二关 `rotation`，第三关 `scale`，第四关 `enabled` + `one_way`，第五关综合。关卡顺序已经接上：站在出口里按 **E** 进下一关，换关时自动清空代码区。新增了八个物件（开关 / 钥匙 / 压力板 / 移动平台 / 伤害区 / 提示牌 / 单向平台 / 触发区域）和 `enabled`、`one_way` 两个规则属性，`Scene/Level/demo.tscn` 把八种物件摆在一起，可直接 `F6` 跑。
+概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」）。`Scene/Level/level1~5.tscn` 是五关教学：第一关教 `position`，第二关 `rotation`，第三关 `scale`，第四关 `enabled` + `one_way`，第五关综合。关卡顺序已经接上：站在出口里按 **E** 进下一关，换关时自动清空代码区。新增了八个物件（开关 / 钥匙 / 压力板 / 移动平台 / 伤害区 / 提示牌 / 单向平台 / 触发区域）和 `enabled`、`one_way` 两个规则属性，`Scene/Level/demo.tscn` 把八种物件摆在一起，可直接 `F6` 跑。角色碰到伤害区会先原地播 Die、喷一圈 GPU 粒子并震一下相机，0.5 秒后才回出生点。
 
 IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高亮、按住拖进代码区插入 `物件.collision.`；点中某个碰撞体时，子视口会把它和它的父节点一起框出来。出口、开关支持 `interact`（E）交互；开关 / 压力板 / 钥匙只广播信号，联动由关卡自己的接线脚本负责（`Scene/Level/demo.tscn` 的 `Scripts/Levels/DemoWiring.gd` 是范例）。
 
@@ -27,7 +27,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | 内容 | 说明 |
 | --- | --- |
 | `Scripts/Player.gd` | CharacterBody2D，重力 / 左右移动 / 跳跃（土狼时间、跳跃缓冲的计时也在这里） |
-| `Scripts/StateMachine/` | 五状态机：Idle / Walk / Run / Jump / Fall |
+| `Scripts/StateMachine/` | 六状态机：Idle / Walk / Run / Jump / Fall / Dead（Dead 负责死亡表现、计时和触发复活） |
 | `Scripts/PlayerData.gd` | 玩家数值（速度、减速度、跳跃力、土狼时间、跳跃缓冲） |
 | `Scripts/AutoLoad/PlayerDataManager.gd` | 数值计算收口，后续加重量、重力修正只改这里 |
 | `Scripts/AutoLoad/KeysUnit.gd` | 输入统一收口（A/D 移动、Shift 冲刺、空格跳跃、E 交互），焦点在输入框里时一律当成没按 |
@@ -43,7 +43,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scene/Props/PressurePlate.tscn` | 压力板：`Area2D`，玩家 / 移动平台 / 刚体压上去发 `pressure_plate_changed`，静态地形不算；精灵是金属条带，按下时整块下沉 |
 | `Scene/Props/Key.tscn` | 钥匙：`Area2D`，碰到即拾取，记到 `PlayerDataManager.has_key` 并消失；一关只放一把；精灵用 `Shader/Key.gdshader` 绕 Y 轴翻面 |
 | `Scene/Props/MovingPlatform.tscn` | 移动平台：`AnimatableBody2D`，沿 `travel` 往返移动，站上去会被带着走；`moving` 控制启停，可被开关这类信号通过 `set_moving()` 联动；精灵是 `Environment.png` 里 80x80 的黄铜平台块 |
-| `Scene/Props/Hazard.tscn` | 伤害区 / 尖刺：`Area2D`，玩家碰到发 `player_hit_hazard`，由玩家自己回到出生点；精灵是 `Enemies.png` 里的尖刺动画（16x32） |
+| `Scene/Props/Hazard.tscn` | 伤害区 / 尖刺：`Area2D`，玩家碰到发 `player_hit_hazard`，由玩家自己播死亡表现后回到出生点；精灵是 `Enemies.png` 里的尖刺动画（16x32） |
 | `Scene/Props/HintSign.tscn` | 提示牌：`Area2D`，玩家靠近自动弹出世界内气泡，离开隐藏；文字在检查器里配；精灵是 `Enemies.png` 里的告示牌动画 |
 | `Scene/Props/OneWayPlatform.tscn` | 单向平台：`StaticBody2D`，默认 `one_way_collision`，规则可写 `one_way = false` 改成双向；精灵是 `Environment.png` 里 80x80 的木质平台块 |
 | `Scene/Props/TriggerZone.tscn` | 触发区域：`Area2D` 判定区，进出广播 `zone_entered` / `zone_exited`；玩家进来播 `active`、全部离开回到 `default`；精灵是 `Enemies.png` 里的眼睛 |
@@ -94,6 +94,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `VFX/flash_fx.gdshader` | 结果辉光着色器：从指定点扩散的圆环 + 中心柔光，成功时扩环、失败时原地一记红光 |
 | `VFX/IDEDormantVFX.gd` | 「IDE 未激活」罩子：焦点不在 IDE 里时整块压暗，中间三个大方块像省略号一样做波浪起伏；焦点回到 IDE 时省略号收笔——停波、依次亮、压成横线擦掉，罩子随后淡出；只画不吃鼠标。等编译结果（`compile_vfx` 组）收干净、再空 0.14 秒才起，不会盖住绿勾 |
 | `VFX/ViewportDormantVFX.gd` | 「子视口失活」罩子：焦点进 IDE 时连闪四下再压暗（0.5），交回子视口时连闪四下再亮起来；盖在刻度尺和按钮上面，只画不吃鼠标 |
+| `VFX/DeathBurst.gd` | 死亡碎片：`GPUParticles2D`，贴图 / 数量 / 寿命 / `ParticleProcessMaterial` / 渐变色全部配在 `Scene/Player.tscn` 的 `DeathParticles` 节点上，脚本只有一个 `burst()`（`restart()`） |
 | `Scripts/IDE/CollisionList.gd` | 侧边栏碰撞体列表：搜索过滤、点击高亮、拖动到代码区插入 |
 | `Scripts/ViewPort/ExitButton.gd` | 子视口左上角「退出」按钮：把焦点还给代码编辑器（IDE 收起时改为把 IDE 放回来） |
 | `Scripts/ViewPort/OpenIDEWindow.gd` | 子视口左上角「打开 IDE」按钮：只在 IDE 收起后出现，按一下放回来 |
@@ -160,6 +161,7 @@ OneWay_1.collision.one_way = true
 - **钥匙**：`Environment.png` 里 13x14 的钥匙图，`Sprite2D` 放大 3 倍并叠一个 `ShaderMaterial`（`Shader/Key.gdshader`，`rotate_y = 0.5`）做翻面。
 - **伤害区 / 提示牌 / 触发区域**：`Enemies.png` 里分别是 16x32 的尖刺、16x16 的告示牌、16x16 的眼睛；都用 `AnimatedSprite2D`，`_ready()` 里 `play("default")`（触发区域另有一段 `active`）。
 - **背景**：`Scene/BackGround/background.tscn` 的 `TileMapLayer` 铺 `Environment.png` 的地形和树，TileSet 是 `Theme/background.tres`，图案（Patterns）也存这个 TileSet 里。
+- **死亡粒子**：`Asserts/VFX/death_particle.png`，3x3 的白色十字点阵（透明底），`Player.tscn` 的 `DeathParticles` 节点直接引用；颜色由粒子的 `color_ramp` 乘上去，不另存彩色版本。
 
 `TextureRect` 的矩形也算进侧边栏高亮的父节点外框：`CollisionHighlight._collect_visual_points()` 现在同时处理 `Sprite2D`、`Polygon2D` 和 `TextureRect`。
 
@@ -247,7 +249,7 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 - 子视口左上角的 **显示碰撞**：勾上画绿色碰撞体，取消只看渲染画面；只改绘制，碰撞照常生效，换关后保持当前选择。
 - 子视口里按 **E**（`interact`）：站在出口判定区域内进入下一关；站在开关判定区内切换开关。
 - 钥匙碰到就拾取（不需要按键）；压力板、伤害区、提示牌、触发区域都是自动判定。
-- 碰到伤害区会回到关卡出生点，代码和已编译的规则都保留。
+- 碰到伤害区先原地播死亡动画（Die 定格 0.5 秒 + 红闪 + 喷一圈像素碎片 + 相机震屏），再回到关卡出生点；代码和已编译的规则都保留。
 
 ## 标题场景
 
@@ -297,10 +299,11 @@ godot --path . res://Scene/IDE/IDE.tscn
 Docs/              设计文档
 Asserts/           美术素材
   Retro-Lines-16x16/  地形 / 角色 / 机关素材表，Sliced/ 是裁出的条带
+  VFX/                死亡粒子贴图（3x3 十字点阵）
   Font/               两个像素字体（中文 12px、英文 8px）
   UI/                 界面素材包（1-bit UI pack、Retro Windows GUI），目前只取配色参考
 Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转）
-VFX/               表现层（CompileVFX.gd 编译过场 + 扫描线 / 结果辉光两个 canvas_item 着色器；IDEDormantVFX.gd IDE 未激活时的方块波浪罩；ViewportDormantVFX.gd 子视口失活闪暗）
+VFX/               表现层（CompileVFX.gd 编译过场 + 扫描线 / 结果辉光两个 canvas_item 着色器；DeathBurst.gd 死亡粒子；IDEDormantVFX.gd IDE 未激活时的方块波浪罩；ViewportDormantVFX.gd 子视口失活闪暗）
 Theme/             共用资源（background.tres：背景 TileSet；ide_panels.tres：IDE 全部面板的主题；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题）
 Scene/             场景
   BackGround/      关卡背景（TileMapLayer）
@@ -345,19 +348,20 @@ git commit -m "feat: ..."
 
 远端是 `https://github.com/17712516022/the-world-should-not-be-that.git`，分支 `main`。
 
-`.gitignore` 按用途分了七段，逐段说明：
+`.gitignore` 按用途分了八段，逐段说明：
 
 | 段 | 忽略什么 | 为什么 |
 | --- | --- | --- |
 | Godot 生成物 | `.godot/`、`.import/`、`export_presets.cfg`、`*.translation` | 重开项目会自动重建，体积大且和机器相关 |
 | 导出产物 | `build/`、`export/`、`*.exe`、`*.pck`、`*.apk`、各种压缩包 | 由源码生成，不入库 |
 | 编译中间产物 | `bin/`、`obj/`、`*.dll`、`*.pdb`、`*.so`、`*.dylib` | 本工程是纯 GDScript，留着防止以后接 .NET / GDExtension 时误提交 |
-| 临时与日志 | `*.tmp`、`*.log`、`*~`、`*.bak`、`mono_crash.*.json` | 编辑器崩溃会留下 `xxx.tscn<数字>.tmp` 这类文件 |
+| 临时与日志 | `*.tmp`、`*.temp`、`*.log`、`*~`、`*.bak`、`*.orig`、`*.rej`、`*.swp`、`*.dmp`、`mono_crash.*.json` | 编辑器崩溃会留下 `xxx.tscn<数字>.tmp` 这类文件 |
 | 本地覆盖 | `override.cfg` | 放机器相关设置，不该共享 |
-| 编辑器与系统 | `.vscode/`、`.idea/`、`.codebuddy/`、`Thumbs.db`、`*.lnk` | 个人环境文件 |
+| 编辑器与系统 | `.vscode/`、`.vs/`、`.idea/`、`.codebuddy/`、`*.user`、`*.suo`、`.DS_Store`、`Thumbs.db`、`desktop.ini`、`*.lnk` | 个人环境文件 |
+| Office / WPS 临时锁文件 | `~$*`、`.fuse_hidden*` | 打开 `Docs/` 里的 `.docx` 时生成的锁文件 |
 | 第三方工程与源文件 | `*.unitypackage`、`*.unity`、`*.psd`、`*.blend1` | 素材包自带的引擎工程文件和分层源文件，Godot 用不上 |
 
-**必须提交、不要加进忽略列表**：`*.gd.uid` / `*.gdshader.uid`（Godot 4.4+ 靠它保持资源引用稳定，删了引用会断）、`*.import`（记录每张图的导入参数）、`*.tscn` / `*.tres`、`Shader/` `Theme/` `VFX/`（是源码和资源，不是导出产物）、`Docs/`、`.editorconfig` / `.gitattributes`（跨机器的编码与换行约定）。
+**必须提交、不要加进忽略列表**：`*.gd.uid` / `*.gdshader.uid`（Godot 4.4+ 靠它保持资源引用稳定，删了引用会断）、`*.import`（记录每张图的导入参数）、`*.tscn` / `*.tres`、`Shader/` `Theme/` `VFX/`（是源码和资源，不是导出产物）、`Docs/`、`.editorconfig` / `.gitattributes`（跨机器的编码与换行约定；文本统一 LF，png / 字体 / docx 标成 `binary`）。
 
 ## 约定
 
@@ -385,7 +389,7 @@ git commit -m "feat: ..."
 - 钥匙一关只放一把，没有 `key_id`；拾取后 `PlayerDataManager.has_key = true`、发 `key_picked`、自己缩小消失。进入新关卡时由 `Player._ready()` 清零；出口的 `requires_key` 打开时，没钥匙按 E 只红闪抖动、不切关。
 - 移动平台沿 `travel` 从摆放位置出发往返，`duration` 是单程秒数；`moving` 控制启停（`set_moving()` 供信号联动），暂停时停在当前位置；规则改的是碰撞体在平台里的偏移，不会和平台自身的位移打架。
 - 提示牌靠近自动显示世界内气泡（`PanelContainer` + `Label`），离开隐藏；同时发 `hint_requested(text, sign_node)`，以后接对话框连这个信号。
-- 伤害区只广播 `player_hit_hazard`，复活逻辑在 `Player.respawn()`：回出生点、清速度、相机直接跳回、0.5 秒无敌闪烁，代码和已编译规则都不动。
+- 伤害区只广播 `player_hit_hazard`，死亡表现和复活都由玩家自己处理：`Player` 收到信号切到 DEAD，`PlayerDeadState` 播 Die、喷粒子、震相机并计时，到点调 `Player.respawn()` 回出生点、清速度、相机直接跳回、0.5 秒无敌闪烁。代码和已编译规则都不动。
 - 单向平台是 `CollisionPolygon2D.one_way_collision = true`，只能从下往上穿过；注意这个属性对 `Area2D` 无效，单向平台必须挂在 `StaticBody2D` 下。
 - 触发区域只发进出信号，不内置游戏逻辑；动画只是表现（`default` 待机、玩家在区域内时播 `active`），关卡逻辑按 `zone` 节点引用去认它。
 
@@ -404,6 +408,7 @@ git commit -m "feat: ..."
 - 起跳判定在 `Player._player_jump()`，只看两个窗口：土狼时间（离开地面后还能跳）和跳跃缓冲（落地前提前按），都从 `PlayerData.coyote_time` / `jump_buffer_time` 读，默认 0.2 秒，不要在别处写死。
 - 出生点就是 `Player._ready()` 时的 `global_position`，没有单独的出生点物件；想改复活位置就改关卡里玩家实例的坐标。
 - `Player.respawn()` 只把角色放回去，不重载场景，所以代码和已编译的规则都保留；再次编译时规则仍然从关卡初始值算起。
+- 死亡：`Player._on_player_hit_hazard()` 在没无敌时切到 `DEAD`；表现、计时、震屏都在 `PlayerDeadState.gd`——`enter()` 播 Die、红闪、喷死亡粒子、记下相机 offset，`_process` 抖 offset（只晃子视口，不晃 IDE；平方衰减）并走计时，到点调 `Player.respawn()`，`exit()` 时还原相机 offset。`Player._physics_process` 在 `is_dead()` 时整帧跳过（不读输入、不加重力、不移动），`is_invulnerable()` 也认这段冻结时间，伤害区不会重复触发。死亡时长 / 震屏幅度 / 时长是 `PlayerDeadState` 上的 `@export`，在 `Player.tscn` 的节点检查器里改；Die 动画在 `Player.tscn` 的 `SpriteFrames` 里是 `loop = 0`，停在最后一帧。
 
 **子视口**
 

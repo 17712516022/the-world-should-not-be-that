@@ -24,6 +24,10 @@ func SetUp() -> void:
 	player_state_machine.SetUp(self,player_animated_sprite_2d)
 
 func _physics_process(delta: float) -> void:
+	# 死亡表现期间整帧冻结：不读输入、不加重力、不移动；计时和表现由 DEAD 状态自己走
+	if is_dead():
+		return
+
 	if _invulnerable_left > 0.0:
 		_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
 	_apply_gravity(PlayerDataManager.get_gravity(player_data, get_gravity()), delta)
@@ -49,15 +53,20 @@ func wants_jump() -> bool:
 func transition_to(s : PlayerStateMachine.State) -> void:
 	player_state_machine.state_need_change.emit(player_state_machine.get_state(s))
 
-## 伤害区判定用：复活后有一小段无敌时间
+## 伤害区判定用：复活后有一小段无敌时间；死亡表现期间同样不重复判定
 func is_invulnerable() -> bool:
-	return _invulnerable_left > 0.0
+	return _invulnerable_left > 0.0 or is_dead()
 
-## 伤害区广播后由玩家自己处理复活：回出生点、清速度、相机直接跟回来
+## 状态机是不是停在 DEAD：死亡表现没结束前，物理整帧跳过
+func is_dead() -> bool:
+	var current := player_state_machine.current_state
+	return current != null and current.state == PlayerStateMachine.State.DEAD
+
+## 伤害区广播后由玩家自己处理：切到 DEAD，死亡表现和复活都由 PlayerDeadState 负责
 func _on_player_hit_hazard(body : Node2D, _hazard : Node2D) -> void:
-	if body != self:
+	if body != self or is_invulnerable():
 		return
-	respawn()
+	transition_to(PlayerStateMachine.State.DEAD)
 
 ## 回到关卡出生点。已编译的规则和代码都不动，只是把角色放回去
 func respawn() -> void:
@@ -70,24 +79,21 @@ func respawn() -> void:
 	_jump_buffer_left = 0.0
 	_invulnerable_left = 0.5
 
+	# 切回 IDLE 时 DEAD 状态会在 exit() 里把震屏用过的相机 offset 还原
+	transition_to(PlayerStateMachine.State.IDLE)
+
 	var camera := get_node_or_null("Camera2D") as Camera2D
 	if camera != null:
 		camera.reset_smoothing()
-
-	transition_to(PlayerStateMachine.State.IDLE)
 	_blink()
 
 ## 复活后的闪两下，让玩家知道刚刚被送回来了
 func _blink() -> void:
-	var sprite := get_node_or_null("Sprite2D") as Sprite2D
-	if sprite == null:
-		return
-
-	sprite.modulate.a = 1.0
+	player_animated_sprite_2d.modulate = Color.WHITE
 	var tween := create_tween()
 	for i in 3:
-		tween.tween_property(sprite, "modulate:a", 0.3, 0.08)
-		tween.tween_property(sprite, "modulate:a", 1.0, 0.08)
+		tween.tween_property(player_animated_sprite_2d, "modulate:a", 0.3, 0.08)
+		tween.tween_property(player_animated_sprite_2d, "modulate:a", 1.0, 0.08)
 
 # 处理左右移动
 func _player_move(delta : float) -> void:
