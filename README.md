@@ -293,9 +293,20 @@ godot --path . res://Scene/Level/demo.tscn
 godot --path . res://Scene/IDE/IDE.tscn
 ```
 
+## 音频
+
+两条总线：`Master`（总音量）→ `Music` / `SFX`，布局存在 `default_bus_layout.tres`，编辑器里也能直接调。所有声音统一走自动加载的 `AudioManager`（`Scripts/AutoLoad/AudioManager.gd`），不要在场景里另外挂 `AudioStreamPlayer`。
+
+- 音效：`AudioManager.play(AudioManager.Sound.Jump)`，第二个参数是相对音量（dB），第三个是音高；内置 12 路通道池，同一个音效可以叠着响。
+- 音量：`master_volume` / `music_volume` / `sfx_volume` 都是 0~1 的线性值，赋值立即作用到对应总线。
+- 音乐：`play_music("res://...")` / `stop_music()` 走 `Music` 总线。目前 `Audio/` 里只有音效，没有音乐文件，接口先留着。
+- 枚举与路径表都在 `AudioManager.gd` 的 `Sound` / `SOUND_PATHS` 里；加新音效只需在枚举补一个名字、表里补一行 `res://` 路径。
+- 现在接入的是跳跃、走路 / 冲刺脚步、死亡、复活、钥匙、开关、压力板、出口、提示牌，以及编译和主要 UI 按钮；落地声刻意不放。音量在调用处按场景调（脚步 -12 / -10 dB，死亡 -2 dB，UI 约 -8 dB）。
+
 ## 目录结构
 
 ```
+Audio/             音效素材（400 Sounds Pack / 96 Extra SFX），约 100 MB，运行必需
 Docs/              设计文档
 Asserts/           美术素材
   Retro-Lines-16x16/  地形 / 角色 / 机关素材表，Sliced/ 是裁出的条带
@@ -316,7 +327,7 @@ Scene/             场景
   CollisionShape.tscn  共享碰撞体场景
   test.tscn        游戏本体（IDE + 子视口）
 Scripts/
-  AutoLoad/        自动加载：KeysUnit、PlayerDataManager、EventBus
+  AutoLoad/        自动加载：KeysUnit、PlayerDataManager、EventBus、AudioManager
   Props/           物件脚本（Ground / Wall / Exit / Switch / Key / PressurePlate / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone）
   StateMachine/    玩家状态机
   IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表、窗口收起 / 放回 IDEWindow.gd）
@@ -326,6 +337,7 @@ Scripts/
   PlayerData.gd    玩家数值
   CollisionShape.gd 碰撞多边形绘制
 icon.svg           项目图标
+default_bus_layout.tres  音频总线布局（Master / Music / SFX）
 project.godot      工程配置（输入映射、自动加载、渲染设置）
 ```
 
@@ -348,6 +360,8 @@ git commit -m "feat: ..."
 
 远端是 `https://github.com/17712516022/the-world-should-not-be-that.git`，分支 `main`。
 
+`Audio/` 是运行必需的音效素材，约 100 MB、近 500 个 wav，单个文件最大约 3 MB，没有超过 GitHub 的单文件 100 MB 限制，所以直接用普通 Git 提交，暂时不需要 LFS。
+
 `.gitignore` 按用途分了八段，逐段说明：
 
 | 段 | 忽略什么 | 为什么 |
@@ -361,7 +375,7 @@ git commit -m "feat: ..."
 | Office / WPS 临时锁文件 | `~$*`、`.fuse_hidden*` | 打开 `Docs/` 里的 `.docx` 时生成的锁文件 |
 | 第三方工程与源文件 | `*.unitypackage`、`*.unity`、`*.psd`、`*.blend1` | 素材包自带的引擎工程文件和分层源文件，Godot 用不上 |
 
-**必须提交、不要加进忽略列表**：`*.gd.uid` / `*.gdshader.uid`（Godot 4.4+ 靠它保持资源引用稳定，删了引用会断）、`*.import`（记录每张图的导入参数）、`*.tscn` / `*.tres`、`Shader/` `Theme/` `VFX/`（是源码和资源，不是导出产物）、`Docs/`、`.editorconfig` / `.gitattributes`（跨机器的编码与换行约定；文本统一 LF，png / 字体 / docx 标成 `binary`）。
+**必须提交、不要加进忽略列表**：`*.gd.uid` / `*.gdshader.uid`（Godot 4.4+ 靠它保持资源引用稳定，删了引用会断）、`*.import`（记录每张图的导入参数）、`*.tscn` / `*.tres`、`Shader/` `Theme/` `VFX/`（是源码和资源，不是导出产物）、`Audio/`（音效素材，运行必需）、`Docs/`、`.editorconfig` / `.gitattributes`（跨机器的编码与换行约定；文本统一 LF，png / 字体 / docx / wav 标成 `binary`）。
 
 ## 约定
 
