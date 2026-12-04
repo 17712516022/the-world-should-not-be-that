@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="3_exit"]
 [ext_resource type="PackedScene" uid="uid://drwypo2uo0o30" path="res://Scene/Props/HintSign.tscn" id="4_hint"]
 [ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="5_hazard"]
-[ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="9_bg"]
 
 [node name="level3" type="Node2D" unique_id=101895988]
 
@@ -16,22 +15,26 @@ position = Vector2(-1300, -78)
 position = Vector2(-800, 12)
 scale = Vector2(3.2, 1)
 
+[node name="Sprite2D" parent="Ground_1" index="0" unique_id=742153218]
+offset_left = -178.74998
+offset_right = -47.166656
+
 [node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(290, 33, 290, 49, -105.0625, 48, -105.0625, 32)
 modiferable = false
 
 [node name="Ground_2" parent="." unique_id=1544524347 instance=ExtResource("2_ground")]
 position = Vector2(450, 12)
 
 [node name="Sprite2D" parent="Ground_2" index="0" unique_id=742153218]
-offset_left = -600.0
-offset_top = -15.5
-offset_right = 600.0
-offset_bottom = 15.5
+offset_left = -492.0
+offset_right = -133.0
+offset_bottom = 10.0
 
 [node name="GroundCollisionShape" parent="Ground_2" index="1" unique_id=1883833289]
 position = Vector2(0, 0)
 scale = Vector2(0.2, 1)
-polygon = PackedVector2Array(-240, -12.5, 240, -12.5, 240, 12.5, -240, 12.5)
+polygon = PackedVector2Array(-2465, -8, 2925, -7, 2930, 10, -2470, 9)
 
 [node name="Ground_3" parent="." unique_id=120917649 instance=ExtResource("2_ground")]
 position = Vector2(1450, 12)
@@ -59,8 +62,6 @@ scale = Vector2(60, 2)
 
 [node name="HazardCollisionShape" parent="Hazard_1" index="1" unique_id=1314476382]
 modiferable = false
-
-[node name="ViewportBackground" parent="." unique_id=30614520 instance=ExtResource("9_bg")]
 
 [editable path="Ground_1"]
 [editable path="Ground_2"]

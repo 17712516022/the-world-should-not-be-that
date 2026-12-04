@@ -17,7 +17,12 @@ position = Vector2(-900, -78)
 position = Vector2(-300, 12)
 scale = Vector2(3.2, 1)
 
+[node name="Sprite2D" parent="Ground_1" index="0" unique_id=742153218]
+offset_left = -204.375
+offset_right = -41.458344
+
 [node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(358.6875, 33, 359.3125, 48, -129.75, 48, -129.75, 32)
 modiferable = false
 
 [node name="Ground_2" parent="." unique_id=812858634 instance=ExtResource("2_ground")]

@@ -31,7 +31,7 @@ polygon = PackedVector2Array(1221, 33, 1221, 51, 74.09999, 48.5, 74.09999, 32.5)
 modiferable = false
 
 [node name="Ground_2" parent="." unique_id=1200010804 instance=ExtResource("2_ground")]
-position = Vector2(-60, -230)
+position = Vector2(-282, -156)
 
 [node name="GroundCollisionShape" parent="Ground_2" index="1" unique_id=1883833289]
 modiferable = false

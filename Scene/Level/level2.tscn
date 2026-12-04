@@ -15,7 +15,12 @@ position = Vector2(-1400, -78)
 position = Vector2(-900, 12)
 scale = Vector2(3.2, 1)
 
+[node name="Sprite2D" parent="Ground_1" index="0" unique_id=742153218]
+offset_left = -162.49997
+offset_right = -36.333313
+
 [node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(290, 33, 290, 49, -88.1875, 48, -88.1875, 32)
 modiferable = false
 
 [node name="Ground_2" parent="." unique_id=365433100 instance=ExtResource("2_ground")]
@@ -23,8 +28,8 @@ position = Vector2(300, 12)
 
 [node name="Sprite2D" parent="Ground_2" index="0" unique_id=742153218]
 offset_left = -455.0
-offset_top = -15.5
-offset_right = 455.0
+offset_top = -4.0
+offset_right = -152.33334
 offset_bottom = 15.5
 
 [node name="GroundCollisionShape" parent="Ground_2" index="1" unique_id=1883833289]
@@ -36,7 +41,12 @@ polygon = PackedVector2Array(-455, -12.5, 455, -12.5, 455, 12.5, -455, 12.5)
 position = Vector2(1200, 12)
 scale = Vector2(2.4, 1)
 
+[node name="Sprite2D" parent="Ground_3" index="0" unique_id=742153218]
+offset_left = -166.25
+offset_right = -38.833336
+
 [node name="GroundCollisionShape" parent="Ground_3" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(290, 33, 290, 49, -91.41669, 47, -92.25, 32)
 modiferable = false
 
 [node name="HintSign_1" parent="." unique_id=1150370981 instance=ExtResource("4_hint")]
