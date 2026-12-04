@@ -20,6 +20,8 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 
 11 个面板的底板收进了 `Theme/ide_panels.tres`，用 10 个类型变体区分窗框 / 标题栏 / 菜单栏 / 标签条 / 代码区 / 侧栏 / 状态栏 / 窗口按钮；代码区和侧栏另叠一层 16px / 8px 的点线格纹。色阶是四层往上抬（底背景 → 标签条 → 窗框 → 菜单栏），当前标签和关闭按钮翻成奶油白底反白字。
 
+现在有了标题场景（`Scene/Title/Title.tscn`），主场景也从 `test.tscn` 换成了它：左边代码区把标题逐字写成几条规则，右边子视口里角色一直往传送门跑，大字标题带着 `+8, -6` 的绿色碰撞框；选「开始游戏」先扫一遍屏 + 绿光，再进第一关。`F5` 从标题开始。
+
 **角色**
 
 | 内容 | 说明 |
@@ -61,7 +63,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | --- | --- |
 | `Scripts/AutoLoad/EventBus.gd` | 全局信号总线：`player_enter_exit`、`player_interact`、`switch_toggled`、`pressure_plate_changed`、`key_picked`、`player_hit_hazard`、`zone_entered` / `zone_exited`、`hint_requested` |
 | `Scripts/CollisionShape.gd` | 碰撞多边形的填充 / 描边绘制（视口关掉「显示碰撞」时跳过）；`enabled` 属性（底层 `disabled` 取反）供规则语言开关碰撞 |
-| `Scene/test.tscn` | 当前主场景 |
+| `Scene/test.tscn` | 游戏本体：左侧 IDE、右侧子视口；标题的「开始游戏」进来后从第一关开始 |
 
 **视口**
 
@@ -75,7 +77,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scripts/ViewPort/CollisionToggle.gd` | 子视口左上角「显示碰撞」开关：勾上画绿色碰撞体，取消只看渲染画面（碰撞照常生效） |
 | `Scripts/ViewPort/Ruler.gd` | 上沿 / 左沿的世界坐标刻度尺：跟着相机滚，数字就是该刻度对应的世界 x / y，用来量碰撞体大概偏了多少 |
 | `Scripts/ViewPort/LevelFlow.gd` | 关卡顺序：站在出口里按 E 换下一关，换关时替换子视口里的 `level` 节点并清空代码区 |
-| `Scene/test.tscn` | 主场景：`Control` 根铺满窗口，左侧 IDE、右侧子视口，两块等高对齐 |
+| `Scene/test.tscn` | 游戏本体：`Control` 根铺满窗口，左侧 IDE、右侧子视口，两块等高对齐（启动场景现在是 `Scene/Title/Title.tscn`） |
 
 **IDE 界面**
 
@@ -95,6 +97,15 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scripts/IDE/CollisionList.gd` | 侧边栏碰撞体列表：搜索过滤、点击高亮、拖动到代码区插入 |
 | `Scripts/ViewPort/ExitButton.gd` | 子视口左上角「退出」按钮：把焦点还给代码编辑器（IDE 收起时改为把 IDE 放回来） |
 | `Scripts/ViewPort/OpenIDEWindow.gd` | 子视口左上角「打开 IDE」按钮：只在 IDE 收起后出现，按一下放回来 |
+
+**标题**
+
+| 内容 | 说明 |
+| --- | --- |
+| `Scene/Title/Title.tscn` | 标题场景：左边 IDE 风格代码区 + 命令栏，右边子视口预览（背景 / 地面 / 传送门 / 奔跑角色 / 标题叠层），顶层扫描线与绿光 VFX |
+| `Scripts/Title/TitleScreen.gd` | 标题逻辑：开场逐字打出标题规则、菜单键盘 / 鼠标选择、开始过场（扫描线 + 绿光 + 黑场）与退出 |
+| `Scripts/Title/TitleOverlay.gd` | 右侧标题叠层：奶油白标题 + 暗红碰撞残影 + 绿色偏移碰撞框；点开始后把偏移收回 0 |
+| `Scripts/Title/TitleRunner.gd` | 预览里的奔跑角色：不做物理，跑到画面右侧外再从左回环 |
 
 ## 规则语言
 
@@ -229,7 +240,8 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 
 ## 操作
 
-- 启动后焦点在代码编辑器：此时按键不会传给子视口，角色不动。
+- 启动先进标题场景：上下键（或 W / S）选择「开始游戏 / 退出」，Enter / 空格确认，鼠标悬停即选中；开场打字时按任意键跳过。
+- 选「开始游戏」后走完扫描线 + 绿光过场进入游戏本体；进入后焦点在代码编辑器，按键不会传给子视口，角色不动。
 - IDE 菜单栏的 **编译**：先扫一遍代码区，再查错 → 应用规则 → 焦点交给子视口，A/D/Shift/空格开始控制角色。出错时弹大红叉并震屏，通过时绿色辉光 + 绿勾。
 - 子视口左上角的 **退出**：焦点回到代码编辑器，继续写规则。
 - 子视口左上角的 **显示碰撞**：勾上画绿色碰撞体，取消只看渲染画面；只改绘制，碰撞照常生效，换关后保持当前选择。
@@ -237,9 +249,19 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 - 钥匙碰到就拾取（不需要按键）；压力板、伤害区、提示牌、触发区域都是自动判定。
 - 碰到伤害区会回到关卡出生点，代码和已编译的规则都保留。
 
+## 标题场景
+
+`Scene/Title/Title.tscn` 是现在的启动场景，按 `test.tscn` 的左右分栏复刻玩法构图：
+
+- 左边是 IDE 风格的代码区，开局逐字把标题写成规则（`World.collision.enabled = false`、`Title.collision.position_x += 8` ……），底栏两行命令：**开始游戏** / **退出**。上下键（或 W / S）选择，Enter / 空格确认，鼠标悬停即选中。
+- 右边是真正的 `SubViewport`：`viewport_background` 铺底，地面 + 传送门 + 一直往右跑的角色；标题大字由 `Scripts/Title/TitleOverlay.gd` 自绘，奶油白是渲染，暗红残影 + 绿色框是碰撞，差 `+8, -6`，缓慢呼吸。
+- 点开始：绿框先收回 0，扫描线扫过整屏，绿色辉光扩散，黑场后 `change_scene_to_file("res://Scene/test.tscn")`。
+- 代码区是只读的 `CodeEdit`（自带行号和一个小着色器），光标是单独一块 `ColorRect`，不抢焦点，所以上下键始终归菜单。
+- 这屏不碰玩家数值和关卡：右边角色是 `TitleRunner.gd` 按速度平移精灵，不是 `Player.tscn`，进游戏后才开始真正的物理。
+
 ## 运行
 
-用 **Godot 4.7（.NET 版）** 打开本目录，按 `F5`。主场景是 `Scene/test.tscn`，从第一关开始，出口按 E 一路打到第五关。
+用 **Godot 4.7（.NET 版）** 打开本目录，按 `F5`。主场景是 `Scene/Title/Title.tscn`，选「开始游戏」走完过场后进 `Scene/test.tscn` 第一关；想跳过标题直接跑游戏本体，用 `godot --path . res://Scene/test.tscn`。出口按 E 一路打到第五关。
 
 演示关：打开 `Scene/Level/demo.tscn` 按 `F6` 直接跑。八种物件都摆在这一关里，但**直接跑关卡没有 IDE**；想用规则验证 `enabled` 这类属性，把 `Scene/ViewPort/SubViewport.tscn` 里实例化的关卡换成 `demo.tscn`（或把 demo 拖进子视口），再按 `F5`。
 
@@ -250,8 +272,14 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 命令行：
 
 ```bash
-# 主场景（第一关）
+# 主场景（标题 → 选「开始游戏」进第一关）
 godot --path .
+
+# 跳过标题，直接进游戏本体
+godot --path . res://Scene/test.tscn
+
+# 只跑标题场景
+godot --path . res://Scene/Title/Title.tscn
 
 # 单独跑某一关（没有 IDE）
 godot --path . res://Scene/Level/level3.tscn
@@ -280,15 +308,17 @@ Scene/             场景
   Level/           关卡（level1~5.tscn 是五关教学，level0.tscn 是旧关，demo.tscn 是物件演示关）
   ViewPort/        子视口场景（SubViewportContainer + SubViewport）
   IDE/             IDE 界面场景
+  Title/           标题场景（左右分屏 + 预览角色 + 开始过场）
   Player.tscn      玩家
   CollisionShape.tscn  共享碰撞体场景
-  test.tscn        当前主场景
+  test.tscn        游戏本体（IDE + 子视口）
 Scripts/
   AutoLoad/        自动加载：KeysUnit、PlayerDataManager、EventBus
   Props/           物件脚本（Ground / Wall / Exit / Switch / Key / PressurePlate / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone）
   StateMachine/    玩家状态机
   IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表、窗口收起 / 放回 IDEWindow.gd）
   ViewPort/        子视口脚本（退出按钮、显示碰撞开关、碰撞体高亮、关卡顺序、打开 IDE 按钮）
+  Title/           标题脚本（TitleScreen / TitleOverlay / TitleRunner）
   Player.gd        玩家控制
   PlayerData.gd    玩家数值
   CollisionShape.gd 碰撞多边形绘制

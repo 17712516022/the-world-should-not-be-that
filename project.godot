@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="这个世界不应该是这样的"
-run/main_scene="uid://bnk0ambvycexb"
+run/main_scene="res://Scene/Title/Title.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 

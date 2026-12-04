@@ -1,0 +1,439 @@
+extends Control
+
+## 标题场景：左边是 IDE 的代码区，右边是子视口里的“实时预览”。
+## 开场先把标题写成几条规则（逐字打出），然后淡入右边的大字；
+## 上下键选 开始游戏 / 退出，Enter 确认。开始先走一遍扫描线 + 绿光，
+## 再换到 Scene/test.tscn（游戏本体）。
+
+const GAME_SCENE := "res://Scene/test.tscn"
+
+## 代码区打字速度（字符 / 秒）和换行后的停顿
+const CHARS_PER_SECOND := 130.0
+const LINE_PAUSE := 0.05
+const BOOT_DELAY := 0.18
+## 打到多少比例时右边的大字开始出现
+const TITLE_REVEAL_AT := 0.55
+
+const COLOR_CREAM := Color(0.921569, 0.929412, 0.913725, 1.0)
+const COLOR_RED := Color(0.458824, 0.141176, 0.219608, 1.0)
+const COLOR_MINT := Color(0.478431, 0.831373, 0.494118, 1.0)
+
+const CODE_LINES : Array[String] = [
+	"# 这个世界不应该是这样的",
+	"# 渲染层与碰撞层未对齐",
+	"World.collision.enabled = false",
+	"Title.collision.position_x += 8",
+	"Title.collision.position_y -= 6",
+	"Player.collision.one_way = true",
+	"Exit.collision.scale_x = 2",
+]
+
+## 菜单左边的 7x7 实心三角（像素字体里没有好用的 ▶）
+const ARROW_ROWS : Array[String] = [
+	"#......",
+	"###....",
+	"#####..",
+	"#######",
+	"#####..",
+	"###....",
+	"#......",
+]
+
+@onready var code : CodeEdit = %Code
+@onready var cursor : ColorRect = %Cursor
+@onready var sidebar : PanelContainer = %Sidebar
+@onready var status_text : Label = %StatusText
+@onready var meta_host : Label = %MetaHost
+@onready var remote_label : Label = %RemoteLabel
+@onready var win_close : PanelContainer = %WinClose
+@onready var menu_start : Button = %MenuStart
+@onready var menu_quit : Button = %MenuQuit
+@onready var overlay = %Overlay
+@onready var scan : ColorRect = %Scan
+@onready var flash : ColorRect = %Flash
+@onready var fade : ColorRect = %Fade
+
+var _full_code := ""
+var _shown := 0
+var _type_acc := 0.0
+var _line_pause := 0.0
+var _elapsed := 0.0
+var _blink := 0.0
+var _booting := true
+var _ready_to_start := false
+var _title_shown := false
+var _starting := false
+var _menu_index := 0
+var _menu_buttons : Array[Button] = []
+var _normal_style : StyleBox
+var _selected_style : StyleBox
+var _arrow : ImageTexture
+
+
+## 只给标题这几行服务的小着色器：对象 / 属性 / 运算符 / 数字 / 注释
+class RulesHighlighter extends SyntaxHighlighter:
+	const C_OBJECT := Color(0.922, 0.929, 0.914)
+	const C_PROPERTY := Color(0.851, 0.522, 0.549)
+	const C_OPERATOR := Color(0.62, 0.65, 0.61)
+	const C_COMMENT := Color(0.38, 0.48, 0.38)
+	const C_NUMBER := Color(0.72, 0.82, 0.66)
+
+	var editor : CodeEdit
+
+	func _get_line_syntax_highlighting(line : int) -> Dictionary:
+		if not is_instance_valid(editor):
+			return {}
+		return _colorize(editor.get_line(line))
+
+	func _colorize(line : String) -> Dictionary:
+		var colors := {}
+		if line.strip_edges().begins_with("#"):
+			colors[0] = {"color": C_COMMENT}
+			return colors
+
+		var i := 0
+		var n := line.length()
+		while i < n:
+			var c := line[i]
+			if c == " " or c == "\t":
+				i += 1
+			elif c == "#":
+				colors[i] = {"color": C_COMMENT}
+				break
+			elif c.is_valid_int():
+				var number_start := i
+				while i < n and (line[i].is_valid_int() or line[i] == "."):
+					i += 1
+				colors[number_start] = {"color": C_NUMBER}
+			elif c == "_" or c.is_valid_identifier():
+				var starts : Array[int] = []
+				var words : Array[String] = []
+				while i < n:
+					var segment_start := i
+					while i < n and (line[i] == "_" or line[i].is_valid_int() or line[i].is_valid_identifier()):
+						i += 1
+					words.append(line.substr(segment_start, i - segment_start))
+					starts.append(segment_start)
+					if i < n and line[i] == ".":
+						colors[i] = {"color": C_OPERATOR}
+						i += 1
+						continue
+					break
+				for k in words.size():
+					var color := C_OBJECT
+					if k == 2:
+						color = C_PROPERTY
+					colors[starts[k]] = {"color": color}
+				if words.size() == 1 and (words[0] == "true" or words[0] == "false"):
+					colors[starts[0]] = {"color": C_NUMBER}
+			elif c == "=" or c == "+" or c == "-" or c == "*" or c == "/" or c == "%" or c == "(" or c == ")":
+				colors[i] = {"color": C_OPERATOR}
+				i += 1
+			else:
+				i += 1
+		return colors
+
+
+func _ready() -> void:
+	_full_code = "\n".join(CODE_LINES)
+	code.text = ""
+	_setup_highlighter()
+
+	_arrow = _make_arrow()
+	_menu_buttons = [menu_start, menu_quit]
+	_normal_style = menu_start.get_theme_stylebox("normal")
+	_selected_style = menu_start.get_theme_stylebox("hover")
+
+	for i in _menu_buttons.size():
+		var button := _menu_buttons[i]
+		button.icon = _arrow
+		button.add_theme_constant_override("h_separation", 8)
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.mouse_entered.connect(_select.bind(i))
+		button.pressed.connect(_activate.bind(i))
+		button.disabled = true
+
+	win_close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	win_close.gui_input.connect(_on_close_input)
+
+	# 开场：代码区先黑着，底栏和右边大字都藏着
+	sidebar.modulate.a = 0.0
+	overlay.modulate.a = 0.0
+	meta_host.text = "远程连接：正在建立"
+	remote_label.text = "连接中"
+	status_text.text = "正在连接废弃项目"
+	_refresh_menu()
+	_refresh_cursor()
+
+
+func _process(delta : float) -> void:
+	_elapsed += delta
+	_blink += delta
+
+	if _booting:
+		if _elapsed >= BOOT_DELAY:
+			_tick_boot(delta)
+		if _booting:
+			status_text.text = "正在连接废弃项目" + ".".repeat(int(_elapsed * 3.0) % 4) + "  按任意键跳过"
+
+	_refresh_cursor()
+
+
+#region 开场：逐字把标题写成规则
+
+func _tick_boot(delta : float) -> void:
+	if _line_pause > 0.0:
+		_line_pause = maxf(_line_pause - delta, 0.0)
+		return
+
+	_type_acc += delta * CHARS_PER_SECOND
+	var steps := int(_type_acc)
+	if steps <= 0:
+		return
+	_type_acc -= float(steps)
+
+	var limit := _full_code.length()
+	for _i in range(steps):
+		if _shown >= limit:
+			break
+		var ch := _full_code[_shown]
+		_shown += 1
+		if ch == "\n":
+			_line_pause = LINE_PAUSE
+			break
+
+	code.text = _full_code.substr(0, _shown)
+	if code.syntax_highlighter != null:
+		code.syntax_highlighter.clear_highlighting_cache()
+
+	if not _title_shown and float(_shown) >= float(limit) * TITLE_REVEAL_AT:
+		_reveal_title()
+
+	if _shown >= limit:
+		_finish_boot()
+
+
+func _skip_boot() -> void:
+	if not _booting:
+		return
+	_shown = _full_code.length()
+	code.text = _full_code
+	if code.syntax_highlighter != null:
+		code.syntax_highlighter.clear_highlighting_cache()
+	_finish_boot()
+
+
+func _reveal_title() -> void:
+	if _title_shown:
+		return
+	_title_shown = true
+	var tween := create_tween()
+	tween.tween_property(overlay, "modulate:a", 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func _finish_boot() -> void:
+	if not _booting:
+		return
+	_booting = false
+	_ready_to_start = true
+	_reveal_title()
+
+	meta_host.text = "远程连接：已建立"
+	remote_label.text = "已连接"
+	status_text.text = "就绪 ・ 渲染层与碰撞层未对齐"
+
+	var tween := create_tween()
+	tween.tween_property(sidebar, "modulate:a", 1.0, 0.3)
+
+	for button in _menu_buttons:
+		button.disabled = false
+	_refresh_menu()
+
+#endregion
+
+
+#region 菜单与输入
+
+func _select(index : int) -> void:
+	if _starting or _booting or not _ready_to_start:
+		return
+	if index < 0:
+		index = _menu_buttons.size() - 1
+	elif index >= _menu_buttons.size():
+		index = 0
+	_menu_index = index
+	_refresh_menu()
+
+
+func _activate(index : int) -> void:
+	if _starting or not _ready_to_start:
+		return
+	_menu_index = index
+	_refresh_menu()
+	if index == 0:
+		_start_game()
+	else:
+		_quit()
+
+
+func _unhandled_input(event : InputEvent) -> void:
+	if _starting:
+		return
+	if not (event is InputEventKey):
+		return
+
+	var key := event as InputEventKey
+	if not key.pressed or key.echo:
+		return
+
+	# 开场随便按一个键就跳完，不抢用户两秒
+	if _booting:
+		_skip_boot()
+		get_viewport().set_input_as_handled()
+		return
+
+	if key.is_action_pressed("ui_up") or key.physical_keycode == KEY_W:
+		_select(_menu_index - 1)
+		get_viewport().set_input_as_handled()
+	elif key.is_action_pressed("ui_down") or key.physical_keycode == KEY_S:
+		_select(_menu_index + 1)
+		get_viewport().set_input_as_handled()
+	elif key.is_action_pressed("ui_accept"):
+		_activate(_menu_index)
+		get_viewport().set_input_as_handled()
+
+
+func _refresh_menu() -> void:
+	for i in _menu_buttons.size():
+		var button := _menu_buttons[i]
+		var selected := i == _menu_index
+		button.add_theme_stylebox_override("normal", _selected_style if selected else _normal_style)
+		button.add_theme_color_override("font_color", COLOR_RED if selected else COLOR_CREAM)
+		button.add_theme_color_override("icon_normal_color", COLOR_RED if selected else Color(0, 0, 0, 0))
+		button.add_theme_color_override("icon_hover_color", COLOR_RED)
+		button.add_theme_color_override("icon_pressed_color", COLOR_CREAM)
+
+
+func _make_arrow() -> ImageTexture:
+	var height := ARROW_ROWS.size()
+	var width := ARROW_ROWS[0].length()
+	var image := Image.create_empty(width, height, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	for y in height:
+		var row : String = ARROW_ROWS[y]
+		for x in width:
+			if row[x] == "#":
+				image.set_pixel(x, y, Color.WHITE)
+	return ImageTexture.create_from_image(image)
+
+#endregion
+
+
+#region 代码区光标
+
+func _refresh_cursor() -> void:
+	var line := code.get_line_count() - 1
+	var column := code.get_line(line).length()
+	var cell := code.get_rect_at_line_column(line, column)
+	cursor.position = Vector2(code.position.x + cell.position.x, code.position.y + cell.position.y + 2.0)
+	cursor.size = Vector2(8.0, 16.0)
+
+	if _booting:
+		cursor.modulate.a = 1.0
+	else:
+		cursor.modulate.a = 1.0 if fmod(_blink, 1.0) < 0.55 else 0.0
+
+#endregion
+
+
+#region 开始 / 退出
+
+func _start_game() -> void:
+	if _starting:
+		return
+	_starting = true
+	for button in _menu_buttons:
+		button.disabled = true
+	cursor.modulate.a = 0.0
+	status_text.text = "正在编译规则，进入测试场景…"
+	overlay.align_collision()
+
+	var mat := scan.material as ShaderMaterial
+	scan.visible = true
+	mat.set_shader_parameter("sweep_color", COLOR_CREAM)
+	mat.set_shader_parameter("intensity", 1.0)
+	mat.set_shader_parameter("progress", 0.0)
+	mat.set_shader_parameter("head_width", 0.018)
+	mat.set_shader_parameter("trail", 0.5)
+
+	var sweep := create_tween()
+	sweep.tween_method(_set_scan_progress, 0.0, 1.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await sweep.finished
+
+	var trail := create_tween()
+	trail.tween_method(_set_scan_intensity, 1.0, 0.0, 0.16)
+	await trail.finished
+	scan.visible = false
+
+	_play_flash()
+	await get_tree().create_timer(0.3).timeout
+
+	status_text.text = "正在进入测试场景…"
+	var black := create_tween()
+	black.tween_property(fade, "modulate:a", 1.0, 0.18)
+	await black.finished
+
+	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+func _play_flash() -> void:
+	var mat := flash.material as ShaderMaterial
+	mat.set_shader_parameter("glow_color", COLOR_MINT)
+	mat.set_shader_parameter("center", Vector2(0.69, 0.51))
+	mat.set_shader_parameter("aspect", size.x / maxf(size.y, 1.0))
+	mat.set_shader_parameter("ring_radius", 0.0)
+	mat.set_shader_parameter("ring_width", 0.045)
+	mat.set_shader_parameter("core_strength", 0.25)
+	mat.set_shader_parameter("intensity", 0.85)
+
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_method(_set_flash_intensity, 0.85, 0.0, 0.45).set_ease(Tween.EASE_OUT)
+	tween.tween_method(_set_flash_radius, 0.0, 1.15, 0.45).set_ease(Tween.EASE_OUT)
+
+
+func _set_scan_progress(value : float) -> void:
+	(scan.material as ShaderMaterial).set_shader_parameter("progress", value)
+
+
+func _set_scan_intensity(value : float) -> void:
+	(scan.material as ShaderMaterial).set_shader_parameter("intensity", value)
+
+
+func _set_flash_intensity(value : float) -> void:
+	(flash.material as ShaderMaterial).set_shader_parameter("intensity", value)
+
+
+func _set_flash_radius(value : float) -> void:
+	(flash.material as ShaderMaterial).set_shader_parameter("ring_radius", value)
+
+
+func _on_close_input(event : InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mouse := event as InputEventMouseButton
+		if mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT:
+			_quit()
+
+
+func _quit() -> void:
+	if _starting:
+		return
+	get_tree().quit()
+
+#endregion
+
+
+func _setup_highlighter() -> void:
+	var highlighter := RulesHighlighter.new()
+	highlighter.editor = code
+	code.syntax_highlighter = highlighter
