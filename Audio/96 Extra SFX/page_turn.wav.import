@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://b6pmklnjg1evy"
+path="res://.godot/imported/page_turn.wav-35f1755ccdb79ccdb277b9c378b0eda3.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/page_turn.wav"
+dest_files=["res://.godot/imported/page_turn.wav-35f1755ccdb79ccdb277b9c378b0eda3.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

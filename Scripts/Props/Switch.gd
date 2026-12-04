@@ -41,6 +41,7 @@ func toggle() -> void:
 	is_on = not is_on
 	_sprite.modulate = on_color if is_on else _off_color
 	_sprite.position = _sprite_origin + (Vector2(0.0, -4.0) if is_on else Vector2.ZERO)
+	AudioManager.play(AudioManager.Sound.SwitchOn if is_on else AudioManager.Sound.SwitchOff, -4.0)
 	EventBus.switch_toggled.emit(is_on, self)
 
 func _on_body_entered(body : Node2D) -> void:

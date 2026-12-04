@@ -31,6 +31,7 @@ func _on_body_entered(body : Node2D) -> void:
 		return
 
 	_players.append(body)
+	AudioManager.play(AudioManager.Sound.Hint, -8.0)
 	EventBus.hint_requested.emit(text, self)
 	_layout_bubble()
 	_bubble.show()

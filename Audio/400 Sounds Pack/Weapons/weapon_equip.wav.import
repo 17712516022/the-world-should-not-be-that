@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c5cuq1fhgfhms"
+path="res://.godot/imported/weapon_equip.wav-be56200dc8ab52815f990f8cd1738309.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Weapons/weapon_equip.wav"
+dest_files=["res://.godot/imported/weapon_equip.wav-be56200dc8ab52815f990f8cd1738309.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

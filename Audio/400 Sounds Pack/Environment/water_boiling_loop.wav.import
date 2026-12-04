@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c2q1pjb1d02ch"
+path="res://.godot/imported/water_boiling_loop.wav-78c6e63845659c36d59ca307f9db193d.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Environment/water_boiling_loop.wav"
+dest_files=["res://.godot/imported/water_boiling_loop.wav-78c6e63845659c36d59ca307f9db193d.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

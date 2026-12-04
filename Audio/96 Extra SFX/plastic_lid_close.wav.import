@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dfr6ysefk354j"
+path="res://.godot/imported/plastic_lid_close.wav-bea27f28a60959d25bdeb6027c1cda30.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/plastic_lid_close.wav"
+dest_files=["res://.godot/imported/plastic_lid_close.wav-bea27f28a60959d25bdeb6027c1cda30.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

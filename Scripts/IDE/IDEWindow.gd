@@ -227,4 +227,5 @@ func _on_close_gui_input(event: InputEvent) -> void:
 	if mouse == null or not mouse.pressed or mouse.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
+	AudioManager.play(AudioManager.Sound.UiClick, -8.0)
 	close()

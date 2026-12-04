@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cn218xrxh4fhu"
+path="res://.godot/imported/wood_scrape_1.wav-9fd877d6885a8fbdeffb1335d8588987.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/wood_scrape_1.wav"
+dest_files=["res://.godot/imported/wood_scrape_1.wav-9fd877d6885a8fbdeffb1335d8588987.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

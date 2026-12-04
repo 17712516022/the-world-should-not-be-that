@@ -15,5 +15,6 @@ func _ready() -> void:
 
 
 func _on_toggled(pressed: bool) -> void:
+	AudioManager.play(AudioManager.Sound.UiClick, -8.0)
 	EventBus.collision_display_visible = pressed
 	EventBus.collision_display_changed.emit(pressed)

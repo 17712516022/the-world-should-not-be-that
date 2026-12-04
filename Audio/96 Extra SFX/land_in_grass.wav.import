@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://lc53qcf12803"
+path="res://.godot/imported/land_in_grass.wav-47302622b78df37b7d93ba719835fcd9.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/land_in_grass.wav"
+dest_files=["res://.godot/imported/land_in_grass.wav-47302622b78df37b7d93ba719835fcd9.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

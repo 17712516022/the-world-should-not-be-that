@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://blphbh3yf6qlh"
+path="res://.godot/imported/clothing_thud.wav-ae63d391371513ef042c212a8a86aeb4.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Materials/clothing_thud.wav"
+dest_files=["res://.godot/imported/clothing_thud.wav-ae63d391371513ef042c212a8a86aeb4.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

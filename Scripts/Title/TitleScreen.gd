@@ -257,6 +257,7 @@ func _finish_boot() -> void:
 func _select(index : int) -> void:
 	if _starting or _booting or not _ready_to_start:
 		return
+	AudioManager.play(AudioManager.Sound.UiHover, -10.0)
 	if index < 0:
 		index = _menu_buttons.size() - 1
 	elif index >= _menu_buttons.size():
@@ -268,6 +269,7 @@ func _select(index : int) -> void:
 func _activate(index : int) -> void:
 	if _starting or not _ready_to_start:
 		return
+	AudioManager.play(AudioManager.Sound.UiConfirm, -4.0)
 	_menu_index = index
 	_refresh_menu()
 	if index == 0:

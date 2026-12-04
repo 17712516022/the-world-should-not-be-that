@@ -28,6 +28,7 @@ func _on_body_entered(body : Node2D) -> void:
 
 ## 物理回调里判定区要延迟关；精灵做个缩小消失
 func _collect() -> void:
+	AudioManager.play(AudioManager.Sound.KeyPick, -4.0)
 	collision.set_enabled_deferred(false)
 
 	var tween := create_tween()

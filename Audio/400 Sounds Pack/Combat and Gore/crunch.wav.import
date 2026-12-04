@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://diii0rbgsn3pb"
+path="res://.godot/imported/crunch.wav-e28cc3f3d9f2984f8619fb8961b47df3.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Combat and Gore/crunch.wav"
+dest_files=["res://.godot/imported/crunch.wav-e28cc3f3d9f2984f8619fb8961b47df3.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

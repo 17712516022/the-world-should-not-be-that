@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cjw7txmve8em7"
+path="res://.godot/imported/velcro_fast.wav-5f48ec9f56de95796cbb25fae14ec65b.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/velcro_fast.wav"
+dest_files=["res://.godot/imported/velcro_fast.wav-5f48ec9f56de95796cbb25fae14ec65b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

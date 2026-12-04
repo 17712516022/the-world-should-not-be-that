@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bcc4j6sfkf14m"
+path="res://.godot/imported/music_box_mystery.wav-72aa61e8bab3f72436551694aa37cdcf.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Musical Effects/music_box_mystery.wav"
+dest_files=["res://.godot/imported/music_box_mystery.wav-72aa61e8bab3f72436551694aa37cdcf.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

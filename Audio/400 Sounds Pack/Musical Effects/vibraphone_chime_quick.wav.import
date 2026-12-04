@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://de0je75asetx1"
+path="res://.godot/imported/vibraphone_chime_quick.wav-f12d5e3f7c767218ea945333ddba7c98.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Musical Effects/vibraphone_chime_quick.wav"
+dest_files=["res://.godot/imported/vibraphone_chime_quick.wav-f12d5e3f7c767218ea945333ddba7c98.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dw3am1x0fy1s0"
+path="res://.godot/imported/hydraulic_up.wav-49298f0e6ed9395f156d4fc75842402e.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Machines/hydraulic_up.wav"
+dest_files=["res://.godot/imported/hydraulic_up.wav-49298f0e6ed9395f156d4fc75842402e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

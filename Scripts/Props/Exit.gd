@@ -42,6 +42,7 @@ func _process(_delta: float) -> void:
 	if requires_key and not PlayerDataManager.has_key:
 		_play_locked_feedback()
 		return
+	AudioManager.play(AudioManager.Sound.ExitOpen, -4.0)
 	for body in _bodies:
 		EventBus.player_interact.emit(body, self)
 
@@ -51,6 +52,7 @@ func _play_locked_feedback() -> void:
 	if _locked_tween != null and _locked_tween.is_running():
 		return
 
+	AudioManager.play(AudioManager.Sound.Blocked, -4.0)
 	var origin_color := modulate
 	_locked_tween = create_tween()
 	_locked_tween.tween_property(self, "modulate", Color(1.0, 0.45, 0.45, origin_color.a), 0.06)

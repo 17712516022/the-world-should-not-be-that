@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cb02q8v4etn6b"
+path="res://.godot/imported/synth_bass_mystery.wav-7637f8cc133cee7f32a8a8a99863e520.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Musical Effects/synth_bass_mystery.wav"
+dest_files=["res://.godot/imported/synth_bass_mystery.wav-7637f8cc133cee7f32a8a8a99863e520.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

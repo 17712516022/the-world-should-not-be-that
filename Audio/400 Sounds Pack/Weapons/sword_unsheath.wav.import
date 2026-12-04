@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dgd3hypp7fxe6"
+path="res://.godot/imported/sword_unsheath.wav-f90f0d50c751f4439867cec6d0676aa3.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Weapons/sword_unsheath.wav"
+dest_files=["res://.godot/imported/sword_unsheath.wav-f90f0d50c751f4439867cec6d0676aa3.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

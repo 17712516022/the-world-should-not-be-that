@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://br76ptc78ch11"
+path="res://.godot/imported/punch_2.wav-00aa2a085c9d2944578608abe97cd42d.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Combat and Gore/punch_2.wav"
+dest_files=["res://.godot/imported/punch_2.wav-00aa2a085c9d2944578608abe97cd42d.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

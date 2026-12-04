@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dyhftcyy57h7n"
+path="res://.godot/imported/steel_drums_chime_positive.wav-379c57c1d7f20d753427ffd19baa42eb.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Musical Effects/steel_drums_chime_positive.wav"
+dest_files=["res://.godot/imported/steel_drums_chime_positive.wav-379c57c1d7f20d753427ffd19baa42eb.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

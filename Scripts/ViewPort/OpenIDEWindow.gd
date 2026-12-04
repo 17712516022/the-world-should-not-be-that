@@ -12,6 +12,7 @@ func _ready() -> void:
 
 
 func _on_pressed() -> void:
+	AudioManager.play(AudioManager.Sound.UiClick, -8.0)
 	var ide := get_tree().get_first_node_in_group("ide_window") as IDEWindow
 	if ide != null:
 		ide.open()

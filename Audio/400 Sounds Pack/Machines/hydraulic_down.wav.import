@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cbrostncd8bsd"
+path="res://.godot/imported/hydraulic_down.wav-21ee0bf4c753a1176c09365061d61944.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Machines/hydraulic_down.wav"
+dest_files=["res://.godot/imported/hydraulic_down.wav-21ee0bf4c753a1176c09365061d61944.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

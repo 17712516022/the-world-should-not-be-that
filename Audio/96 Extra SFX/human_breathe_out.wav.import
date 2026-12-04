@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ivddb6p5fa0u"
+path="res://.godot/imported/human_breathe_out.wav-213455262ed37359b261c108dd567fec.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/human_breathe_out.wav"
+dest_files=["res://.godot/imported/human_breathe_out.wav-213455262ed37359b261c108dd567fec.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

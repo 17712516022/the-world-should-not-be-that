@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://youn80jqhr4s"
+path="res://.godot/imported/chest_open.wav-084f6a4f33b01965ef6f8a803be25867.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/chest_open.wav"
+dest_files=["res://.godot/imported/chest_open.wav-084f6a4f33b01965ef6f8a803be25867.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

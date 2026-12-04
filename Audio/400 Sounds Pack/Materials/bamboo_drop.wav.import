@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ctp8ilp80epx3"
+path="res://.godot/imported/bamboo_drop.wav-95d99949e1d738617f44094a8f88ff2c.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Materials/bamboo_drop.wav"
+dest_files=["res://.godot/imported/bamboo_drop.wav-95d99949e1d738617f44094a8f88ff2c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -66,6 +66,7 @@ func _make_icon_texture() -> ImageTexture:
 func _on_pressed() -> void:
 	if _busy:
 		return
+	AudioManager.play(AudioManager.Sound.UiClick, -6.0)
 
 	var editor := get_tree().get_first_node_in_group("code_editor") as CodeEditor
 	var level := get_tree().get_first_node_in_group("level")
@@ -99,6 +100,7 @@ func _on_pressed() -> void:
 		var first: Dictionary = errors[0]
 		editor.show_message(_describe(first, errors.size()))
 		editor.goto_line(first["line"], first["column"])
+		AudioManager.play(AudioManager.Sound.CompileFail, -2.0)
 		if vfx != null:
 			await vfx.play_error()
 		_busy = false
@@ -106,6 +108,7 @@ func _on_pressed() -> void:
 
 	editor.show_message("编译通过，应用了 %d 条规则" % (result["assignments"] as Array).size())
 	editor.release_focus()
+	AudioManager.play(AudioManager.Sound.CompileSuccess, -2.0)
 	if vfx != null:
 		await vfx.play_success()
 	_busy = false

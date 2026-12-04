@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 KeysUnit="*res://Scripts/AutoLoad/KeysUnit.gd"
 PlayerDataManager="*res://Scripts/AutoLoad/PlayerDataManager.gd"
+AudioManager="*res://Scripts/AutoLoad/AudioManager.gd"
 EventBus="*uid://b0n7lp7hofr1x"
 
 [display]

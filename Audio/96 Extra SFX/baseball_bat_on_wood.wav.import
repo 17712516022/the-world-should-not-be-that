@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cs5jyemob1nr"
+path="res://.godot/imported/baseball_bat_on_wood.wav-3e96ec76623b728b0917ff55b6c42b17.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/baseball_bat_on_wood.wav"
+dest_files=["res://.godot/imported/baseball_bat_on_wood.wav-3e96ec76623b728b0917ff55b6c42b17.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

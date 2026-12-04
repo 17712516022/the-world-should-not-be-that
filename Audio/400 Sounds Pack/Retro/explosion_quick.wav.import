@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cxei2uiarko55"
+path="res://.godot/imported/explosion_quick.wav-05ebe435847ef306e96acb8ae1df9372.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Retro/explosion_quick.wav"
+dest_files=["res://.godot/imported/explosion_quick.wav-05ebe435847ef306e96acb8ae1df9372.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

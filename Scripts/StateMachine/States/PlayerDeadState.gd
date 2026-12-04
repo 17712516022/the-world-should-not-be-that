@@ -33,6 +33,7 @@ func enter() -> void:
 
 	player.velocity = Vector2.ZERO
 	player_animation_sprite.play("Die")
+	AudioManager.play(AudioManager.Sound.Death, -2.0)
 	_flash_hit()
 	_burst_particles()
 	_bind_camera()

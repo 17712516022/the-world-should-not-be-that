@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://brw6pmm25ikgy"
+path="res://.godot/imported/synth_cancel.wav-8922847e3019de4ce7f6181755fa940b.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/UI/synth_cancel.wav"
+dest_files=["res://.godot/imported/synth_cancel.wav-8922847e3019de4ce7f6181755fa940b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

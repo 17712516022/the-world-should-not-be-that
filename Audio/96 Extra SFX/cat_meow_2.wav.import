@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bu51wtv11xvj3"
+path="res://.godot/imported/cat_meow_2.wav-133b88d49ca117993351e10b1ac73820.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/cat_meow_2.wav"
+dest_files=["res://.godot/imported/cat_meow_2.wav-133b88d49ca117993351e10b1ac73820.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -12,6 +12,7 @@ func _ready() -> void:
 
 
 func _on_pressed() -> void:
+	AudioManager.play(AudioManager.Sound.UiClick, -8.0)
 	var editor := get_tree().get_first_node_in_group("code_editor") as CodeEditor
 	if editor == null:
 		return

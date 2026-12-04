@@ -78,6 +78,7 @@ func respawn() -> void:
 	_coyote_left = 0.0
 	_jump_buffer_left = 0.0
 	_invulnerable_left = 0.5
+	AudioManager.play(AudioManager.Sound.Respawn, -8.0)
 
 	# 切回 IDLE 时 DEAD 状态会在 exit() 里把震屏用过的相机 offset 还原
 	transition_to(PlayerStateMachine.State.IDLE)
@@ -134,6 +135,7 @@ func _player_jump() -> void:
 	velocity.y = PlayerDataManager.get_jump_velocity(player_data)
 	_jump_buffer_left = 0.0
 	_coyote_left = 0.0
+	AudioManager.play(AudioManager.Sound.Jump, -6.0)
 
 func _apply_player(delta : float) -> void:
 	_player_move(delta)

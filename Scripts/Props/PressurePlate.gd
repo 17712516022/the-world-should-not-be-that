@@ -48,4 +48,5 @@ func _refresh(body : Node2D) -> void:
 
 	pressed = next
 	_sprite.position = _sprite_origin + (pressed_offset if pressed else Vector2.ZERO)
+	AudioManager.play(AudioManager.Sound.PressurePlateDown if pressed else AudioManager.Sound.PressurePlateUp, -6.0)
 	EventBus.pressure_plate_changed.emit(pressed, self, body)

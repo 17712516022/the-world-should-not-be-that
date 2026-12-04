@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cwm8uy5d5cw37"
+path="res://.godot/imported/impact_wet.wav-81da60a3c7cf11b37b49b744d2e3ddcf.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/impact_wet.wav"
+dest_files=["res://.godot/imported/impact_wet.wav-81da60a3c7cf11b37b49b744d2e3ddcf.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

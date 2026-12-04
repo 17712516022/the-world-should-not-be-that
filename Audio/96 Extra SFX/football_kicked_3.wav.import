@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dvdtdhf14dhhu"
+path="res://.godot/imported/football_kicked_3.wav-ebe4d94d3a5e4dd96e7f3a9c588a23b9.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/football_kicked_3.wav"
+dest_files=["res://.godot/imported/football_kicked_3.wav-ebe4d94d3a5e4dd96e7f3a9c588a23b9.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

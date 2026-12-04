@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bifrl0le7bsnd"
+path="res://.godot/imported/triple_knock.wav-15132a2051a2939407ac1d514c5d0b48.sample"
+
+[deps]
+
+source_file="res://Audio/96 Extra SFX/triple_knock.wav"
+dest_files=["res://.godot/imported/triple_knock.wav-15132a2051a2939407ac1d514c5d0b48.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

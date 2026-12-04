@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cipy7p56qub54"
+path="res://.godot/imported/8_bit_chime_quick.wav-33710b7e547d14c33bc67c503f011189.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Musical Effects/8_bit_chime_quick.wav"
+dest_files=["res://.godot/imported/8_bit_chime_quick.wav-33710b7e547d14c33bc67c503f011189.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

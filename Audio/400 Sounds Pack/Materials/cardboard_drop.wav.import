@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dnpnhnggmv8cv"
+path="res://.godot/imported/cardboard_drop.wav-88a1654c96fd82bd477c5623fd05ed6e.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Materials/cardboard_drop.wav"
+dest_files=["res://.godot/imported/cardboard_drop.wav-88a1654c96fd82bd477c5623fd05ed6e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

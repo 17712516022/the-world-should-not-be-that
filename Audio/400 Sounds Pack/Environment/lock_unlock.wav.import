@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://w5vlc1b0wsjv"
+path="res://.godot/imported/lock_unlock.wav-598382dead4ba9fa5f160479d5469cca.sample"
+
+[deps]
+
+source_file="res://Audio/400 Sounds Pack/Environment/lock_unlock.wav"
+dest_files=["res://.godot/imported/lock_unlock.wav-598382dead4ba9fa5f160479d5469cca.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
