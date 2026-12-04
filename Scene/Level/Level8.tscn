@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://by64x3ebu3v4n"]
+
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_rvy7f"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="2_nmare"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="3_o5322"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="4_o6d7f"]
+[ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="5_nmare"]
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="6_o5322"]
+
+[node name="Level8" type="Node2D" unique_id=268617036]
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_rvy7f")]
+
+[node name="Ground2" parent="." unique_id=358796949 instance=ExtResource("1_rvy7f")]
+position = Vector2(259, -1)
+
+[node name="Sprite2D" parent="Ground2" index="0" unique_id=742153218]
+offset_right = 208.66666
+
+[node name="GroundCollisionShape" parent="Ground2" index="1" unique_id=1883833289]
+position = Vector2(303, -40)
+polygon = PackedVector2Array(323, 32, 323, 48, 74.09999, 48.5, 74.09999, 32.5)
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("2_nmare")]
+position = Vector2(814, -47)
+requires_key = true
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("3_o5322")]
+position = Vector2(34, -40)
+
+[node name="Hazard" parent="." unique_id=98300350 instance=ExtResource("4_o6d7f")]
+position = Vector2(237, 9)
+
+[node name="HazardCollisionShape" parent="Hazard" index="1" unique_id=1314476382]
+position = Vector2(189, -6)
+scale = Vector2(10, 1)
+
+[node name="OneWayPlatform" parent="." unique_id=1641684693 instance=ExtResource("5_nmare")]
+
+[node name="Sprite2D" parent="OneWayPlatform" index="0" unique_id=73531274]
+position = Vector2(382.99997, -107.99999)
+
+[node name="OneWayPlatformCollisionShape" parent="OneWayPlatform" index="1" unique_id=830962885]
+position = Vector2(758, -100)
+scale = Vector2(2, 1)
+one_way_collision = false
+
+[node name="Key" parent="." unique_id=860438862 instance=ExtResource("6_o5322")]
+position = Vector2(378, -131)
+
+[node name="KeyCollisionShape" parent="Key" index="1" unique_id=1836678467]
+enabled = false
+
+[editable path="Ground2"]
+[editable path="Hazard"]
+[editable path="OneWayPlatform"]
+[editable path="Key"]

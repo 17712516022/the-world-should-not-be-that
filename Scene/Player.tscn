@@ -166,8 +166,7 @@ metadata/_custom_type_script = "uid://cox1vhd8tsw3"
 
 [node name="PlayerCollisionShape" parent="." unique_id=1783321643 instance=ExtResource("9_g1hv4")]
 position = Vector2(2.3841858e-07, -9)
-scale = Vector2(0.12701611, 0.12701613)
-polygon = PackedVector2Array(39.365086, -55.111115, 39.365086, 70.85715, -39.365086, 70.85715, -39.365086, -55.111115)
+polygon = PackedVector2Array(7, -6, 7, 9, -5, 9, -5, -6)
 fill_color = Color(1, 0.64705884, 0.16470589, 0.39215687)
 outline_color = Color(0.827451, 0.4509804, 0, 1)
 modiferable = true
@@ -176,6 +175,7 @@ modiferable = true
 texture_filter = 1
 position = Vector2(34.333332, 1.6666665)
 offset = Vector2(0, -40)
+zoom = Vector2(1.2, 1.2)
 limit_smoothed = true
 position_smoothing_enabled = true
 drag_horizontal_enabled = true

@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://dh0ma2d6j2ehk"]
+
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_f2p70"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="2_ggwvf"]
+[ext_resource type="PackedScene" uid="uid://5yqglrjsanu2" path="res://Scene/Props/Wall.tscn" id="3_4yfj2"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="4_ggwvf"]
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="5_hwxwq"]
+[ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="6_k53l7"]
+
+[node name="Level6" type="Node2D" unique_id=384378014]
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_f2p70")]
+position = Vector2(-614, 49)
+
+[node name="Sprite2D" parent="Ground" index="0" unique_id=742153218]
+offset_left = -151.0
+offset_right = 312.66666
+
+[node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(1314, 32, 1314, 48, -77, 48, -77, 32)
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("2_ggwvf")]
+position = Vector2(-682, -4)
+
+[node name="Wall" parent="." unique_id=1734564506 instance=ExtResource("3_4yfj2")]
+position = Vector2(170, -23)
+
+[node name="WallCollisionShape" parent="Wall" index="1" unique_id=112221716]
+position = Vector2(50, 4)
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("4_ggwvf")]
+position = Vector2(396, -1)
+requires_key = true
+
+[node name="Key" parent="." unique_id=860438862 instance=ExtResource("5_hwxwq")]
+position = Vector2(-26, -147)
+
+[node name="KeyCollisionShape" parent="Key" index="1" unique_id=1836678467]
+position = Vector2(0, -120)
+
+[node name="OneWayPlatform" parent="." unique_id=1641684693 instance=ExtResource("6_k53l7")]
+position = Vector2(-23, -104)
+
+[node name="OneWayPlatformCollisionShape" parent="OneWayPlatform" index="1" unique_id=830962885]
+position = Vector2(-240, -5.0000005)
+
+[editable path="Ground"]
+[editable path="Wall"]
+[editable path="Key"]
+[editable path="OneWayPlatform"]

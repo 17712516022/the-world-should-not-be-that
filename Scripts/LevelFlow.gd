@@ -6,6 +6,15 @@ extends SubViewport
 
 const LEVELS: Array[String] = [
 	"res://Scene/Level/level1.tscn",
+	"res://Scene/Level/Level6.tscn",#离家出走
+	"res://Scene/Level/Level7.tscn",#队友别卡我视野
+	"res://Scene/Level/Level8.tscn",#有几个真的？
+	"res://Scene/Level/Level9.tscn",#空气墙？
+	"res://Scene/Level/Level10.tscn",#如履薄冰
+	"res://Scene/Level/Level11.tscn",#无用
+	"res://Scene/Level/Level12.tscn",#找找找
+	"res://Scene/Level/Level13.tscn",#蚂蚁
+	
 	"res://Scene/Level/level2.tscn",
 	"res://Scene/Level/level3.tscn",
 	"res://Scene/Level/level4.tscn",

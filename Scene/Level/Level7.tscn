@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://cpiux2x76x2e2"]
+
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_s6kns"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="2_4hpni"]
+[ext_resource type="PackedScene" uid="uid://5yqglrjsanu2" path="res://Scene/Props/Wall.tscn" id="3_jc731"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="4_m5a7j"]
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="5_7h28v"]
+
+[node name="Level7" type="Node2D" unique_id=1747834697]
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_s6kns")]
+
+[node name="Sprite2D" parent="Ground" index="0" unique_id=742153218]
+offset_left = -108.0
+offset_right = 190.66669
+
+[node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(862, 32, 862, 48, -34, 48, -34, 32)
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("2_4hpni")]
+position = Vector2(23, -61)
+
+[node name="Key" parent="." unique_id=860438862 instance=ExtResource("5_7h28v")]
+position = Vector2(317, -45)
+
+[node name="KeyCollisionShape" parent="Key" index="1" unique_id=1836678467]
+position = Vector2(0, -426)
+
+[node name="Wall" parent="." unique_id=1734564506 instance=ExtResource("3_jc731")]
+position = Vector2(151, -70)
+
+[node name="WallCollisionShape" parent="Wall" index="1" unique_id=112221716]
+position = Vector2(-177, -202.00002)
+
+[node name="Wall2" parent="." unique_id=289899500 instance=ExtResource("3_jc731")]
+position = Vector2(275, -70)
+
+[node name="WallCollisionShape" parent="Wall2" index="1" unique_id=112221716]
+position = Vector2(-177, -202.00002)
+
+[node name="Wall3" parent="." unique_id=1716750503 instance=ExtResource("3_jc731")]
+position = Vector2(399, -70)
+
+[node name="WallCollisionShape" parent="Wall3" index="1" unique_id=112221716]
+position = Vector2(-177, -202.00002)
+
+[node name="Wall4" parent="." unique_id=571321437 instance=ExtResource("3_jc731")]
+position = Vector2(523, -70)
+
+[node name="WallCollisionShape" parent="Wall4" index="1" unique_id=112221716]
+position = Vector2(-177, -202.00002)
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("4_m5a7j")]
+position = Vector2(702, -48)
+requires_key = true
+
+[editable path="Ground"]
+[editable path="Key"]
+[editable path="Wall"]
+[editable path="Wall2"]
+[editable path="Wall3"]
+[editable path="Wall4"]

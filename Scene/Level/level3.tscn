@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c3oxod73ge07o"]
 
-[ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="1_spawner"]
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="3_exit"]
 [ext_resource type="PackedScene" uid="uid://drwypo2uo0o30" path="res://Scene/Props/HintSign.tscn" id="4_hint"]
@@ -8,7 +8,7 @@
 
 [node name="level3" type="Node2D" unique_id=101895988]
 
-[node name="Player" parent="." unique_id=1380510954 instance=ExtResource("1_player")]
+[node name="PlayerSpawner" parent="." unique_id=1380510954 instance=ExtResource("1_spawner")]
 position = Vector2(-1300, -78)
 
 [node name="Ground_1" parent="." unique_id=2132477058 instance=ExtResource("2_ground")]

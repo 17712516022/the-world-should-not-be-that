@@ -8,13 +8,12 @@ class_name Player extends CharacterBody2D
 var _coyote_left : float = 0.0
 ## 跳跃缓冲还剩多少秒：按下跳跃时灌满，之后倒数
 var _jump_buffer_left : float = 0.0
-## 关卡出生点：进关卡时记下，碰到伤害区后回到这里
-var spawn_position : Vector2 = Vector2.ZERO
+## 生成自己的生成器：复活位置直接读它的坐标，玩家不再自己存一份出生点
+var spawner : Node2D = null
 ## 复活后的无敌时间还剩多少秒，避免刚回来又被同一片伤害区连续判定
 var _invulnerable_left : float = 0.0
 
 func _ready() -> void:
-	spawn_position = global_position
 	PlayerDataManager.reset_level_progress()
 	EventBus.player_hit_hazard.connect(_on_player_hit_hazard)
 	SetUp()
@@ -68,12 +67,13 @@ func _on_player_hit_hazard(body : Node2D, _hazard : Node2D) -> void:
 		return
 	transition_to(PlayerStateMachine.State.DEAD)
 
-## 回到关卡出生点。已编译的规则和代码都不动，只是把角色放回去
+## 回到关卡出生点（生成器所在的位置）。已编译的规则和代码都不动，只是把角色放回去
 func respawn() -> void:
 	if _invulnerable_left > 0.0:
 		return
 
-	global_position = spawn_position
+	if spawner != null:
+		global_position = spawner.global_position
 	velocity = Vector2.ZERO
 	_coyote_left = 0.0
 	_jump_buffer_left = 0.0

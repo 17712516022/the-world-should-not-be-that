@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://q14oqu86aojx"]
+
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_4btg0"]
+[ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="2_mb04u"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="3_7gc51"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="3_mb04u"]
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="5_bne1m"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="6_8riho"]
+
+[node name="Level12" type="Node2D" unique_id=707371408]
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_4btg0")]
+
+[node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+position = Vector2(-5417, -40)
+scale = Vector2(30, 1)
+
+[node name="Player" parent="." unique_id=840496344 instance=ExtResource("2_mb04u")]
+position = Vector2(46, -71)
+
+[node name="Exit" parent="Player" unique_id=801075533 instance=ExtResource("3_7gc51")]
+position = Vector2(0.66666603, -10.666668)
+scale = Vector2(0.33333334, 0.33333334)
+requires_key = true
+
+[node name="ExitCollisionShape" parent="Player/Exit" index="1" unique_id=347791760]
+position = Vector2(2183, 210)
+modiferable = true
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("3_mb04u")]
+position = Vector2(46, -70)
+
+[node name="Key" parent="." unique_id=860438862 instance=ExtResource("5_bne1m")]
+position = Vector2(-3081, 181)
+
+[node name="Hazard" parent="." unique_id=98300350 instance=ExtResource("6_8riho")]
+position = Vector2(-3065, -7)
+
+[node name="Hazard2" parent="." unique_id=189969602 instance=ExtResource("6_8riho")]
+position = Vector2(-2556, -7)
+
+[node name="Hazard3" parent="." unique_id=1864607235 instance=ExtResource("6_8riho")]
+position = Vector2(-2280, -7)
+
+[node name="Hazard4" parent="." unique_id=1640138350 instance=ExtResource("6_8riho")]
+position = Vector2(-1838, -7)
+
+[node name="Hazard5" parent="." unique_id=1587800468 instance=ExtResource("6_8riho")]
+position = Vector2(-1549, -7)
+
+[node name="Hazard6" parent="." unique_id=2139382794 instance=ExtResource("6_8riho")]
+position = Vector2(-1067, -7)
+
+[node name="Hazard7" parent="." unique_id=684000113 instance=ExtResource("6_8riho")]
+position = Vector2(-679, -7)
+
+[node name="Hazard8" parent="." unique_id=2139647308 instance=ExtResource("6_8riho")]
+position = Vector2(-136, -7)
+
+[node name="Hazard9" parent="." unique_id=464368557 instance=ExtResource("6_8riho")]
+position = Vector2(494, -7)
+
+[node name="Hazard10" parent="." unique_id=648262798 instance=ExtResource("6_8riho")]
+position = Vector2(758, -7)
+
+[node name="Hazard11" parent="." unique_id=2112171108 instance=ExtResource("6_8riho")]
+position = Vector2(1122, -7)
+
+[node name="Hazard12" parent="." unique_id=449066129 instance=ExtResource("6_8riho")]
+position = Vector2(1566, -7)
+
+[node name="Hazard13" parent="." unique_id=1968217229 instance=ExtResource("6_8riho")]
+position = Vector2(1991, -7)
+
+[node name="Hazard14" parent="." unique_id=1980810975 instance=ExtResource("6_8riho")]
+position = Vector2(2467, -7)
+
+[node name="Hazard15" parent="." unique_id=1384195801 instance=ExtResource("6_8riho")]
+position = Vector2(2881, -10)
+
+[editable path="Ground"]
+[editable path="Player/Exit"]

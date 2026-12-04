@@ -3,14 +3,12 @@
 [ext_resource type="PackedScene" uid="uid://dxt5kr7gigeew" path="res://Scene/Level/level1.tscn" id="1_tihq7"]
 [ext_resource type="Script" uid="uid://brfvhbv1o7bvq" path="res://Scripts/ViewPort/ExitButton.gd" id="3_exit"]
 [ext_resource type="Script" uid="uid://dajkby2sbjp0u" path="res://Scripts/ViewPort/Ruler.gd" id="4_ruler"]
-[ext_resource type="Script" path="res://Scripts/ViewPort/LevelFlow.gd" id="5_flow"]
-[ext_resource type="Script" path="res://Scripts/ViewPort/CollisionToggle.gd" id="6_toggle"]
-[ext_resource type="FontVariation" path="res://Theme/font_ui.tres" id="7_font_ui"]
-[ext_resource type="Script" path="res://Scripts/ViewPort/OpenIDEWindow.gd" id="8_open_ide"]
-[ext_resource type="Script" path="res://VFX/ViewportDormantVFX.gd" id="9_vfx_dormant"]
+[ext_resource type="Script" uid="uid://jsg4qce4d17u" path="res://Scripts/LevelFlow.gd" id="5_flow"]
+[ext_resource type="Script" uid="uid://cy8q5i4uy46co" path="res://Scripts/ViewPort/CollisionToggle.gd" id="6_toggle"]
+[ext_resource type="Script" uid="uid://d4jx8fhlfxt32" path="res://Scripts/ViewPort/OpenIDEWindow.gd" id="8_open_ide"]
+[ext_resource type="Script" uid="uid://cn34gl3y86m2r" path="res://VFX/ViewportDormantVFX.gd" id="9_vfx_dormant"]
 
 [node name="ViewportBackdrop" type="PanelContainer" unique_id=663588276 groups=["viewport_panel"]]
-anchors_preset = 6
 anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
@@ -45,7 +43,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-label_font = ExtResource("7_font_ui")
 script = ExtResource("4_ruler")
 
 [node name="ExitButton" type="Button" parent="UI" unique_id=326468004]
@@ -67,7 +64,7 @@ tooltip_text = "勾上：画出碰撞体；取消：只看渲染画面（碰撞�
 text = "显示碰撞"
 script = ExtResource("6_toggle")
 
-[node name="OpenIDE" type="Button" parent="UI" groups=["ide_open_button"]]
+[node name="OpenIDE" type="Button" parent="UI" unique_id=172948628 groups=["ide_open_button"]]
 visible = false
 layout_mode = 1
 offset_left = 30.0
@@ -78,7 +75,7 @@ tooltip_text = "把 IDE 放回来，接着写规则"
 text = "打开 IDE"
 script = ExtResource("8_open_ide")
 
-[node name="DormantVFX" type="Control" parent="." groups=["viewport_dormant_vfx"]]
+[node name="DormantVFX" type="Control" parent="." unique_id=1400870053 groups=["viewport_dormant_vfx"]]
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("9_vfx_dormant")

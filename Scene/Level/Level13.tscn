@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://c8bp81p8bhgb8"]
+
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="1_6xypp"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="2_kq55m"]
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="3_7ihkn"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="4_7rgd6"]
+[ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="5_tje0c"]
+[ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="6_kq55m"]
+
+[node name="Level13" type="Node2D" unique_id=547416616]
+
+[node name="Key" parent="." unique_id=860438862 instance=ExtResource("1_6xypp")]
+position = Vector2(683, -154)
+
+[node name="KeyCollisionShape" parent="Key" index="1" unique_id=1836678467]
+position = Vector2(114.999985, 18.00001)
+scale = Vector2(0.05, 0.05)
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("2_kq55m")]
+position = Vector2(267, -174)
+
+[node name="ExitCollisionShape" parent="Exit" index="1" unique_id=347791760]
+position = Vector2(-117.99999, -38.999996)
+scale = Vector2(0.05, 0.05)
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("3_7ihkn")]
+
+[node name="Sprite2D" parent="Ground" index="0" unique_id=742153218]
+offset_right = 355.6667
+
+[node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(1141, 32, 1141, 49, 74.09999, 48.5, 74.09999, 32.5)
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("4_7rgd6")]
+position = Vector2(70, -77)
+
+[node name="OneWayPlatform" parent="." unique_id=1641684693 instance=ExtResource("5_tje0c")]
+position = Vector2(267, -108)
+
+[node name="OneWayPlatformCollisionShape" parent="OneWayPlatform" index="1" unique_id=830962885]
+scale = Vector2(0.1, 0.1)
+
+[node name="OneWayPlatform2" parent="." unique_id=759091542 instance=ExtResource("5_tje0c")]
+position = Vector2(681, -110)
+
+[node name="OneWayPlatformCollisionShape" parent="OneWayPlatform2" index="1" unique_id=830962885]
+scale = Vector2(0.1, 0.1)
+
+[node name="Player" parent="." unique_id=840496344 instance=ExtResource("6_kq55m")]
+position = Vector2(70, -77)
+
+[node name="PlayerCollisionShape" parent="Player" index="2" unique_id=1783321643]
+scale = Vector2(0.001, 0.001)
+modiferable = false
+
+[editable path="Key"]
+[editable path="Exit"]
+[editable path="Ground"]
+[editable path="OneWayPlatform"]
+[editable path="OneWayPlatform2"]
+[editable path="Player"]

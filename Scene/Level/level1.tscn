@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dxt5kr7gigeew"]
 
-[ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="1_player"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="1_spawner"]
 [ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="1_yqroo"]
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="2_ground"]
 [ext_resource type="PackedScene" uid="uid://5yqglrjsanu2" path="res://Scene/Props/Wall.tscn" id="3_wall"]
@@ -17,7 +17,7 @@ scroll_scale = Vector2(0.7, 0.7)
 [node name="Background" parent="Background" unique_id=1054822284 instance=ExtResource("1_yqroo")]
 modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 
-[node name="Player" parent="." unique_id=840496344 instance=ExtResource("1_player")]
+[node name="PlayerSpawner" parent="." unique_id=840496344 instance=ExtResource("1_spawner")]
 position = Vector2(-445, -43)
 
 [node name="Ground_1" parent="." unique_id=1313897352 instance=ExtResource("2_ground")]
