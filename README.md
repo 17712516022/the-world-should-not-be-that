@@ -27,6 +27,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | 内容 | 说明 |
 | --- | --- |
 | `Scripts/Player.gd` | CharacterBody2D，重力 / 左右移动 / 跳跃（土狼时间、跳跃缓冲的计时也在这里） |
+| `Scene/PlayerSpawner.tscn` + `Scripts/Levels/PlayerSpawner.gd` | 玩家生成器：关卡里已经手摆 `Player` 就不再生成，否则在标记位置生成；出生 / 复活点始终是它的坐标 |
 | `Scripts/StateMachine/` | 六状态机：Idle / Walk / Run / Jump / Fall / Dead（Dead 负责死亡表现、计时和触发复活） |
 | `Scripts/PlayerData.gd` | 玩家数值（速度、减速度、跳跃力、土狼时间、跳跃缓冲） |
 | `Scripts/AutoLoad/PlayerDataManager.gd` | 数值计算收口，后续加重量、重力修正只改这里 |
@@ -76,7 +77,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scripts/ViewPort/CollisionHighlight.gd` | 高亮覆盖层：侧边栏点中碰撞体时，在子视口里框出它（6px 近黑底衬 + 3px 黄色亮线，关抗锯齿）和它的父节点（青色 2px）；亮线有呼吸、轮廓上有跑动的小方点；父节点的 `Sprite2D` / `Polygon2D` / `TextureRect` 都算可见范围 |
 | `Scripts/ViewPort/CollisionToggle.gd` | 子视口左上角「显示碰撞」开关：勾上画绿色碰撞体，取消只看渲染画面（碰撞照常生效） |
 | `Scripts/ViewPort/Ruler.gd` | 上沿 / 左沿的世界坐标刻度尺：跟着相机滚，数字就是该刻度对应的世界 x / y，用来量碰撞体大概偏了多少 |
-| `Scripts/ViewPort/LevelFlow.gd` | 关卡顺序：站在出口里按 E 换下一关，换关时替换子视口里的 `level` 节点并清空代码区 |
+| `Scripts/LevelFlow.gd` | 关卡顺序：站在出口里按 E 换下一关，换关时替换子视口里的 `level` 节点并清空代码区 |
 | `Scene/test.tscn` | 游戏本体：`Control` 根铺满窗口，左侧 IDE、右侧子视口，两块等高对齐（启动场景现在是 `Scene/Title/Title.tscn`） |
 
 **IDE 界面**
@@ -134,7 +135,7 @@ OneWay_1.collision.one_way = true
 
 ## 关卡
 
-`Scene/Level/level1~5.tscn` 是五关教学，子视口默认实例化第一关。站在出口判定区里按 **E** 进入下一关；换关后代码区清空，状态栏显示「第 N / 5 关」。
+`Scene/Level/level1~5.tscn` 是五关教学，`Level6~13.tscn` 是后续关卡；实际顺序写在 `Scripts/LevelFlow.gd` 的 `LEVELS` 数组里，子视口默认实例化第一关。站在出口判定区里按 **E** 进入下一关；换关后代码区清空，状态栏显示「第 N / 总关数 关」。
 
 | 关卡 | 教什么 | 通关写法 |
 | --- | --- | --- |
@@ -146,7 +147,7 @@ OneWay_1.collision.one_way = true
 
 - 每关都有提示牌（走近自动弹出），写明要动的物件、属性和参考写法；关卡下方铺了伤害区，掉下去回出生点，不会丢已写的代码。
 - `level4` / `level5` 的单向平台两侧用悬空墙夹住，边缘没有能侧跳上去的缺口：只能把 `one_way` 改成 `true`，从下往上穿过。
-- 想单独调某一关：打开对应 `.tscn` 按 `F6`（没有 IDE，只能看摆放）；要看规则效果就把 `SubViewport.tscn` 里实例化的关卡换成它，再按 `F5`。摆的不是这五关时 `LevelFlow` 不接管出口，按 E 不会换关。
+- 想单独调某一关：打开对应 `.tscn` 按 `F6`（没有 IDE，只能看摆放）；要看规则效果就把 `SubViewport.tscn` 里实例化的关卡换成它，再按 `F5`。摆的不是 `LevelFlow.gd` 列表里的关卡时 `LevelFlow` 不接管出口，按 E 不会换关。
 
 ## 美术素材
 
@@ -263,7 +264,7 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 
 ## 运行
 
-用 **Godot 4.7（.NET 版）** 打开本目录，按 `F5`。主场景是 `Scene/Title/Title.tscn`，选「开始游戏」走完过场后进 `Scene/test.tscn` 第一关；想跳过标题直接跑游戏本体，用 `godot --path . res://Scene/test.tscn`。出口按 E 一路打到第五关。
+用 **Godot 4.7（.NET 版）** 打开本目录，按 `F5`。主场景是 `Scene/Title/Title.tscn`，选「开始游戏」走完过场后进 `Scene/test.tscn` 第一关；想跳过标题直接跑游戏本体，用 `godot --path . res://Scene/test.tscn`。出口按 E 一路打到最后一关。
 
 演示关：打开 `Scene/Level/demo.tscn` 按 `F6` 直接跑。八种物件都摆在这一关里，但**直接跑关卡没有 IDE**；想用规则验证 `enabled` 这类属性，把 `Scene/ViewPort/SubViewport.tscn` 里实例化的关卡换成 `demo.tscn`（或把 demo 拖进子视口），再按 `F5`。
 
@@ -319,11 +320,12 @@ Theme/             共用资源（background.tres：背景 TileSet；ide_panels.
 Scene/             场景
   BackGround/      关卡背景（TileMapLayer）
   Props/           地面 / 墙壁 / 出口 + 八个新物件
-  Level/           关卡（level1~5.tscn 是五关教学，level0.tscn 是旧关，demo.tscn 是物件演示关）
+  Level/           关卡（level1~5.tscn 五关教学 + Level6~13.tscn 后续关卡，顺序见 Scripts/LevelFlow.gd；level0.tscn 旧关，demo.tscn 物件演示关）
   ViewPort/        子视口场景（SubViewportContainer + SubViewport）
   IDE/             IDE 界面场景
   Title/           标题场景（左右分屏 + 预览角色 + 开始过场）
   Player.tscn      玩家
+  PlayerSpawner.tscn   玩家生成器（关卡里手摆了 Player 就复用，否则在标记位置生成）
   CollisionShape.tscn  共享碰撞体场景
   test.tscn        游戏本体（IDE + 子视口）
 Scripts/
@@ -331,7 +333,9 @@ Scripts/
   Props/           物件脚本（Ground / Wall / Exit / Switch / Key / PressurePlate / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone）
   StateMachine/    玩家状态机
   IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表、窗口收起 / 放回 IDEWindow.gd）
-  ViewPort/        子视口脚本（退出按钮、显示碰撞开关、碰撞体高亮、关卡顺序、打开 IDE 按钮）
+  ViewPort/        子视口脚本（退出按钮、显示碰撞开关、碰撞体高亮、打开 IDE 按钮）
+  Levels/          关卡脚本（DemoWiring.gd 接线范例、PlayerSpawner.gd 玩家生成器）
+  LevelFlow.gd     关卡顺序（出口交互换下一关，换关后清空代码区）
   Title/           标题脚本（TitleScreen / TitleOverlay / TitleRunner）
   Player.gd        玩家控制
   PlayerData.gd    玩家数值
@@ -420,7 +424,7 @@ git commit -m "feat: ..."
 - 状态机：一个状态 = `PlayerStateMachine` 下的一个子节点，在检查器里把 `state` 选成对应枚举值即可，切换只发信号。
 - `physics_process` 里先 `move_and_slide()` 再跑状态机，这样状态读到的 `is_on_floor()` 是当帧结果。
 - 起跳判定在 `Player._player_jump()`，只看两个窗口：土狼时间（离开地面后还能跳）和跳跃缓冲（落地前提前按），都从 `PlayerData.coyote_time` / `jump_buffer_time` 读，默认 0.2 秒，不要在别处写死。
-- 出生点就是 `Player._ready()` 时的 `global_position`，没有单独的出生点物件；想改复活位置就改关卡里玩家实例的坐标。
+- 出生点由关卡里的 `PlayerSpawner`（`Scene/PlayerSpawner.tscn`）决定：关卡里手摆了 `Player` 时它不再生成第二个，否则在标记位置生成；`Player.respawn()` 始终读生成器的坐标，玩家自己不存出生点。想改出生 / 复活位置，挪生成器；想换角色，改 `PlayerSpawner.gd` 里的 `PLAYER_SCENE`。
 - `Player.respawn()` 只把角色放回去，不重载场景，所以代码和已编译的规则都保留；再次编译时规则仍然从关卡初始值算起。
 - 死亡：`Player._on_player_hit_hazard()` 在没无敌时切到 `DEAD`；表现、计时、震屏都在 `PlayerDeadState.gd`——`enter()` 播 Die、红闪、喷死亡粒子、记下相机 offset，`_process` 抖 offset（只晃子视口，不晃 IDE；平方衰减）并走计时，到点调 `Player.respawn()`，`exit()` 时还原相机 offset。`Player._physics_process` 在 `is_dead()` 时整帧跳过（不读输入、不加重力、不移动），`is_invulnerable()` 也认这段冻结时间，伤害区不会重复触发。死亡时长 / 震屏幅度 / 时长是 `PlayerDeadState` 上的 `@export`，在 `Player.tscn` 的节点检查器里改；Die 动画在 `Player.tscn` 的 `SpriteFrames` 里是 `loop = 0`，停在最后一帧。
 
