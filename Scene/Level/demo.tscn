@@ -11,10 +11,12 @@
 [ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="10_hazard"]
 [ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="11_oneway"]
 [ext_resource type="PackedScene" uid="uid://bqxjgjep8yrho" path="res://Scene/Props/TriggerZone.tscn" id="12_zone"]
+[ext_resource type="Script" path="res://Scripts/Levels/DemoWiring.gd" id="13_wiring"]
 [ext_resource type="PackedScene" path="res://Scene/BackGround/viewport_background.tscn" id="9_bg"]
 [ext_resource type="Texture2D" uid="uid://b8pfsipa3iprf" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Clouds simple 27.png" id="10_bgtex"]
 
 [node name="level" type="Node2D" unique_id=2010993225]
+script = ExtResource("13_wiring")
 
 [node name="ScreenBackground" type="CanvasLayer" parent="."]
 layer = -10
@@ -29,8 +31,8 @@ position = Vector2(-600, -80)
 
 [node name="HintSign_1" parent="." unique_id=868232004 instance=ExtResource("4_hint")]
 position = Vector2(-450, -120)
-text = "把这一关放进子视口后，可以在代码里写 OneWay_1.collision.one_way = false，或者用 enabled 关掉任意碰撞体。
-尖刺会把角色送回出生点，右侧的单向平台可以从下面跳上去。"
+text = "开关按 E 启停右侧的移动平台；踩住压力板会让单向平台失效；走进右侧的触发区域会关掉尖刺；先捡钥匙，出口才放行。
+也可以自己写代码：OneWay_1.collision.one_way = false，或者用 enabled 关掉任意碰撞体。"
 
 [node name="Switch_1" parent="." unique_id=1219943289 instance=ExtResource("5_switch")]
 position = Vector2(-250, -40)
@@ -45,6 +47,7 @@ position = Vector2(250, -80)
 position = Vector2(400, -220)
 travel = Vector2(0, 120)
 duration = 2.5
+moving = false
 
 [node name="Hazard_1" parent="." unique_id=1208143620 instance=ExtResource("10_hazard")]
 position = Vector2(700, -12)
@@ -57,6 +60,7 @@ position = Vector2(1100, -100)
 
 [node name="Exit_1" parent="." unique_id=363495294 instance=ExtResource("3_exit")]
 position = Vector2(1350, -64)
+requires_key = true
 
 [node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("2_ground")]
 position = Vector2(-602, -5)

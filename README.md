@@ -12,7 +12,7 @@
 
 概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」）。`Scene/Level/level1~5.tscn` 是五关教学：第一关教 `position`，第二关 `rotation`，第三关 `scale`，第四关 `enabled` + `one_way`，第五关综合。关卡顺序已经接上：站在出口里按 **E** 进下一关，换关时自动清空代码区。新增了八个物件（开关 / 钥匙 / 压力板 / 移动平台 / 伤害区 / 提示牌 / 单向平台 / 触发区域）和 `enabled`、`one_way` 两个规则属性，`Scene/Level/demo.tscn` 把八种物件摆在一起，可直接 `F6` 跑。
 
-IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高亮、按住拖进代码区插入 `物件.collision.`；点中某个碰撞体时，子视口会把它和它的父节点一起框出来。出口、开关支持 `interact`（E）交互；开关 / 压力板 / 钥匙只广播信号，具体联动交给规则或以后的事件系统。
+IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高亮、按住拖进代码区插入 `物件.collision.`；点中某个碰撞体时，子视口会把它和它的父节点一起框出来。出口、开关支持 `interact`（E）交互；开关 / 压力板 / 钥匙只广播信号，联动由关卡自己的接线脚本负责（`Scene/Level/demo.tscn` 的 `Scripts/Levels/DemoWiring.gd` 是范例）。
 
 美术上做了一轮替换：占位精灵已经全部换掉，出口 / 伤害区 / 提示牌 / 触发区域改用 `AnimatedSprite2D` 播素材表里的帧。新增 `Scene/BackGround/background.tscn` 当关卡背景（`TileMapLayer`，TileSet 存在 `Theme/background.tres`），`level1` 里挂在 `Parallax2D` 下做 0.7 倍视差；钥匙改用 `Shader/Key.gdshader` 在顶点上按欧拉角翻转。
 
@@ -36,15 +36,15 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | --- | --- |
 | `Scene/Props/Ground.tscn` | 地面：`StaticBody2D` + 碰撞体；精灵是 16x32 地形条带平铺 |
 | `Scene/Props/Wall.tscn` | 墙壁：`StaticBody2D` + 碰撞体；精灵是素材表里的青灰地形块 |
-| `Scene/Props/Exit.tscn` | 出口：`Area2D` + 判定区域，进入时广播事件；判定区里有玩家时按 `interact` 发交互信号；精灵是 `Fireworks.png` 里的传送门动画（`default` 循环，另有 `Fade` 回放） |
+| `Scene/Props/Exit.tscn` | 出口：`Area2D` + 判定区域，进入时广播事件；判定区里有玩家时按 `interact` 发交互信号；需要钥匙的出口打开 `requires_key`，没拿到钥匙时按 E 只红闪抖动、不广播交互；精灵是 `Fireworks.png` 里的传送门动画（`default` 循环，另有 `Fade` 回放） |
 | `Scene/Props/Switch.tscn` | 开关：`Area2D`，玩家站在判定区里按 E 切换，发 `switch_toggled`；只广播，不直接操作别的物件；精灵是齿轮图标 |
 | `Scene/Props/PressurePlate.tscn` | 压力板：`Area2D`，玩家 / 移动平台 / 刚体压上去发 `pressure_plate_changed`，静态地形不算；精灵是金属条带，按下时整块下沉 |
 | `Scene/Props/Key.tscn` | 钥匙：`Area2D`，碰到即拾取，记到 `PlayerDataManager.has_key` 并消失；一关只放一把；精灵用 `Shader/Key.gdshader` 绕 Y 轴翻面 |
-| `Scene/Props/MovingPlatform.tscn` | 移动平台：`AnimatableBody2D`，沿 `travel` 往返移动，站上去会被带着走；精灵是 `Environment.png` 里 80x80 的黄铜平台块 |
+| `Scene/Props/MovingPlatform.tscn` | 移动平台：`AnimatableBody2D`，沿 `travel` 往返移动，站上去会被带着走；`moving` 控制启停，可被开关这类信号通过 `set_moving()` 联动；精灵是 `Environment.png` 里 80x80 的黄铜平台块 |
 | `Scene/Props/Hazard.tscn` | 伤害区 / 尖刺：`Area2D`，玩家碰到发 `player_hit_hazard`，由玩家自己回到出生点；精灵是 `Enemies.png` 里的尖刺动画（16x32） |
 | `Scene/Props/HintSign.tscn` | 提示牌：`Area2D`，玩家靠近自动弹出世界内气泡，离开隐藏；文字在检查器里配；精灵是 `Enemies.png` 里的告示牌动画 |
 | `Scene/Props/OneWayPlatform.tscn` | 单向平台：`StaticBody2D`，默认 `one_way_collision`，规则可写 `one_way = false` 改成双向；精灵是 `Environment.png` 里 80x80 的木质平台块 |
-| `Scene/Props/TriggerZone.tscn` | 触发区域：只有 `Area2D` 判定区，进出广播 `zone_entered` / `zone_exited`；精灵是 `Enemies.png` 里的眼睛，`default` / `active` 两段动画 |
+| `Scene/Props/TriggerZone.tscn` | 触发区域：`Area2D` 判定区，进出广播 `zone_entered` / `zone_exited`；玩家进来播 `active`、全部离开回到 `default`；精灵是 `Enemies.png` 里的眼睛 |
 | `Asserts/Retro-Lines-16x16/Sliced/` | 从素材表裁出的 16x32 可平铺条带（地面 / 单向 / 移动平台 / 压力板），供 `TextureRect` 平铺 |
 | `Scripts/Props/*.gd` | 物件脚本，统一以 `collision` 暴露碰撞体 |
 | `Scene/CollisionShape.tscn` | 共享的碰撞体场景（`CollisionPolygon2D`），物件里实例化它 |
@@ -352,18 +352,19 @@ git commit -m "feat: ..."
 
 - 开关只认玩家、只在 `interact`（E）时切换，发 `switch_toggled(is_on, switch_node)`；它不直接操作别的物件，具体联动交给规则或以后的事件系统。
 - 压力板只认玩家 / 移动平台 / 刚体，StaticBody2D 地形不算（否则板子贴着地面会一直处于按下状态）。
-- 钥匙一关只放一把，没有 `key_id`；拾取后 `PlayerDataManager.has_key = true`、发 `key_picked`、自己缩小消失。进入新关卡时由 `Player._ready()` 清零。
-- 移动平台沿 `travel` 从摆放位置出发往返，`duration` 是单程秒数；规则改的是碰撞体在平台里的偏移，不会和平台自身的位移打架。
+- 钥匙一关只放一把，没有 `key_id`；拾取后 `PlayerDataManager.has_key = true`、发 `key_picked`、自己缩小消失。进入新关卡时由 `Player._ready()` 清零；出口的 `requires_key` 打开时，没钥匙按 E 只红闪抖动、不切关。
+- 移动平台沿 `travel` 从摆放位置出发往返，`duration` 是单程秒数；`moving` 控制启停（`set_moving()` 供信号联动），暂停时停在当前位置；规则改的是碰撞体在平台里的偏移，不会和平台自身的位移打架。
 - 提示牌靠近自动显示世界内气泡（`PanelContainer` + `Label`），离开隐藏；同时发 `hint_requested(text, sign_node)`，以后接对话框连这个信号。
 - 伤害区只广播 `player_hit_hazard`，复活逻辑在 `Player.respawn()`：回出生点、清速度、相机直接跳回、0.5 秒无敌闪烁，代码和已编译规则都不动。
 - 单向平台是 `CollisionPolygon2D.one_way_collision = true`，只能从下往上穿过；注意这个属性对 `Area2D` 无效，单向平台必须挂在 `StaticBody2D` 下。
-- 触发区域没有任何内置逻辑，进出都发信号，关卡逻辑按 `zone` 节点引用去认它。
+- 触发区域只发进出信号，不内置游戏逻辑；动画只是表现（`default` 待机、玩家在区域内时播 `active`），关卡逻辑按 `zone` 节点引用去认它。
 
 **事件**
 
 - 出口进入时发 `EventBus.player_enter_exit(body)`，不要在物件里直接找关卡管理器。
-- 站在出口判定区域里按 `interact` 时发 `EventBus.player_interact(body, target)`，`target` 是那个出口节点；只认 `Player`，地面压进判定区不算。
+- 站在出口判定区域里按 `interact` 时发 `EventBus.player_interact(body, target)`，`target` 是那个出口节点；只认 `Player`，地面压进判定区不算；`requires_key` 的出口在没钥匙时不会发这条。
 - 开关 / 压力板 / 钥匙 / 伤害区 / 触发区域 / 提示牌都只发各自的事件（见 `EventBus.gd`），不要在物件里互相拿引用。
+- 信号由关卡自己接线：`Scene/Level/demo.tscn` 根节点挂 `Scripts/Levels/DemoWiring.gd`，示范了开关 → 移动平台、压力板 → 单向平台碰撞、触发区域 → 尖刺碰撞；`LevelFlow` 消费 `player_interact` 和 `key_picked`。新关卡照这个模式各写一份接线脚本，不要往物件里加联动。
 - 新增事件时统一往 `EventBus.gd` 里加信号，物件只负责 `emit`。
 
 **玩家**

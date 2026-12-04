@@ -16,6 +16,8 @@ extends AnimatableBody2D
 @export var duration : float = 2.0
 ## 两端缓动，起步和到站慢一点
 @export var ease_motion : bool = true
+## 是否在移动；开关 / 压力板这类信号接起来时用 set_moving() 改
+@export var moving : bool = true
 
 var _origin : Vector2 = Vector2.ZERO
 ## 0 是起点，1 是 travel 的终点
@@ -27,8 +29,12 @@ func _ready() -> void:
 	# 位移走物理帧，平台上的角色才会被正确带着走
 	sync_to_physics = true
 
+## 启停移动，暂停时停在当前位置（_t 保留，恢复后接着走）
+func set_moving(on : bool) -> void:
+	moving = on
+
 func _physics_process(delta : float) -> void:
-	if duration <= 0.0:
+	if not moving or duration <= 0.0:
 		return
 
 	_t += delta / duration * _direction

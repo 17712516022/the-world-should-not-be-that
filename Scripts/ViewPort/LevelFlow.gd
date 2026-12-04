@@ -28,6 +28,7 @@ var _switching: bool = false
 
 func _ready() -> void:
 	EventBus.player_interact.connect(_on_player_interact)
+	EventBus.key_picked.connect(_on_key_picked)
 	_index = _current_index()
 	if _index >= 0:
 		_announce.call_deferred()
@@ -49,6 +50,14 @@ func _on_player_interact(_body: Node2D, target: Node2D) -> void:
 		return
 	_index += 1
 	_load_level(_index)
+
+
+## 拿到钥匙时在状态栏提示；真正能不能进门由出口自己的 requires_key 判断
+func _on_key_picked(_key_node: Node2D) -> void:
+	var editor := get_tree().get_first_node_in_group("code_editor") as CodeEditor
+	if editor == null:
+		return
+	editor.show_message("已拿到钥匙，需要钥匙的出口解锁了。")
 
 
 func _load_level(index: int) -> void:
