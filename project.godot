@@ -24,6 +24,7 @@ buses/default_bus_layout="res://Theme/default_bus_layout.tres"
 KeysUnit="*res://Scripts/AutoLoad/KeysUnit.gd"
 PlayerDataManager="*res://Scripts/AutoLoad/PlayerDataManager.gd"
 AudioManager="*res://Scripts/AutoLoad/AudioManager.gd"
+SaveManager="*res://Scripts/AutoLoad/SaveManager.gd"
 EventBus="*uid://b0n7lp7hofr1x"
 
 [display]

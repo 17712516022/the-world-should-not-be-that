@@ -57,8 +57,15 @@ func _ready() -> void:
 	EventBus.player_interact.connect(_on_player_interact)
 	EventBus.key_picked.connect(_on_key_picked)
 	_index = _current_index()
+	# 先把「显示碰撞」按回默认，换关卡节点时它读到的就是关
 	_reset_collision_display()
+	# 从标题「继续游戏」进来的话，再把场景里摆的关卡换成存档那一关
+	var from_title := _apply_pending_start()
 	if _index >= 0:
+		# 从标题开的局要立刻落档：新游戏会把旧进度覆盖成第 1 关。
+		# 直接跑 test.tscn 调试时没有起点，就不动存档
+		if from_title:
+			_save_progress()
 		_announce.call_deferred()
 
 
@@ -68,6 +75,40 @@ func _current_index() -> int:
 	if current == null:
 		return -1
 	return LEVELS.find(current.scene_file_path)
+
+
+## 标题点「继续游戏」时 SaveManager 留了起点：场景里默认摆的是 level1，
+## 这里先换成存档那一关，再按正常进关流程报关卡。
+## 换节点和按 E 过关共用 _replace_level，别的子节点照旧自动刷新。
+## 返回这一局是不是从标题点按钮开的（是的话要马上写存档）。
+func _apply_pending_start() -> bool:
+	var start := SaveManager.consume_pending_start()
+	var index := int(start["index"])
+	if index < 0:
+		return false
+
+	# 关卡列表顺序改过的话，按存档里的路径找回同一关；找不到再退回存下的序号
+	var path := str(start["path"])
+	if not path.is_empty():
+		var by_path := LEVELS.find(path)
+		if by_path >= 0:
+			index = by_path
+	index = clampi(index, 0, LEVELS.size() - 1)
+
+	if index != _index:
+		var packed := load(LEVELS[index]) as PackedScene
+		if packed == null:
+			push_error("LevelFlow：加载关卡失败 %s" % LEVELS[index])
+			return true
+		_index = index
+		_replace_level(packed)
+	return true
+
+
+## 进关后把当前关卡写进存档：从标题开的局和按 E 过的关走同一条路
+func _save_progress() -> void:
+	if _index >= 0 and _index < LEVELS.size():
+		SaveManager.save_level(_index, LEVELS[_index])
 
 
 func _on_player_interact(_body: Node2D, target: Node2D) -> void:
@@ -109,6 +150,7 @@ func _switch_level(index: int) -> void:
 	# 全黑这一帧换关卡：先把「显示碰撞」按回默认的关，新关卡实例化时读到的就是关
 	_reset_collision_display()
 	_replace_level(packed)
+	_save_progress()
 
 	if dissolve != null:
 		# 全黑里多停一拍，让新关卡先渲染一帧再揭开

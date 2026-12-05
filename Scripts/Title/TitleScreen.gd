@@ -46,6 +46,7 @@ const ARROW_ROWS : Array[String] = [
 @onready var meta_host : Label = %MetaHost
 @onready var remote_label : Label = %RemoteLabel
 @onready var win_close : PanelContainer = %WinClose
+@onready var menu_continue : Button = %MenuContinue
 @onready var menu_start : Button = %MenuStart
 @onready var menu_quit : Button = %MenuQuit
 @onready var overlay = %Overlay
@@ -140,7 +141,14 @@ func _ready() -> void:
 	_setup_highlighter()
 
 	_arrow = _make_arrow()
-	_menu_buttons = [menu_start, menu_quit]
+	# 有存档才有「继续游戏」：没存档时连按钮一起藏掉，上下键只在剩下的项里绕
+	_menu_buttons.clear()
+	if SaveManager.has_save():
+		_menu_buttons.append(menu_continue)
+	else:
+		menu_continue.visible = false
+	_menu_buttons.append(menu_start)
+	_menu_buttons.append(menu_quit)
 	_normal_style = menu_start.get_theme_stylebox("normal")
 	_selected_style = menu_start.get_theme_stylebox("hover")
 
@@ -272,10 +280,13 @@ func _activate(index : int) -> void:
 	AudioManager.play(AudioManager.Sound.UiConfirm, -4.0)
 	_menu_index = index
 	_refresh_menu()
-	if index == 0:
-		_start_game()
-	else:
+	var button := _menu_buttons[index]
+	if button == menu_continue:
+		_continue_game()
+	elif button == menu_quit:
 		_quit()
+	else:
+		_start_game()
 
 
 func _unhandled_input(event : InputEvent) -> void:
@@ -348,9 +359,22 @@ func _refresh_cursor() -> void:
 #endregion
 
 
-#region 开始 / 退出
+#region 开始 / 继续 / 退出
 
+## 「开始游戏」：从第 1 关重新开一局，进关时把存档覆盖成第 1 关
 func _start_game() -> void:
+	SaveManager.begin_new_game()
+	_enter_game()
+
+
+## 「继续游戏」：从存档那一关进；没有存档时按钮不会出现在菜单里
+func _continue_game() -> void:
+	SaveManager.begin_continue()
+	_enter_game()
+
+
+## 两种开局的共用过场：扫描线 → 闪光 → 压黑 → 换到游戏场景
+func _enter_game() -> void:
 	if _starting:
 		return
 	_starting = true
