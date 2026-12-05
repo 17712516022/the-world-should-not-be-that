@@ -87,7 +87,7 @@ desktop.ini
 #   - *.import                     记录每张图的导入参数，删了会重新导入成默认值
 #   - *.tscn / *.tres             场景与资源
 #   - Shader/ Theme/ VFX/         是源码和资源，不是导出产物
-#   - Audio/                      音效素材（约 100 MB、近 500 个 wav），运行必需
+#   - Audio/                      音频素材（约 105 MB：近 500 个 wav 音效 + BGM/ 下 4.5 MB 的 mp3），运行必需
 #   - Docs/                       设计文档（含 .docx）
 #   - .editorconfig .gitattributes 跨机器的编码与换行约定
 # ================================================================
