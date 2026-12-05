@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://d3eylbyb7h8ef"]
 
-[ext_resource type="PackedScene" uid="uid://dxt5kr7gigeew" path="res://Scene/Level/level1.tscn" id="1_tihq7"]
+[ext_resource type="PackedScene" uid="uid://bxfirfcx55vb5" path="res://Scene/Level/Level21.tscn" id="2_w8w0y"]
 [ext_resource type="Script" uid="uid://brfvhbv1o7bvq" path="res://Scripts/ViewPort/ExitButton.gd" id="3_exit"]
 [ext_resource type="Script" uid="uid://dajkby2sbjp0u" path="res://Scripts/ViewPort/Ruler.gd" id="4_ruler"]
 [ext_resource type="Script" uid="uid://jsg4qce4d17u" path="res://Scripts/LevelFlow.gd" id="5_flow"]
@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://d4jx8fhlfxt32" path="res://Scripts/ViewPort/OpenIDEWindow.gd" id="8_open_ide"]
 [ext_resource type="Script" uid="uid://cn34gl3y86m2r" path="res://VFX/ViewportDormantVFX.gd" id="9_vfx_dormant"]
 [ext_resource type="Script" uid="uid://cnpnfc8nyieqp" path="res://VFX/LevelDissolveVFX.gd" id="10_vfx_dissolve"]
-[ext_resource type="Script" path="res://Scripts/ViewPort/PauseMenu.gd" id="11_pause"]
+[ext_resource type="Script" uid="uid://07crf0kgpki5" path="res://Scripts/ViewPort/PauseMenu.gd" id="11_pause"]
 
 [sub_resource type="StyleBoxFlat" id="SB_pause_panel"]
 bg_color = Color(0.039216, 0.047059, 0.070588, 0.98)
@@ -17,29 +17,6 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.921569, 0.929412, 0.913725, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_btn_normal"]
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 14.0
-content_margin_bottom = 6.0
-bg_color = Color(0, 0, 0, 0)
-
-[sub_resource type="StyleBoxFlat" id="SB_btn_hover"]
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 14.0
-content_margin_bottom = 6.0
-bg_color = Color(0.921569, 0.929412, 0.913725, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_btn_pressed"]
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 14.0
-content_margin_bottom = 6.0
-bg_color = Color(0.458824, 0.141176, 0.219608, 1)
-
-[sub_resource type="StyleBoxEmpty" id="SB_empty"]
 
 [sub_resource type="StyleBoxFlat" id="SB_slider"]
 content_margin_top = 2.0
@@ -61,7 +38,31 @@ content_margin_top = 2.0
 content_margin_bottom = 2.0
 bg_color = Color(0.921569, 0.929412, 0.913725, 1)
 
+[sub_resource type="StyleBoxFlat" id="SB_btn_normal"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="SB_btn_pressed"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.458824, 0.141176, 0.219608, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_btn_hover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.921569, 0.929412, 0.913725, 1)
+
+[sub_resource type="StyleBoxEmpty" id="SB_empty"]
+
 [node name="ViewportBackdrop" type="PanelContainer" unique_id=663588276 groups=["viewport_panel"]]
+anchors_preset = 6
 anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
@@ -82,7 +83,7 @@ size = Vector2i(824, 435)
 render_target_update_mode = 4
 script = ExtResource("5_flow")
 
-[node name="level" parent="ViewportFrame/SubViewport" unique_id=2010993225 instance=ExtResource("1_tihq7")]
+[node name="Level21" parent="ViewportFrame/SubViewport" unique_id=1298257643 instance=ExtResource("2_w8w0y")]
 
 [node name="UI" type="Control" parent="." unique_id=1604846261]
 layout_mode = 2
@@ -107,8 +108,9 @@ offset_bottom = 58.0
 text = "退出"
 script = ExtResource("3_exit")
 
-[node name="SettingsButton" type="Button" parent="UI" groups=["pause_open_button"]]
+[node name="SettingsButton" type="Button" parent="UI" unique_id=483637046 groups=["pause_open_button"]]
 layout_mode = 1
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -94.0
@@ -116,9 +118,9 @@ offset_top = 30.0
 offset_right = -30.0
 offset_bottom = 58.0
 grow_horizontal = 0
+tooltip_text = "暂停游戏，返回标题或调整音量"
 focus_mode = 0
 mouse_default_cursor_shape = 2
-tooltip_text = "暂停游戏，返回标题或调整音量"
 text = "设置"
 
 [node name="CollisionToggle" type="CheckButton" parent="UI" unique_id=1934725581]
@@ -152,14 +154,13 @@ layout_mode = 2
 mouse_filter = 2
 script = ExtResource("10_vfx_dissolve")
 
-[node name="PauseMenu" type="Control" parent="."]
+[node name="PauseMenu" type="Control" parent="." unique_id=515544722]
 process_mode = 3
 visible = false
 layout_mode = 2
-mouse_filter = 0
 script = ExtResource("11_pause")
 
-[node name="Shade" type="ColorRect" parent="PauseMenu"]
+[node name="Shade" type="ColorRect" parent="PauseMenu" unique_id=1924903653]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -169,7 +170,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.0156863, 0.0196078, 0.0313726, 0.74)
 
-[node name="Center" type="CenterContainer" parent="PauseMenu"]
+[node name="Center" type="CenterContainer" parent="PauseMenu" unique_id=921804771]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -178,61 +179,61 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="PauseMenu/Center"]
+[node name="Panel" type="PanelContainer" parent="PauseMenu/Center" unique_id=647896568]
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("SB_pause_panel")
 
-[node name="Margin" type="MarginContainer" parent="PauseMenu/Center/Panel"]
+[node name="Margin" type="MarginContainer" parent="PauseMenu/Center/Panel" unique_id=1632993791]
 layout_mode = 2
 theme_override_constants/margin_left = 22
 theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 22
 theme_override_constants/margin_bottom = 18
 
-[node name="Layout" type="VBoxContainer" parent="PauseMenu/Center/Panel/Margin"]
+[node name="Layout" type="VBoxContainer" parent="PauseMenu/Center/Panel/Margin" unique_id=1828423477]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HeaderRow" type="HBoxContainer" parent="PauseMenu/Center/Panel/Margin/Layout"]
+[node name="HeaderRow" type="HBoxContainer" parent="PauseMenu/Center/Panel/Margin/Layout" unique_id=283490664]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Title" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/HeaderRow"]
+[node name="Title" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/HeaderRow" unique_id=2057263596]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
 theme_override_font_sizes/font_size = 24
 text = "已暂停"
 vertical_alignment = 1
 
-[node name="Spacer" type="Control" parent="PauseMenu/Center/Panel/Margin/Layout/HeaderRow"]
+[node name="Spacer" type="Control" parent="PauseMenu/Center/Panel/Margin/Layout/HeaderRow" unique_id=947228283]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Tag" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/HeaderRow"]
+[node name="Tag" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/HeaderRow" unique_id=1463206559]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.478431, 0.831373, 0.494118, 1)
 theme_override_font_sizes/font_size = 12
 text = "PAUSED"
 vertical_alignment = 1
 
-[node name="Hairline" type="ColorRect" parent="PauseMenu/Center/Panel/Margin/Layout"]
+[node name="Hairline" type="ColorRect" parent="PauseMenu/Center/Panel/Margin/Layout" unique_id=758455751]
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 mouse_filter = 2
 color = Color(0.243137, 0.278431, 0.25098, 1)
 
-[node name="AudioTitle" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout"]
+[node name="AudioTitle" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout" unique_id=1393237325]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.65, 0.61, 1)
 theme_override_font_sizes/font_size = 12
 text = "声音"
 
-[node name="MasterRow" type="HBoxContainer" parent="PauseMenu/Center/Panel/Margin/Layout"]
+[node name="MasterRow" type="HBoxContainer" parent="PauseMenu/Center/Panel/Margin/Layout" unique_id=752588015]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/MasterRow"]
+[node name="Label" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/MasterRow" unique_id=1199345412]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
@@ -240,7 +241,7 @@ theme_override_font_sizes/font_size = 12
 text = "总音量"
 vertical_alignment = 1
 
-[node name="MasterSlider" type="HSlider" parent="PauseMenu/Center/Panel/Margin/Layout/MasterRow"]
+[node name="MasterSlider" type="HSlider" parent="PauseMenu/Center/Panel/Margin/Layout/MasterRow" unique_id=1303988341]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
@@ -253,7 +254,7 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="MasterValue" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/MasterRow"]
+[node name="MasterValue" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/MasterRow" unique_id=1277030796]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
@@ -263,11 +264,11 @@ text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="MusicRow" type="HBoxContainer" parent="PauseMenu/Center/Panel/Margin/Layout"]
+[node name="MusicRow" type="HBoxContainer" parent="PauseMenu/Center/Panel/Margin/Layout" unique_id=670369676]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/MusicRow"]
+[node name="Label" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/MusicRow" unique_id=1813609004]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
@@ -275,7 +276,7 @@ theme_override_font_sizes/font_size = 12
 text = "音乐"
 vertical_alignment = 1
 
-[node name="MusicSlider" type="HSlider" parent="PauseMenu/Center/Panel/Margin/Layout/MusicRow"]
+[node name="MusicSlider" type="HSlider" parent="PauseMenu/Center/Panel/Margin/Layout/MusicRow" unique_id=349291773]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
@@ -288,7 +289,7 @@ max_value = 1.0
 step = 0.05
 value = 0.8
 
-[node name="MusicValue" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/MusicRow"]
+[node name="MusicValue" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/MusicRow" unique_id=1493173084]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
@@ -298,11 +299,11 @@ text = "80%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="SfxRow" type="HBoxContainer" parent="PauseMenu/Center/Panel/Margin/Layout"]
+[node name="SfxRow" type="HBoxContainer" parent="PauseMenu/Center/Panel/Margin/Layout" unique_id=100640237]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/SfxRow"]
+[node name="Label" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/SfxRow" unique_id=443654377]
 custom_minimum_size = Vector2(64, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
@@ -310,7 +311,7 @@ theme_override_font_sizes/font_size = 12
 text = "音效"
 vertical_alignment = 1
 
-[node name="SfxSlider" type="HSlider" parent="PauseMenu/Center/Panel/Margin/Layout/SfxRow"]
+[node name="SfxSlider" type="HSlider" parent="PauseMenu/Center/Panel/Margin/Layout/SfxRow" unique_id=125441863]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
@@ -323,7 +324,7 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="SfxValue" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/SfxRow"]
+[node name="SfxValue" type="Label" parent="PauseMenu/Center/Panel/Margin/Layout/SfxRow" unique_id=1790723336]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
@@ -333,36 +334,36 @@ text = "100%"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Gap" type="Control" parent="PauseMenu/Center/Panel/Margin/Layout"]
+[node name="Gap" type="Control" parent="PauseMenu/Center/Panel/Margin/Layout" unique_id=663656199]
 custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
-[node name="ResumeButton" type="Button" parent="PauseMenu/Center/Panel/Margin/Layout"]
+[node name="ResumeButton" type="Button" parent="PauseMenu/Center/Panel/Margin/Layout" unique_id=1498249242]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_hover_color = Color(0.458824, 0.141176, 0.219608, 1)
 theme_override_colors/font_pressed_color = Color(0.921569, 0.929412, 0.913725, 1)
+theme_override_colors/font_hover_color = Color(0.458824, 0.141176, 0.219608, 1)
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("SB_btn_normal")
-theme_override_styles/hover = SubResource("SB_btn_hover")
 theme_override_styles/pressed = SubResource("SB_btn_pressed")
+theme_override_styles/hover = SubResource("SB_btn_hover")
 theme_override_styles/focus = SubResource("SB_empty")
 text = "返回游戏"
 
-[node name="TitleButton" type="Button" parent="PauseMenu/Center/Panel/Margin/Layout"]
+[node name="TitleButton" type="Button" parent="PauseMenu/Center/Panel/Margin/Layout" unique_id=109910711]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_hover_color = Color(0.458824, 0.141176, 0.219608, 1)
 theme_override_colors/font_pressed_color = Color(0.921569, 0.929412, 0.913725, 1)
+theme_override_colors/font_hover_color = Color(0.458824, 0.141176, 0.219608, 1)
 theme_override_font_sizes/font_size = 24
 theme_override_styles/normal = SubResource("SB_btn_normal")
-theme_override_styles/hover = SubResource("SB_btn_hover")
 theme_override_styles/pressed = SubResource("SB_btn_pressed")
+theme_override_styles/hover = SubResource("SB_btn_hover")
 theme_override_styles/focus = SubResource("SB_empty")
 text = "回到标题"

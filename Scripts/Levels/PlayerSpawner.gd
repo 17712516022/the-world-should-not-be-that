@@ -9,10 +9,8 @@ const PLAYER_SCENE := preload("res://Scene/Player.tscn")
 ## 当前生成的玩家；还没生成时为 null
 var player: Player = null
 
-
 func _ready() -> void:
 	spawn()
-
 
 ## 在标记位置生成玩家。关卡还在搭子节点时不允许 add_child，推迟到本帧结束再生成，
 ## 这时返回 null；玩家已经存在时直接返回它。

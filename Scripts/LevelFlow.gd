@@ -17,6 +17,14 @@ const LEVELS: Array[String] = [
 	"res://Scene/Level/Level11.tscn",#无用
 	"res://Scene/Level/Level12.tscn",#找找找
 	"res://Scene/Level/Level13.tscn",#蚂蚁
+	"res://Scene/Level/Level14.tscn",#Switch
+	"res://Scene/Level/Level15.tscn",#箱子
+	"res://Scene/Level/Level16.tscn",#炼狱
+	"res://Scene/Level/Level17.tscn",#登神
+	"res://Scene/Level/Level18.tscn",#牙齿
+	"res://Scene/Level/Level19.tscn",#让我们向下
+	"res://Scene/Level/Level20.tscn",#快过来
+	"res://Scene/Level/Level21.tscn",#Switch大师
 	
 	"res://Scene/Level/level2.tscn",
 	"res://Scene/Level/level3.tscn",
@@ -198,7 +206,9 @@ func _announce(extra: String = "") -> void:
 	editor.set_caret_line(0)
 	editor.set_caret_column(0)
 
-	var message := "第 %d / %d 关：%s" % [_index + 1, LEVELS.size(), TITLES[_index]]
+	# TITLES 只补到 13 关，后面新加的关卡先显示「未命名」，别让越界把状态栏打空
+	var title : String = TITLES[_index] if _index >= 0 and _index < TITLES.size() else "未命名"
+	var message := "第 %d / %d 关：%s" % [_index + 1, LEVELS.size(), title]
 	if not extra.is_empty():
 		message += "（%s）" % extra
 	editor.show_message(message)

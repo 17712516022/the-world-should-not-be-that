@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://cv320p6eg7hp4"]
+
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_nguow"]
+[ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="2_irdjb"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="3_d2odq"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="4_silcb"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="5_bu0wd"]
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="6_vdhjb"]
+[ext_resource type="PackedScene" uid="uid://23ectlviamcv" path="res://Scene/Props/MovingPlatform.tscn" id="7_yktnm"]
+
+[node name="Level22" type="Node2D" unique_id=1715128428]
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_nguow")]
+
+[node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+modiferable = false
+
+[node name="Player" parent="." unique_id=840496344 instance=ExtResource("2_irdjb")]
+position = Vector2(93, -79)
+
+[node name="PlayerCollisionShape" parent="Player" index="2" unique_id=1783321643]
+modiferable = true
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("3_d2odq")]
+position = Vector2(93, -79)
+
+[node name="Ground2" parent="." unique_id=1609531971 instance=ExtResource("1_nguow")]
+position = Vector2(0, 621)
+
+[node name="Sprite2D" parent="Ground2" index="0" unique_id=742153218]
+offset_right = 308.0
+
+[node name="GroundCollisionShape" parent="Ground2" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(998, 32, 998, 48, 74.09999, 48.5, 74.09999, 32.5)
+modiferable = false
+
+[node name="Hazard" parent="." unique_id=98300350 instance=ExtResource("4_silcb")]
+position = Vector2(21, 298)
+
+[node name="HazardCollisionShape" parent="Hazard" index="1" unique_id=1314476382]
+scale = Vector2(100, 1)
+modiferable = false
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("5_bu0wd")]
+position = Vector2(817, 565)
+requires_key = true
+
+[node name="Key" parent="." unique_id=860438862 instance=ExtResource("6_vdhjb")]
+position = Vector2(249, 338)
+
+[node name="MovingPlatform" parent="." unique_id=1472740851 instance=ExtResource("7_yktnm")]
+position = Vector2(340, 289)
+travel = Vector2(400, 0)
+duration = 10.0
+
+[editable path="Ground"]
+[editable path="Player"]
+[editable path="Ground2"]
+[editable path="Hazard"]

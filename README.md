@@ -10,9 +10,9 @@
 
 ## 当前进度
 
-概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」）。`Scene/Level/level1~5.tscn` 是五关教学：第一关教 `position`，第二关 `rotation`，第三关 `scale`，第四关 `enabled` + `one_way`，第五关综合。关卡顺序已经接上：站在出口里按 **E** 进下一关，换关时自动清空代码区。新增了八个物件（开关 / 钥匙 / 压力板 / 移动平台 / 伤害区 / 提示牌 / 单向平台 / 触发区域）和 `enabled`、`one_way` 两个规则属性，`Scene/Level/demo.tscn` 把八种物件摆在一起，可直接 `F6` 跑。角色碰到伤害区会先原地播 Die、喷一圈 GPU 粒子并震一下相机，0.5 秒后才回出生点。
+概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」）。`Scene/Level/level1~5.tscn` 是五关教学：第一关教 `position`，第二关 `rotation`，第三关 `scale`，第四关 `enabled` + `one_way`，第五关综合。关卡顺序已经接上：站在出口里按 **E** 进下一关，换关时自动清空代码区。新增了九个物件（开关 / 开关门 / 钥匙 / 压力板 / 移动平台 / 伤害区 / 提示牌 / 单向平台 / 触发区域）和 `enabled`、`one_way` 两个规则属性，`Scene/Level/demo.tscn` 把其中八种摆在一起（开关门没摆），可直接 `F6` 跑。角色碰到伤害区会先原地播 Die、喷一圈 GPU 粒子并震一下相机，0.5 秒后才回出生点。
 
-IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高亮、按住拖进代码区插入 `物件.collision.`；点中某个碰撞体时，子视口会把它和它的父节点一起框出来。出口、开关支持 `interact`（E）交互；开关 / 压力板 / 钥匙只广播信号，联动由关卡自己的接线脚本负责（`Scene/Level/demo.tscn` 的 `Scripts/Levels/DemoWiring.gd` 是范例）。
+IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高亮、按住拖进代码区插入 `物件.collision.`；点中某个碰撞体时，子视口会把它和它的父节点一起框出来。出口、开关支持 `interact`（E）交互；开关 / 压力板 / 钥匙只广播信号。**开关 → 开关门**这条联动由 autoload `AutoWiring` 自动接上（关卡里不用写脚本），其余联动交给关卡自己的接线脚本（`Scene/Level/demo.tscn` 的 `Scripts/Levels/DemoWiring.gd` 是范例）。
 
 美术上做了一轮替换：占位精灵已经全部换掉，出口 / 伤害区 / 提示牌 / 触发区域改用 `AnimatedSprite2D` 播素材表里的帧。新增 `Scene/BackGround/background.tscn` 当关卡背景（`TileMapLayer`，TileSet 存在 `Theme/background.tres`），`level1` 里挂在 `Parallax2D` 下做 0.7 倍视差；钥匙改用 `Shader/Key.gdshader` 在顶点上按欧拉角翻转。
 
@@ -43,6 +43,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scene/Props/Wall.tscn` | 墙壁：`StaticBody2D` + 碰撞体；精灵是素材表里的青灰地形块 |
 | `Scene/Props/Exit.tscn` | 出口：`Area2D` + 判定区域，进入时广播事件；判定区里有玩家时按 `interact` 发交互信号；需要钥匙的出口打开 `requires_key`，没拿到钥匙时按 E 只红闪抖动、不广播交互；精灵是 `Fireworks.png` 里的传送门动画（`default` 循环，另有 `Fade` 回放） |
 | `Scene/Props/Switch.tscn` | 开关：`Area2D`，玩家站在判定区里按 E 切换，发 `switch_toggled`；只广播，不直接操作别的物件；精灵是齿轮图标 |
+| `Scene/Props/SwitchDoor.tscn` | 开关门：`AnimatableBody2D`，默认关着挡路，`set_open()` 后整块沿 `open_offset` 滑动让路；碰撞体跟着门体一起走、全程生效，不靠开关碰撞放行；`duration` / `starts_open` / `switch_name` 在检查器里调；碰撞体 `modiferable = false`，规则语言拿不到它 |
 | `Scene/Props/PressurePlate.tscn` | 压力板：`Area2D`，玩家 / 移动平台 / 刚体压上去发 `pressure_plate_changed`，静态地形不算；精灵是金属条带，按下时整块下沉 |
 | `Scene/Props/Key.tscn` | 钥匙：`Area2D`，碰到即拾取，记到 `PlayerDataManager.has_key` 并消失；一关只放一把；精灵用 `Shader/Key.gdshader` 绕 Y 轴翻面 |
 | `Scene/Props/MovingPlatform.tscn` | 移动平台：`AnimatableBody2D`，沿 `travel` 往返移动，站上去会被带着走；`moving` 控制启停，可被开关这类信号通过 `set_moving()` 联动；精灵是 `Environment.png` 里 80x80 的黄铜平台块 |
@@ -65,6 +66,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | 内容 | 说明 |
 | --- | --- |
 | `Scripts/AutoLoad/EventBus.gd` | 全局信号总线：`player_enter_exit`、`player_interact`、`switch_toggled`、`pressure_plate_changed`、`key_picked`、`player_hit_hazard`、`zone_entered` / `zone_exited`、`hint_requested` |
+| `Scripts/AutoLoad/AutoWiring.gd` | 自动接线：`switch_toggled` 发出来时在本关里找开关门（`switch_name` 同名优先，留空则取离门最近的开关），直接调 `set_open()`；关卡不用再写接线脚本，配对是信号发出时现算的，换关、动态加删物件都不用重新注册 |
 | `Scripts/AutoLoad/SaveManager.gd` | 关卡存档：只记当前关卡序号 + 场景路径，存 `user://save.cfg`；标题用它决定「继续游戏」出不出现、从哪一关进；`LevelFlow` 每次进关时写档 |
 | `Scripts/CollisionShape.gd` | 碰撞多边形的填充 / 描边绘制（视口关掉「显示碰撞」时跳过）；`enabled` 属性（底层 `disabled` 取反）供规则语言开关碰撞 |
 | `Scene/test.tscn` | 游戏本体：左侧 IDE、右侧子视口；标题的「开始游戏」进来后从第一关开始 |
@@ -127,7 +129,7 @@ OneWay_1.collision.one_way = true
 ```
 
 - 左边固定是 `物件.collision.属性`：`物件` 是关卡里那个实例的节点名（`Ground_1`、`Wall_2`、`Player`……），`collision` 是固定写法，指向该物件自己的碰撞体（侧边栏列出的就是这些路径）；
-- 只有碰撞体上勾了 `modiferable` 的物件才会出现在侧边栏、能写进代码：地面 / 墙壁 / 玩家和八个新物件默认勾上，`Exit` 默认不勾（出口是触发区，不让改）；
+- 只有碰撞体上勾了 `modiferable` 的物件才会出现在侧边栏、能写进代码：地面 / 墙壁 / 玩家和八个新物件默认勾上；`Exit`（出口是触发区）和 `SwitchDoor`（门只由开关控制）默认不勾；
 - 属性有 `scale_x`、`scale_y`、`position_x`、`position_y`、`rotation`（度）、`enabled`、`one_way`；
 - `enabled` 控制碰撞体是否生效（写 `true` / `false`，也可以写 1 / 0）：关掉后物件还在画面上，只是不再挡人 / 不再触发；画面不跟着变，这正是有意的错位；
 - `one_way` 对应单向平台的原生 `one_way_collision`，改 `false` 就是双向平台；
@@ -141,7 +143,7 @@ OneWay_1.collision.one_way = true
 
 ## 关卡
 
-`Scene/Level/level1~5.tscn` 是五关教学，`Level6~13.tscn` 是后续关卡；实际顺序写在 `Scripts/LevelFlow.gd` 的 `LEVELS` 数组里，子视口默认实例化第一关。站在出口判定区里按 **E** 进入下一关；换关时整块子视口面板按 8px 方格溶解掉（四周先碎、往中间收，前沿一格暗红），全黑那一帧换关卡节点，再从中间长回来；换关后代码区清空，状态栏显示「第 N / 总关数 关：关卡名」。关卡名在同一个文件的 `TITLES` 里，**顺序必须和 `LEVELS` 一一对应**（不是按文件序号排），6~13 关的标题就是 `LEVELS` 每行末尾那句注释。
+`Scene/Level/level1~5.tscn` 是五关教学，`Level6~21.tscn` 是后续关卡（`Level22.tscn` 还没进顺序表）；实际顺序写在 `Scripts/LevelFlow.gd` 的 `LEVELS` 数组里，子视口默认实例化第一关。站在出口判定区里按 **E** 进入下一关；换关时整块子视口面板按 8px 方格溶解掉（四周先碎、往中间收，前沿一格暗红），全黑那一帧换关卡节点，再从中间长回来；换关后代码区清空，状态栏显示「第 N / 总关数 关：关卡名」。关卡名在同一个文件的 `TITLES` 里，**顺序必须和 `LEVELS` 一一对应**（不是按文件序号排），6~13 关的标题就是 `LEVELS` 每行末尾那句注释；`TITLES` 目前只补到 13 关，14~21 关状态栏先显示「未命名」，照注释补进 `TITLES` 就行。
 
 | 关卡 | 教什么 | 通关写法 |
 | --- | --- | --- |
@@ -335,8 +337,8 @@ VFX/               表现层（CompileVFX.gd 编译过场 + 扫描线 / 结果�
 Theme/             共用资源（background.tres：背景 TileSet；ide_panels.tres：IDE 全部面板的主题；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题；default_bus_layout.tres：音频总线布局 Master / Music / SFX）
 Scene/             场景
   BackGround/      关卡背景（TileMapLayer）
-  Props/           地面 / 墙壁 / 出口 + 八个新物件
-  Level/           关卡（level1~5.tscn 五关教学 + Level6~13.tscn 后续关卡，顺序见 Scripts/LevelFlow.gd；level0.tscn 旧关，demo.tscn 物件演示关）
+  Props/           地面 / 墙壁 / 出口 + 九个新物件
+  Level/           关卡（level1~5.tscn 五关教学 + Level6~21.tscn 后续关卡，顺序见 Scripts/LevelFlow.gd；level0.tscn 旧关，demo.tscn 物件演示关）
   ViewPort/        子视口场景（SubViewportContainer + SubViewport）
   IDE/             IDE 界面场景
   Title/           标题场景（左右分屏 + 预览角色 + 开始过场）
@@ -345,8 +347,8 @@ Scene/             场景
   CollisionShape.tscn  共享碰撞体场景
   test.tscn        游戏本体（IDE + 子视口）
 Scripts/
-  AutoLoad/        自动加载：KeysUnit、PlayerDataManager、AudioManager、SaveManager、EventBus
-  Props/           物件脚本（Ground / Wall / Exit / Switch / Key / PressurePlate / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone）
+  AutoLoad/        自动加载：KeysUnit、PlayerDataManager、AudioManager、SaveManager、EventBus、AutoWiring
+  Props/           物件脚本（Ground / Wall / Exit / Switch / SwitchDoor / Key / PressurePlate / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone）
   StateMachine/    玩家状态机
   IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表、窗口收起 / 放回 IDEWindow.gd）
   ViewPort/        子视口脚本（退出按钮、设置 / 暂停菜单、显示碰撞开关、碰撞体高亮、打开 IDE 按钮）
@@ -417,7 +419,8 @@ git commit -m "feat: ..."
 
 **物件行为**
 
-- 开关只认玩家、只在 `interact`（E）时切换，发 `switch_toggled(is_on, switch_node)`；它不直接操作别的物件，具体联动交给规则或以后的事件系统。
+- 开关只认玩家、只在 `interact`（E）时切换，发 `switch_toggled(is_on, switch_node)`；它不直接操作别的物件，开关门这一环由 `AutoWiring` 接（门的 `switch_name` 同名优先，留空则归本关离它最近的开关）。
+- 开关门全程保留碰撞：`set_open()` 只改门体位置（`_physics_process` 里沿 `open_offset` 滑过去），靠位移让出通道，不再靠关 `enabled` 放行。
 - 压力板只认玩家 / 移动平台 / 刚体，StaticBody2D 地形不算（否则板子贴着地面会一直处于按下状态）。
 - 钥匙一关只放一把，没有 `key_id`；拾取后 `PlayerDataManager.has_key = true`、发 `key_picked`、自己缩小消失。进入新关卡时由 `Player._ready()` 清零；出口的 `requires_key` 打开时，没钥匙按 E 只红闪抖动、不切关。
 - 移动平台沿 `travel` 从摆放位置出发往返，`duration` 是单程秒数；`moving` 控制启停（`set_moving()` 供信号联动），暂停时停在当前位置；规则改的是碰撞体在平台里的偏移，不会和平台自身的位移打架。
@@ -431,7 +434,7 @@ git commit -m "feat: ..."
 - 出口进入时发 `EventBus.player_enter_exit(body)`，不要在物件里直接找关卡管理器。
 - 站在出口判定区域里按 `interact` 时发 `EventBus.player_interact(body, target)`，`target` 是那个出口节点；只认 `Player`，地面压进判定区不算；`requires_key` 的出口在没钥匙时不会发这条。
 - 开关 / 压力板 / 钥匙 / 伤害区 / 触发区域 / 提示牌都只发各自的事件（见 `EventBus.gd`），不要在物件里互相拿引用。
-- 信号由关卡自己接线：`Scene/Level/demo.tscn` 根节点挂 `Scripts/Levels/DemoWiring.gd`，示范了开关 → 移动平台、压力板 → 单向平台碰撞、触发区域 → 尖刺碰撞；`LevelFlow` 消费 `player_interact` 和 `key_picked`。新关卡照这个模式各写一份接线脚本，不要往物件里加联动。
+- 信号由 autoload 或关卡脚本接线：开关 → 开关门 由 `Scripts/AutoLoad/AutoWiring.gd` 全局自动接（按 `switch_name` 或就近配对，关卡里不用写脚本）；其余关系照 `Scene/Level/demo.tscn` 根节点挂的 `Scripts/Levels/DemoWiring.gd` 各写一份，它示范了开关 → 移动平台、压力板 → 单向平台碰撞、触发区域 → 尖刺碰撞。`LevelFlow` 消费 `player_interact` 和 `key_picked`。不要往物件里加联动。
 - 新增事件时统一往 `EventBus.gd` 里加信号，物件只负责 `emit`。
 
 **玩家**

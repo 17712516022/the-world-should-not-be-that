@@ -26,6 +26,7 @@ PlayerDataManager="*res://Scripts/AutoLoad/PlayerDataManager.gd"
 AudioManager="*res://Scripts/AutoLoad/AudioManager.gd"
 SaveManager="*res://Scripts/AutoLoad/SaveManager.gd"
 EventBus="*uid://b0n7lp7hofr1x"
+AutoWiring="*res://Scripts/AutoLoad/AutoWiring.gd"
 
 [display]
 

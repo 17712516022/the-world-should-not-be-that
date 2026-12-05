@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://o7j0ctei1e26"]
+
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="1_txas1"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="2_iyyye"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="3_70ond"]
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="4_c50gt"]
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="5_c50gt"]
+[ext_resource type="PackedScene" uid="uid://bdqppkkbl867u" path="res://Scene/Props/Switch.tscn" id="6_mwytk"]
+[ext_resource type="PackedScene" uid="uid://bcjl30fhlj36b" path="res://Scene/Props/SwitchDoor.tscn" id="7_62n75"]
+[ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="8_mwytk"]
+
+[node name="Level16" type="Node2D" unique_id=1623042703]
+
+[node name="Hazard" parent="." unique_id=98300350 instance=ExtResource("1_txas1")]
+position = Vector2(236, 18)
+
+[node name="HazardCollisionShape" parent="Hazard" index="1" unique_id=1314476382]
+position = Vector2(85, -6)
+scale = Vector2(5, 1)
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("2_iyyye")]
+position = Vector2(647, -48)
+requires_key = true
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("3_70ond")]
+position = Vector2(79, -71)
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("4_c50gt")]
+
+[node name="Hazard2" parent="." unique_id=722279579 instance=ExtResource("1_txas1")]
+position = Vector2(560, 18)
+
+[node name="HazardSprite2D" parent="Hazard2" index="0" unique_id=507193315]
+position = Vector2(-113, -48)
+
+[node name="HazardCollisionShape" parent="Hazard2" index="1" unique_id=1314476382]
+position = Vector2(-128, -105.99999)
+rotation = 1.5707964
+scale = Vector2(5, 1)
+
+[node name="Key" parent="." unique_id=860438862 instance=ExtResource("5_c50gt")]
+position = Vector2(344, 123)
+
+[node name="Switch" parent="." unique_id=562835234 instance=ExtResource("6_mwytk")]
+position = Vector2(117, -9)
+
+[node name="SwitchDoor" parent="." unique_id=1663051536 instance=ExtResource("7_62n75")]
+position = Vector2(340, 217)
+
+[node name="Ground2" parent="." unique_id=3610836 instance=ExtResource("4_c50gt")]
+position = Vector2(470, 0)
+
+[node name="Ground3" parent="." unique_id=1339868381 instance=ExtResource("4_c50gt")]
+position = Vector2(144, 290)
+
+[node name="Sprite2D" parent="Ground3" index="0" unique_id=742153218]
+offset_right = 135.0
+
+[node name="GroundCollisionShape" parent="Ground3" index="1" unique_id=1883833289]
+rotation = 1.5707964
+
+[node name="OneWayPlatform" parent="." unique_id=1641684693 instance=ExtResource("8_mwytk")]
+position = Vector2(263, 186)
+
+[editable path="Hazard"]
+[editable path="Hazard2"]
+[editable path="Ground3"]

@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://bxfirfcx55vb5"]
+
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_s6ajd"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="3_i5dqj"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="5_exmb2"]
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="6_mwm7g"]
+[ext_resource type="PackedScene" uid="uid://bdqppkkbl867u" path="res://Scene/Props/Switch.tscn" id="8_bs821"]
+[ext_resource type="PackedScene" uid="uid://bcjl30fhlj36b" path="res://Scene/Props/SwitchDoor.tscn" id="9_23xex"]
+
+[node name="Level21" type="Node2D" unique_id=1298257643]
+
+[node name="Switch" parent="." unique_id=562835234 instance=ExtResource("8_bs821")]
+position = Vector2(-271, -11)
+
+[node name="SwitchDoor" parent="." unique_id=1663051536 instance=ExtResource("9_23xex")]
+position = Vector2(0, 176)
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_s6ajd")]
+position = Vector2(470, 0)
+
+[node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+modiferable = false
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("3_i5dqj")]
+position = Vector2(-363, -91)
+
+[node name="Ground2" parent="." unique_id=1481987746 instance=ExtResource("1_s6ajd")]
+position = Vector2(-452, 0)
+
+[node name="Sprite2D" parent="Ground2" index="0" unique_id=742153218]
+offset_left = -149.00002
+offset_right = -27.333344
+
+[node name="GroundCollisionShape" parent="Ground2" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(290, 33, 290, 49, -75, 48, -75, 32)
+modiferable = false
+
+[node name="Key" parent="." unique_id=860438862 instance=ExtResource("6_mwm7g")]
+position = Vector2(-426, 96)
+
+[node name="KeyCollisionShape" parent="Key" index="1" unique_id=1836678467]
+modiferable = false
+
+[node name="SwitchDoor2" parent="." unique_id=954705602 instance=ExtResource("9_23xex")]
+position = Vector2(-424, 273)
+open_offset = Vector2(200, 0)
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("5_exmb2")]
+position = Vector2(546, -48)
+requires_key = true
+
+[editable path="Switch"]
+[editable path="Ground"]
+[editable path="Ground2"]
+[editable path="Key"]

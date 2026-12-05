@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://gvhg3ok17e5e"]
+
+[ext_resource type="PackedScene" uid="uid://bdqppkkbl867u" path="res://Scene/Props/Switch.tscn" id="1_3wcb4"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="2_mq2qo"]
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="3_httbl"]
+[ext_resource type="PackedScene" uid="uid://5yqglrjsanu2" path="res://Scene/Props/Wall.tscn" id="4_8yoya"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="5_f0xeg"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="6_8yoya"]
+[ext_resource type="PackedScene" uid="uid://bcjl30fhlj36b" path="res://Scene/Props/SwitchDoor.tscn" id="7_f0xeg"]
+
+[node name="Level14" type="Node2D" unique_id=400769203]
+
+[node name="Switch" parent="." unique_id=562835234 instance=ExtResource("1_3wcb4")]
+position = Vector2(242, -197)
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("2_mq2qo")]
+position = Vector2(-95, -49)
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("3_httbl")]
+
+[node name="Sprite2D" parent="Ground" index="0" unique_id=742153218]
+offset_left = -177.0
+offset_right = 173.66669
+
+[node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(949, 32, 949, 48, -103, 48, -103, 32)
+
+[node name="Wall" parent="." unique_id=1734564506 instance=ExtResource("4_8yoya")]
+position = Vector2(203, -70)
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("5_f0xeg")]
+position = Vector2(777, -48)
+
+[node name="Hazard" parent="." unique_id=98300350 instance=ExtResource("6_8yoya")]
+position = Vector2(162, -132)
+
+[node name="SwitchDoor" parent="." unique_id=1663051536 instance=ExtResource("7_f0xeg")]
+position = Vector2(679, -8)
+
+[editable path="Ground"]

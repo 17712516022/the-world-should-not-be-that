@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://c0ku6yceu4uiw"]
+
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_goa1k"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="2_exmwc"]
+[ext_resource type="PackedScene" uid="uid://bdqppkkbl867u" path="res://Scene/Props/Switch.tscn" id="3_58hv2"]
+[ext_resource type="PackedScene" uid="uid://bcjl30fhlj36b" path="res://Scene/Props/SwitchDoor.tscn" id="4_sdd61"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="5_sdd61"]
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="6_yvgs1"]
+
+[node name="Level20" type="Node2D" unique_id=288643059]
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_goa1k")]
+
+[node name="Sprite2D" parent="Ground" index="0" unique_id=742153218]
+offset_left = -59.000004
+offset_right = 179.66667
+
+[node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(731, 32, 731, 48, 15, 49, 15, 33)
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("2_exmwc")]
+position = Vector2(99, -53)
+
+[node name="Switch" parent="." unique_id=562835234 instance=ExtResource("3_58hv2")]
+position = Vector2(182, -14)
+
+[node name="SwitchDoor" parent="." unique_id=1663051536 instance=ExtResource("4_sdd61")]
+position = Vector2(0, -8)
+
+[node name="SwitchDoor4" parent="." unique_id=1322852553 instance=ExtResource("4_sdd61")]
+position = Vector2(0, 183)
+
+[node name="SwitchDoor2" parent="." unique_id=1024425871 instance=ExtResource("4_sdd61")]
+position = Vector2(275, -8)
+
+[node name="SwitchDoor3" parent="." unique_id=122065035 instance=ExtResource("4_sdd61")]
+position = Vector2(275, 185)
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("5_sdd61")]
+position = Vector2(433, -47)
+requires_key = true
+
+[node name="ExitCollisionShape" parent="Exit" index="1" unique_id=347791760]
+modiferable = true
+enabled = false
+
+[node name="Key" parent="." unique_id=860438862 instance=ExtResource("6_yvgs1")]
+position = Vector2(364, -13)
+
+[node name="KeyCollisionShape" parent="Key" index="1" unique_id=1836678467]
+enabled = false
+
+[editable path="Ground"]
+[editable path="Switch"]
+[editable path="Exit"]
+[editable path="Key"]

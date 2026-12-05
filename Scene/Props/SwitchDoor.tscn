@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://bcjl30fhlj36b"]
+
+[ext_resource type="Script" uid="uid://ccqc8fdpj8ro4" path="res://Scripts/Props/SwitchDoor.gd" id="1_door"]
+[ext_resource type="Texture2D" uid="uid://7bsn57brtwxw" path="res://Asserts/Retro-Lines-16x16/With-Background/Environment.png" id="2_env"]
+[ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_door"]
+atlas = ExtResource("2_env")
+region = Rect2(0, 624, 80, 80)
+
+[node name="SwitchDoor" type="AnimatableBody2D" unique_id=1663051536]
+script = ExtResource("1_door")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1113794210]
+modulate = Color(0.72, 0.82, 1, 1)
+texture_filter = 1
+position = Vector2(0, -88)
+scale = Vector2(1.5, 2.2)
+texture = SubResource("AtlasTexture_door")
+
+[node name="SwitchDoorCollisionShape" parent="." unique_id=1132061861 instance=ExtResource("3_shape")]
+unique_name_in_owner = true
+position = Vector2(0, -88)
+polygon = PackedVector2Array(-58, -86, 58, -86, 58, 86, -58, 86)
+fill_color = Color(0.5019608, 0.56078434, 1, 0.3019608)
+outline_color = Color(0.2901961, 0.34901962, 0.9019608, 0.39215687)

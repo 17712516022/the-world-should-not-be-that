@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://e6momrq2y7y1"]
+
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_q8jbb"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="2_t65ve"]
+[ext_resource type="PackedScene" uid="uid://5yqglrjsanu2" path="res://Scene/Props/Wall.tscn" id="3_t65ve"]
+[ext_resource type="PackedScene" uid="uid://bdqppkkbl867u" path="res://Scene/Props/Switch.tscn" id="4_gsie2"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="5_dnw8g"]
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="6_ollws"]
+[ext_resource type="PackedScene" uid="uid://bcjl30fhlj36b" path="res://Scene/Props/SwitchDoor.tscn" id="7_dnw8g"]
+
+[node name="Level17" type="Node2D" unique_id=1067193551]
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_q8jbb")]
+
+[node name="Ground2" parent="." unique_id=1789515804 instance=ExtResource("1_q8jbb")]
+position = Vector2(216, 0)
+rotation = -0.082030475
+
+[node name="Ground3" parent="." unique_id=1339946035 instance=ExtResource("1_q8jbb")]
+position = Vector2(431, -17.999992)
+rotation = -0.16406095
+
+[node name="Ground4" parent="." unique_id=1099063418 instance=ExtResource("1_q8jbb")]
+position = Vector2(643.99994, -54.000008)
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("2_t65ve")]
+position = Vector2(43, -51)
+
+[node name="Wall" parent="." unique_id=1734564506 instance=ExtResource("3_t65ve")]
+position = Vector2(329, -152)
+
+[node name="Switch" parent="." unique_id=562835234 instance=ExtResource("4_gsie2")]
+position = Vector2(368, -214)
+
+[node name="SwitchCollisionShape" parent="Switch" index="1" unique_id=1240494415]
+enabled = false
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("5_dnw8g")]
+position = Vector2(820, -103)
+requires_key = true
+
+[node name="Key" parent="." unique_id=860438862 instance=ExtResource("6_ollws")]
+position = Vector2(563, -183)
+
+[node name="SwitchDoor" parent="." unique_id=1663051536 instance=ExtResource("7_dnw8g")]
+position = Vector2(529, -50)
+
+[node name="SwitchDoor2" parent="." unique_id=331311589 instance=ExtResource("7_dnw8g")]
+position = Vector2(700, 73)
+
+[editable path="Switch"]
