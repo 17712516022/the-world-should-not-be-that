@@ -56,6 +56,9 @@ mono_crash.*.json
 # 不想入库的机器相关设置写这里
 override.cfg
 
+# 游戏存档写在 user://（Windows 上是 %APPDATA%\Godot\app_userdata\<项目名>\save.cfg），
+# 不在工程目录里，不需要也不应该忽略或提交
+
 # ============ 编辑器与系统文件 ============
 .vscode/
 .vs/

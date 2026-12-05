@@ -22,6 +22,8 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 
 现在有了标题场景（`Scene/Title/Title.tscn`），主场景也从 `test.tscn` 换成了它：左边代码区把标题逐字写成几条规则，右边子视口里角色一直往传送门跑，大字标题带着 `+8, -6` 的绿色碰撞框；选「开始游戏」先扫一遍屏 + 绿光，再进第一关。`F5` 从标题开始。
 
+标题菜单现在会读档：有存档时第一项是**继续游戏**，直接回到存档那一关；**开始游戏**从第一关重开并覆盖旧进度。存档只记当前关卡（`Scripts/AutoLoad/SaveManager.gd` → `user://save.cfg`），由 `LevelFlow` 在每次进关时写入。子视口面板右上角新增**设置**：点开暂停整棵树，可以返回游戏、回到标题，或调总 / 音乐 / 音效三条音量滑条。
+
 **角色**
 
 | 内容 | 说明 |
@@ -63,6 +65,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | 内容 | 说明 |
 | --- | --- |
 | `Scripts/AutoLoad/EventBus.gd` | 全局信号总线：`player_enter_exit`、`player_interact`、`switch_toggled`、`pressure_plate_changed`、`key_picked`、`player_hit_hazard`、`zone_entered` / `zone_exited`、`hint_requested` |
+| `Scripts/AutoLoad/SaveManager.gd` | 关卡存档：只记当前关卡序号 + 场景路径，存 `user://save.cfg`；标题用它决定「继续游戏」出不出现、从哪一关进；`LevelFlow` 每次进关时写档 |
 | `Scripts/CollisionShape.gd` | 碰撞多边形的填充 / 描边绘制（视口关掉「显示碰撞」时跳过）；`enabled` 属性（底层 `disabled` 取反）供规则语言开关碰撞 |
 | `Scene/test.tscn` | 游戏本体：左侧 IDE、右侧子视口；标题的「开始游戏」进来后从第一关开始 |
 
@@ -96,10 +99,11 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `VFX/dissolve_fx.gdshader` | 换关溶解着色器：画面按 `cell_size` 切成硬边方格，每格用「径向距离 + 4x4 Bayer 有序抖动」算一个翻黑时刻，`progress` 0→1 从四周往里吃掉、1→0 从中间长回来；翻黑格四邻还有没翻的就染暗红，红边只有一格宽 |
 | `VFX/IDEDormantVFX.gd` | 「IDE 未激活」罩子：焦点不在 IDE 里时整块压暗，中间三个大方块像省略号一样做波浪起伏；焦点回到 IDE 时省略号收笔——停波、依次亮、压成横线擦掉，罩子随后淡出；只画不吃鼠标。等编译结果（`compile_vfx` 组）收干净、再空 0.14 秒才起，不会盖住绿勾 |
 | `VFX/ViewportDormantVFX.gd` | 「子视口失活」罩子：焦点进 IDE 时连闪四下再压暗（0.5），交回子视口时连闪四下再亮起来；盖在刻度尺和按钮上面，只画不吃鼠标 |
-| `VFX/LevelDissolveVFX.gd` | 换关溶解层：`Scene/ViewPort/SubViewport.tscn` 根节点上的 `ColorRect`，盖住整块子视口面板（含刻度尺和三个按钮），只把 `progress` tween 出去 / 收回来，格子形状和颜色在 `dissolve_fx.gdshader` 里；`LevelFlow` 靠 `level_dissolve` 组找它 |
+| `VFX/LevelDissolveVFX.gd` | 换关溶解层：`Scene/ViewPort/SubViewport.tscn` 根节点上的 `ColorRect`，盖住整块子视口面板（含刻度尺和按钮），只把 `progress` tween 出去 / 收回来，格子形状和颜色在 `dissolve_fx.gdshader` 里；`LevelFlow` 靠 `level_dissolve` 组找它 |
 | `VFX/DeathBurst.gd` | 死亡碎片：`GPUParticles2D`，贴图 / 数量 / 寿命 / `ParticleProcessMaterial` / 渐变色全部配在 `Scene/Player.tscn` 的 `DeathParticles` 节点上，脚本只有一个 `burst()`（`restart()`） |
 | `Scripts/IDE/CollisionList.gd` | 侧边栏碰撞体列表：搜索过滤、点击高亮、拖动到代码区插入 |
 | `Scripts/ViewPort/ExitButton.gd` | 子视口左上角「退出」按钮：把焦点还给代码编辑器（IDE 收起时改为把 IDE 放回来） |
+| `Scripts/ViewPort/PauseMenu.gd` | 子视口右上角「设置」：`get_tree().paused = true` 暂停整棵树，菜单节点 `PROCESS_MODE_ALWAYS` 保证暂停后按钮 / 滑条照常响应；提供返回游戏、回到标题（先解暂停再换场景）和总 / 音乐 / 音效三条音量滑条 |
 | `Scripts/ViewPort/OpenIDEWindow.gd` | 子视口左上角「打开 IDE」按钮：只在 IDE 收起后出现，按一下放回来 |
 
 **标题**
@@ -107,7 +111,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | 内容 | 说明 |
 | --- | --- |
 | `Scene/Title/Title.tscn` | 标题场景：左边 IDE 风格代码区 + 命令栏，右边子视口预览（背景 / 地面 / 传送门 / 奔跑角色 / 标题叠层），顶层扫描线与绿光 VFX |
-| `Scripts/Title/TitleScreen.gd` | 标题逻辑：开场逐字打出标题规则、菜单键盘 / 鼠标选择、开始过场（扫描线 + 绿光 + 黑场）与退出 |
+| `Scripts/Title/TitleScreen.gd` | 标题逻辑：开场逐字打出标题规则、菜单键盘 / 鼠标选择（继续游戏 / 开始游戏 / 退出）、开始过场（扫描线 + 绿光 + 黑场）与退出 |
 | `Scripts/Title/TitleOverlay.gd` | 右侧标题叠层：奶油白标题 + 暗红碰撞残影 + 绿色偏移碰撞框；点开始后把偏移收回 0 |
 | `Scripts/Title/TitleRunner.gd` | 预览里的奔跑角色：不做物理，跑到画面右侧外再从左回环 |
 
@@ -245,11 +249,13 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 
 ## 操作
 
-- 启动先进标题场景：上下键（或 W / S）选择「开始游戏 / 退出」，Enter / 空格确认，鼠标悬停即选中；开场打字时按任意键跳过。
+- 启动先进标题场景：上下键（或 W / S）选择「继续游戏 / 开始游戏 / 退出」（没有存档时没有第一项），Enter / 空格确认，鼠标悬停即选中；开场打字时按任意键跳过。
 - 选「开始游戏」后走完扫描线 + 绿光过场进入游戏本体；进入关卡默认激活子视口，A/D/Shift/空格直接控制角色，IDE 压暗并显示「未激活」的三个方块；想写规则点代码区或「退出」把焦点交给编辑器。
 - IDE 菜单栏的 **编译**：先扫一遍代码区，再查错 → 应用规则 → 焦点交给子视口，A/D/Shift/空格开始控制角色。出错时弹大红叉并震屏，通过时绿色辉光 + 绿勾。
 - 子视口左上角的 **退出**：焦点回到代码编辑器，继续写规则。
 - 子视口左上角的 **显示碰撞**：默认关闭，只看渲染画面；勾上才画绿色碰撞体，只改绘制，碰撞照常生效。每次进入关卡（含换关）都会按回默认的关，按钮跟着自己复位。
+- 子视口右上角的 **设置**：暂停整棵场景树（角色、物理、关卡的 Tween 都停），弹出面板：**返回游戏**、**回到标题**，以及总音量 / 音乐 / 音效三条滑条。滑条例外直接改 `AudioManager` 的对应总线，BGM 不归场景树管，拖动就能当场听见；回标题前会先解除暂停。
+- 进度只记当前关卡：每次进关（从标题开局、按 E 过关）由 `LevelFlow` 写进存档；标题的 **继续游戏** 直接从那一关开始，**开始游戏** 会把存档覆盖回第一关。
 - 子视口里按 **E**（`interact`）：站在出口判定区域内进入下一关；站在开关判定区内切换开关。
 - 钥匙碰到就拾取（不需要按键）；压力板、伤害区、提示牌、触发区域都是自动判定。
 - 碰到伤害区先原地播死亡动画（Die 定格 0.5 秒 + 红闪 + 喷一圈像素碎片 + 相机震屏），再回到关卡出生点；代码和已编译的规则都保留。
@@ -258,11 +264,19 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 
 `Scene/Title/Title.tscn` 是现在的启动场景，按 `test.tscn` 的左右分栏复刻玩法构图：
 
-- 左边是 IDE 风格的代码区，开局逐字把标题写成规则（`World.collision.enabled = false`、`Title.collision.position_x += 8` ……），底栏两行命令：**开始游戏** / **退出**。上下键（或 W / S）选择，Enter / 空格确认，鼠标悬停即选中。
+- 左边是 IDE 风格的代码区，开局逐字把标题写成规则（`World.collision.enabled = false`、`Title.collision.position_x += 8` ……），底栏命令：**继续游戏**（仅在有存档时出现，默认选中）/ **开始游戏** / **退出**。上下键（或 W / S）选择，Enter / 空格确认，鼠标悬停即选中。
 - 右边是真正的 `SubViewport`：`viewport_background` 铺底，地面 + 传送门 + 一直往右跑的角色；标题大字由 `Scripts/Title/TitleOverlay.gd` 自绘，奶油白是渲染，暗红残影 + 绿色框是碰撞，差 `+8, -6`，缓慢呼吸。
-- 点开始：绿框先收回 0，扫描线扫过整屏，绿色辉光扩散，黑场后 `change_scene_to_file("res://Scene/test.tscn")`。
+- 点开始：绿框先收回 0，扫描线扫过整屏，绿色辉光扩散，黑场后 `change_scene_to_file("res://Scene/test.tscn")`。「继续游戏」和「开始游戏」共用这段过场，只是先告诉 `SaveManager` 从存档那关进还是从第一关进。
 - 代码区是只读的 `CodeEdit`（自带行号和一个小着色器），光标是单独一块 `ColorRect`，不抢焦点，所以上下键始终归菜单。
 - 这屏不碰玩家数值和关卡：右边角色是 `TitleRunner.gd` 按速度平移精灵，不是 `Player.tscn`，进游戏后才开始真正的物理。
+
+## 存档
+
+- `Scripts/AutoLoad/SaveManager.gd` 是 autoload，只存一项进度：玩家当前在第几关（关卡序号 + 关卡场景路径）。
+- 文件是 `user://save.cfg`（Windows：`%APPDATA%\Godot\app_userdata\这个世界不应该是这样的\save.cfg`），格式是 `ConfigFile`，只有一个 `[progress]` 段。
+- 写入时机：`LevelFlow` 每次进关都写一遍——标题点「开始游戏」进第 1 关、点「继续游戏」进存档关、按 E 过关都落档。
+- 「开始游戏」把存档覆盖成第 1 关；「继续游戏」从存档那一关开始。读档时优先按存档里的场景路径找回同一关，路径不在关卡表里才退回序号，所以中途调整 `LevelFlow.LEVELS` 的顺序不会把进度带偏。
+- 直接 `F6` 跑 `Scene/test.tscn`（没经过标题）不读档、也不改写存档，方便调试。
 
 ## 运行
 
@@ -331,11 +345,11 @@ Scene/             场景
   CollisionShape.tscn  共享碰撞体场景
   test.tscn        游戏本体（IDE + 子视口）
 Scripts/
-  AutoLoad/        自动加载：KeysUnit、PlayerDataManager、EventBus、AudioManager
+  AutoLoad/        自动加载：KeysUnit、PlayerDataManager、AudioManager、SaveManager、EventBus
   Props/           物件脚本（Ground / Wall / Exit / Switch / Key / PressurePlate / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone）
   StateMachine/    玩家状态机
   IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表、窗口收起 / 放回 IDEWindow.gd）
-  ViewPort/        子视口脚本（退出按钮、显示碰撞开关、碰撞体高亮、打开 IDE 按钮）
+  ViewPort/        子视口脚本（退出按钮、设置 / 暂停菜单、显示碰撞开关、碰撞体高亮、打开 IDE 按钮）
   Levels/          关卡脚本（DemoWiring.gd 接线范例、PlayerSpawner.gd 玩家生成器）
   LevelFlow.gd     关卡顺序（出口交互换下一关，换关中间播方块溶解，换关后清空代码区）
   Title/           标题脚本（TitleScreen / TitleOverlay / TitleRunner）
