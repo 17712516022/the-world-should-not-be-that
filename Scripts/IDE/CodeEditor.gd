@@ -431,13 +431,27 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 	var text := _dropped_text(data)
 	if text.is_empty():
 		return
-	# 插在松手的位置，而不是原来光标的位置
-	var caret := get_line_column_at_pos(Vector2i(at_position))
-	set_caret_line(caret.x)
-	set_caret_column(caret.y)
+	# 先收掉多余的光标：编辑器支持多光标，insert_text_at_caret 会在每条光标上各插一份，
+	# 多出来的那条既会让文字写重，又在画面上多闪一条光标
+	_collapse_carets()
+	# 插在松手的位置，而不是原来光标的位置。
+	# get_line_column_at_pos 返回的是 (列, 行)：x 是列、y 是行。
+	# 拿反了就会把列号当行号用 —— 已经写了几行时代码往下跳，空文档时才碰巧落在开头。
+	var at := get_line_column_at_pos(Vector2i(at_position))
+	set_caret_line(at.y)
+	set_caret_column(at.x)
 	insert_text_at_caret(text)
+	_collapse_carets()
 	grab_focus()
 	request_code_completion.call_deferred(true)
+
+
+## 拖拽落点偶尔会多出一条光标（多光标时一次插入会写两份），收成一条。
+## 主光标（0 号）留在插入的位置，多出来的从后往前删掉。
+func _collapse_carets() -> void:
+	for i in range(get_caret_count() - 1, 0, -1):
+		remove_caret(i)
+	deselect()
 
 
 ## 侧边栏拖过来的是 {type: DRAG_TYPE, name: ...}，补成 “碰撞体.”；

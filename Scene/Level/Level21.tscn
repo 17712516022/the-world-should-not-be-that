@@ -4,10 +4,30 @@
 [ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="3_i5dqj"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="5_exmb2"]
 [ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="6_mwm7g"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="8_5edrl"]
 [ext_resource type="PackedScene" uid="uid://bdqppkkbl867u" path="res://Scene/Props/Switch.tscn" id="8_bs821"]
 [ext_resource type="PackedScene" uid="uid://bcjl30fhlj36b" path="res://Scene/Props/SwitchDoor.tscn" id="9_23xex"]
+[ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="12_bg"]
+[ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="Level21" type="Node2D" unique_id=1298257643]
+[node name="ScreenBackground" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+
+[node name="FarBackground" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.4, 0.4)
+
+[node name="FarBackground" parent="FarBackground" instance=ExtResource("12_bg")]
+modulate = Color(0.33, 0.35, 0.35, 0.6627451)
+position = Vector2(-77, 43)
+
+[node name="Background" type="Parallax2D" parent="." unique_id=783700653]
+scroll_scale = Vector2(0.7, 0.7)
+
+[node name="Background" parent="Background" unique_id=630553242 instance=ExtResource("12_bg")]
+modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 
 [node name="Switch" parent="." unique_id=562835234 instance=ExtResource("8_bs821")]
 position = Vector2(-271, -11)
@@ -49,7 +69,16 @@ open_offset = Vector2(200, 0)
 position = Vector2(546, -48)
 requires_key = true
 
+[node name="Hazard" parent="." unique_id=98300350 instance=ExtResource("8_5edrl")]
+position = Vector2(0, 576)
+
+[node name="HazardCollisionShape" parent="Hazard" index="1" unique_id=1314476382]
+position = Vector2(0, -238)
+scale = Vector2(60, 1)
+modiferable = false
+
 [editable path="Switch"]
 [editable path="Ground"]
 [editable path="Ground2"]
 [editable path="Key"]
+[editable path="Hazard"]

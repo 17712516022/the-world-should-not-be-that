@@ -6,8 +6,27 @@
 [ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="4_o6d7f"]
 [ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="5_nmare"]
 [ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="6_o5322"]
+[ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="12_bg"]
+[ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="Level8" type="Node2D" unique_id=268617036]
+[node name="ScreenBackground" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+
+[node name="FarBackground" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.4, 0.4)
+
+[node name="FarBackground" parent="FarBackground" instance=ExtResource("12_bg")]
+modulate = Color(0.33, 0.35, 0.35, 0.6627451)
+position = Vector2(-77, 43)
+
+[node name="Background" type="Parallax2D" parent="." unique_id=2125772646]
+scroll_scale = Vector2(0.7, 0.7)
+
+[node name="Background" parent="Background" unique_id=1765271209 instance=ExtResource("12_bg")]
+modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 
 [node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_rvy7f")]
 
@@ -51,7 +70,16 @@ position = Vector2(378, -131)
 [node name="KeyCollisionShape" parent="Key" index="1" unique_id=1836678467]
 enabled = false
 
+[node name="Hazard2" parent="." unique_id=24142339 instance=ExtResource("4_o6d7f")]
+position = Vector2(423, 435)
+
+[node name="HazardCollisionShape" parent="Hazard2" index="1" unique_id=1314476382]
+position = Vector2(0, -238)
+scale = Vector2(60, 1)
+modiferable = false
+
 [editable path="Ground2"]
 [editable path="Hazard"]
 [editable path="OneWayPlatform"]
 [editable path="Key"]
+[editable path="Hazard2"]

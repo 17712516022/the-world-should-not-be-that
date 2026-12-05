@@ -10,7 +10,7 @@
 
 ## 当前进度
 
-概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」）。`Scene/Level/level1~5.tscn` 是五关教学：第一关教 `position`，第二关 `rotation`，第三关 `scale`，第四关 `enabled` + `one_way`，第五关综合。关卡顺序已经接上：站在出口里按 **E** 进下一关，换关时自动清空代码区。新增了九个物件（开关 / 开关门 / 钥匙 / 压力板 / 移动平台 / 伤害区 / 提示牌 / 单向平台 / 触发区域）和 `enabled`、`one_way` 两个规则属性，`Scene/Level/demo.tscn` 把其中八种摆在一起（开关门没摆），可直接 `F6` 跑。角色碰到伤害区会先原地播 Die、喷一圈 GPU 粒子并震一下相机，0.5 秒后才回出生点。
+概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」）。`Scene/Level/level1~4.tscn` 是四关教学：第一关教 `position`，第二关 `rotation`，第三关 `scale`，第四关 `enabled` + `one_way`（原第五关「综合」已停用，第四关之后直接接 `Level6`）。关卡顺序已经接上：站在出口里按 **E** 进下一关，换关时自动清空代码区。新增了九个物件（开关 / 开关门 / 钥匙 / 压力板 / 移动平台 / 伤害区 / 提示牌 / 单向平台 / 触发区域）和 `enabled`、`one_way` 两个规则属性，`Scene/Level/demo.tscn` 把其中八种摆在一起（开关门没摆），可直接 `F6` 跑。角色碰到伤害区会先原地播 Die、喷一圈 GPU 粒子并震一下相机，0.5 秒后才回出生点。
 
 IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高亮、按住拖进代码区插入 `物件.collision.`；点中某个碰撞体时，子视口会把它和它的父节点一起框出来。出口、开关支持 `interact`（E）交互；开关 / 压力板 / 钥匙只广播信号。**开关 → 开关门**这条联动由 autoload `AutoWiring` 自动接上（关卡里不用写脚本），其余联动交给关卡自己的接线脚本（`Scene/Level/demo.tscn` 的 `Scripts/Levels/DemoWiring.gd` 是范例）。
 
@@ -48,14 +48,14 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scene/Props/Key.tscn` | 钥匙：`Area2D`，碰到即拾取，记到 `PlayerDataManager.has_key` 并消失；一关只放一把；精灵用 `Shader/Key.gdshader` 绕 Y 轴翻面 |
 | `Scene/Props/MovingPlatform.tscn` | 移动平台：`AnimatableBody2D`，沿 `travel` 往返移动，站上去会被带着走；`moving` 控制启停，可被开关这类信号通过 `set_moving()` 联动；精灵是 `Environment.png` 里 80x80 的黄铜平台块 |
 | `Scene/Props/Hazard.tscn` | 伤害区 / 尖刺：`Area2D`，玩家碰到发 `player_hit_hazard`，由玩家自己播死亡表现后回到出生点；精灵是 `Enemies.png` 里的尖刺动画（16x32） |
-| `Scene/Props/HintSign.tscn` | 提示牌：`Area2D`，玩家靠近自动弹出世界内气泡，离开隐藏；文字在检查器里配；精灵是 `Enemies.png` 里的告示牌动画 |
+| `Scene/Props/HintSign.tscn` | 提示牌：`Area2D`，玩家靠近自动弹出世界内气泡，离开隐藏；文字不写在场景里，填 `hint_id` 从 autoload `Text`（`Data/Text.gd`）取；精灵是 `Enemies.png` 里的告示牌动画 |
 | `Scene/Props/OneWayPlatform.tscn` | 单向平台：`StaticBody2D`，默认 `one_way_collision`，规则可写 `one_way = false` 改成双向；精灵是 `Environment.png` 里 80x80 的木质平台块 |
 | `Scene/Props/TriggerZone.tscn` | 触发区域：`Area2D` 判定区，进出广播 `zone_entered` / `zone_exited`；玩家进来播 `active`、全部离开回到 `default`；精灵是 `Enemies.png` 里的眼睛 |
 | `Asserts/Retro-Lines-16x16/Sliced/` | 从素材表裁出的 16x32 可平铺条带（地面 / 单向 / 移动平台 / 压力板），供 `TextureRect` 平铺 |
 | `Scripts/Props/*.gd` | 物件脚本，统一以 `collision` 暴露碰撞体 |
 | `Scene/CollisionShape.tscn` | 共享的碰撞体场景（`CollisionPolygon2D`），物件里实例化它 |
 | `Scene/Level/level0.tscn` | 最早的主场景关卡，现在没有地方实例化它，留着当参考 |
-| `Scene/Level/level1~5.tscn` | 五关教学：position / rotation / scale / enabled + one_way / 综合（关卡顺序见下方「关卡」） |
+| `Scene/Level/level1~4.tscn` | 四关教学：position / rotation / scale / enabled + one_way（关卡顺序见下方「关卡」；第 4 关之后直接接 `Level6`） |
 | `Scene/Level/demo.tscn` | 演示关：八种物件各摆一个，玩家、地面、出口齐全，可直接 `F6` 试 |
 | `Scene/BackGround/background.tscn` | 关卡背景：`TileMapLayer`（`scale = 2`），TileSet 存成外部资源，铺的是 `Environment.png` 的地形块和树 |
 | `Theme/background.tres` | 背景用的 `TileSet`：一个 atlas 源 + 地形集 + 54 个存好的图案（Patterns），盖同一片草地 / 树时直接刷图案 |
@@ -68,6 +68,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scripts/AutoLoad/EventBus.gd` | 全局信号总线：`player_enter_exit`、`player_interact`、`switch_toggled`、`pressure_plate_changed`、`key_picked`、`player_hit_hazard`、`zone_entered` / `zone_exited`、`hint_requested` |
 | `Scripts/AutoLoad/AutoWiring.gd` | 自动接线：`switch_toggled` 发出来时在本关里找开关门（`switch_name` 同名优先，留空则取离门最近的开关），直接调 `set_open()`；关卡不用再写接线脚本，配对是信号发出时现算的，换关、动态加删物件都不用重新注册 |
 | `Scripts/AutoLoad/SaveManager.gd` | 关卡存档：只记当前关卡序号 + 场景路径，存 `user://save.cfg`；标题用它决定「继续游戏」出不出现、从哪一关进；`LevelFlow` 每次进关时写档 |
+| `Data/Text.gd` | 全局文本表（autoload `Text`）：所有提示牌文字在 `HINTS`，状态栏 / 交互提示在 `MESSAGES`，都用 `Text.hint(&"key")` / `Text.message(&"key")` 取；改文案只动这一个文件 |
 | `Scripts/CollisionShape.gd` | 碰撞多边形的填充 / 描边绘制（视口关掉「显示碰撞」时跳过）；`enabled` 属性（底层 `disabled` 取反）供规则语言开关碰撞 |
 | `Scene/test.tscn` | 游戏本体：左侧 IDE、右侧子视口；标题的「开始游戏」进来后从第一关开始 |
 
@@ -76,13 +77,15 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | 内容 | 说明 |
 | --- | --- |
 | `Scene/ViewPort/SubViewport.tscn` | 子视口：玩家、地面、`Camera2D` 都跑在 `SubViewport` 里，`SubViewportContainer` 把画面填满右侧面板（随面板尺寸伸缩） |
-| `Scene/BackGround/viewport_background.tscn` | 子视口背景，纯节点搭的、没有脚本：`BaseColor` 垫底色，`Pattern` 是 `TextureRect`（`stretch_mode = tile` + `texture_repeat`，`scale` 就是像素放大倍数，`modulate` 是染色），`Drift` 是 `AnimationPlayer`，让花纹每 90 秒横移一格后无缝循环 |
-| 各关的 `ScreenBackground` | 背景按关配：每关场景里一个 `CanvasLayer`（`layer = -10`）+ `viewport_background.tscn` 实例，换关时跟着关卡一起换；改实例里 `Pattern` 的 `texture` 就换这一关的图案 |
+| `Scene/BackGround/viewport_background.tscn` | 关卡背景：`BaseColor` 垫底色，`Pattern` 是 `TextureRect` + `VFX/bg_pattern_scroll.gdshader`（采样坐标用 `fract` 折回，纹样铺满面板、无限平铺），`Scripts/ViewPort/ViewportBackground.gd` 每帧推 `scroll`：自己匀速滚 + 跟随本视口相机做视差；换图案改实例里 `Pattern` 的 `texture`，格子大小 / 颜色 / 速度 / 视差都是根节点上的导出属性 |
+| `Scene/BackGround/title_background.tscn` | 标题专用背景：和关卡背景分开一份，仍是旧的 `AnimationPlayer` 横移（每 90 秒一格、无缝循环），保证标题画面维持原样 |
+| `Scene/BackGround/background.tscn` | 远景装饰层（`TileMapLayer`，图案来自 `Theme/background.tres`）：关卡里作为 `Parallax2D` 的子节点实例化两次——`FarBackground`（`scroll_scale = 0.4`，`modulate` 压到 0.33/0.35/0.35 更暗，子节点 `position` 偏移 `(-77, 43)` 错开图案，排在近景之前所以先画）和 `Background`（`scroll_scale = 0.7`，0.58 灰度） |
+| 用到背景的地方 | 每个关卡场景里一个 `ScreenBackground`（`CanvasLayer`，`layer = -10`）+ `viewport_background.tscn` 实例，换关时跟着关卡一起换；其上是两层 `background.tscn` 视差层（远 0.4 / 近 0.7）。标题的预览子视口用的是 `title_background.tscn` |
 | `Scene/Player.tscn` 的 `Camera2D` | 挂在玩家下面，`position_smoothing` 跟随 |
 | `Scripts/ViewPort/CollisionHighlight.gd` | 高亮覆盖层：侧边栏点中碰撞体时，在子视口里框出它（6px 近黑底衬 + 3px 黄色亮线，关抗锯齿）和它的父节点（青色 2px）；亮线有呼吸、轮廓上有跑动的小方点；父节点的 `Sprite2D` / `Polygon2D` / `TextureRect` 都算可见范围 |
 | `Scripts/ViewPort/CollisionToggle.gd` | 子视口左上角「显示碰撞」开关：默认关闭，勾上才画绿色碰撞体；`EventBus.collision_display_changed` 改值时按钮用 `set_pressed_no_signal` 跟上，不放提示音 |
 | `Scripts/ViewPort/Ruler.gd` | 上沿 / 左沿的世界坐标刻度尺：跟着相机滚，数字就是该刻度对应的世界 x / y，用来量碰撞体大概偏了多少 |
-| `Scripts/LevelFlow.gd` | 关卡顺序：站在出口里按 E 换下一关，换关时先用方块溶解盖住子视口面板，全黑那一帧替换 `level` 节点，再从中间长回来并清空代码区；进入关卡时把焦点交给子视口（`gui_release_focus`），并把「显示碰撞」按回默认的关 |
+| `Scripts/LevelFlow.gd` | 关卡顺序：站在出口里按 E 换下一关，换关时先用方块溶解盖住子视口面板，全黑那一帧替换 `level` 节点，再从中间长回来并清空代码区；`restart_level()` 供暂停菜单的「重启关卡」用，同一段过场把当前关换成新实例；进入关卡时把焦点交给子视口（`gui_release_focus`），并把「显示碰撞」按回默认的关 |
 | `Scene/test.tscn` | 游戏本体：`Control` 根铺满窗口，左侧 IDE、右侧子视口，两块等高对齐（启动场景现在是 `Scene/Title/Title.tscn`） |
 
 **IDE 界面**
@@ -99,13 +102,14 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `VFX/scan_fx.gdshader` | 扫描线着色器：一条带余辉的亮带从上往下走，`progress` 由 tween 推 |
 | `VFX/flash_fx.gdshader` | 结果辉光着色器：从指定点扩散的圆环 + 中心柔光，成功时扩环、失败时原地一记红光 |
 | `VFX/dissolve_fx.gdshader` | 换关溶解着色器：画面按 `cell_size` 切成硬边方格，每格用「径向距离 + 4x4 Bayer 有序抖动」算一个翻黑时刻，`progress` 0→1 从四周往里吃掉、1→0 从中间长回来；翻黑格四邻还有没翻的就染暗红，红边只有一格宽 |
+| `VFX/bg_pattern_scroll.gdshader` | 背景纹样着色器：采样坐标用 `fract` 折回，纹样铺满面板且能一直平铺滚动，不会露边；采样的是节点自己的 `TEXTURE`，实例上换贴图照常生效 |
 | `VFX/IDEDormantVFX.gd` | 「IDE 未激活」罩子：焦点不在 IDE 里时整块压暗，中间三个大方块像省略号一样做波浪起伏；焦点回到 IDE 时省略号收笔——停波、依次亮、压成横线擦掉，罩子随后淡出；只画不吃鼠标。等编译结果（`compile_vfx` 组）收干净、再空 0.14 秒才起，不会盖住绿勾 |
 | `VFX/ViewportDormantVFX.gd` | 「子视口失活」罩子：焦点进 IDE 时连闪四下再压暗（0.5），交回子视口时连闪四下再亮起来；盖在刻度尺和按钮上面，只画不吃鼠标 |
 | `VFX/LevelDissolveVFX.gd` | 换关溶解层：`Scene/ViewPort/SubViewport.tscn` 根节点上的 `ColorRect`，盖住整块子视口面板（含刻度尺和按钮），只把 `progress` tween 出去 / 收回来，格子形状和颜色在 `dissolve_fx.gdshader` 里；`LevelFlow` 靠 `level_dissolve` 组找它 |
 | `VFX/DeathBurst.gd` | 死亡碎片：`GPUParticles2D`，贴图 / 数量 / 寿命 / `ParticleProcessMaterial` / 渐变色全部配在 `Scene/Player.tscn` 的 `DeathParticles` 节点上，脚本只有一个 `burst()`（`restart()`） |
 | `Scripts/IDE/CollisionList.gd` | 侧边栏碰撞体列表：搜索过滤、点击高亮、拖动到代码区插入 |
 | `Scripts/ViewPort/ExitButton.gd` | 子视口左上角「退出」按钮：把焦点还给代码编辑器（IDE 收起时改为把 IDE 放回来） |
-| `Scripts/ViewPort/PauseMenu.gd` | 子视口右上角「设置」：`get_tree().paused = true` 暂停整棵树，菜单节点 `PROCESS_MODE_ALWAYS` 保证暂停后按钮 / 滑条照常响应；提供返回游戏、回到标题（先解暂停再换场景）和总 / 音乐 / 音效三条音量滑条 |
+| `Scripts/ViewPort/PauseMenu.gd` | 子视口右上角「设置」：`get_tree().paused = true` 暂停整棵树，菜单节点 `PROCESS_MODE_ALWAYS` 保证暂停后按钮 / 滑条照常响应；提供返回游戏、重启关卡（调 `LevelFlow.restart_level()` 换成本关新实例）、回到标题（先解暂停再换场景）和总 / 音乐 / 音效三条音量滑条 |
 | `Scripts/ViewPort/OpenIDEWindow.gd` | 子视口左上角「打开 IDE」按钮：只在 IDE 收起后出现，按一下放回来 |
 
 **标题**
@@ -143,7 +147,7 @@ OneWay_1.collision.one_way = true
 
 ## 关卡
 
-`Scene/Level/level1~5.tscn` 是五关教学，`Level6~21.tscn` 是后续关卡（`Level22.tscn` 还没进顺序表）；实际顺序写在 `Scripts/LevelFlow.gd` 的 `LEVELS` 数组里，子视口默认实例化第一关。站在出口判定区里按 **E** 进入下一关；换关时整块子视口面板按 8px 方格溶解掉（四周先碎、往中间收，前沿一格暗红），全黑那一帧换关卡节点，再从中间长回来；换关后代码区清空，状态栏显示「第 N / 总关数 关：关卡名」。关卡名在同一个文件的 `TITLES` 里，**顺序必须和 `LEVELS` 一一对应**（不是按文件序号排），6~13 关的标题就是 `LEVELS` 每行末尾那句注释；`TITLES` 目前只补到 13 关，14~21 关状态栏先显示「未命名」，照注释补进 `TITLES` 就行。
+`Scene/Level/level1~4.tscn` 是四关教学，`Level6~21.tscn` 是后续关卡（第 4 关之后直接接第 6 关，`level5` 不在顺序里，`Level22.tscn` 也还没进顺序表）；实际顺序写在 `Scripts/LevelFlow.gd` 的 `LEVELS` 数组里，按 1 → 4 → 6 … → 21 排列，子视口默认实例化第一关。站在出口判定区里按 **E** 进入下一关；换关时整块子视口面板按 8px 方格溶解掉（四周先碎、往中间收，前沿一格暗红），全黑那一帧换关卡节点，再从中间长回来；换关后代码区清空，状态栏显示「第 N / 总关数 关：关卡名」。关卡名在同一个文件的 `TITLES` 里，**顺序必须和 `LEVELS` 一一对应**（第 N 个就是第 N 关），后面的关卡名就是 `LEVELS` 每行末尾那句注释。
 
 | 关卡 | 教什么 | 通关写法 |
 | --- | --- | --- |
@@ -151,10 +155,9 @@ OneWay_1.collision.one_way = true
 | `level2` | `rotation`：把被转竖的桥转平 | `Ground_2.collision.rotation = 0` |
 | `level3` | `scale`：把只搭到中间一截的桥拉长 | `Ground_2.collision.scale_x = 2.5` |
 | `level4` | `enabled` + `one_way`：关掉墙的碰撞，再穿过被两堵墙夹住的单向平台 | `Wall_1.collision.enabled = false`、`OneWay_1.collision.one_way = true` |
-| `level5` | 综合：五样连着用一遍 | 五块提示牌依次给出 position / rotation / scale / enabled / one_way 的写法 |
 
 - 每关都有提示牌（走近自动弹出），写明要动的物件、属性和参考写法；关卡下方铺了伤害区，掉下去回出生点，不会丢已写的代码。
-- `level4` / `level5` 的单向平台两侧用悬空墙夹住，边缘没有能侧跳上去的缺口：只能把 `one_way` 改成 `true`，从下往上穿过。
+- `level4` 的单向平台两侧用悬空墙夹住，边缘没有能侧跳上去的缺口：只能把 `one_way` 改成 `true`，从下往上穿过。
 - 想单独调某一关：打开对应 `.tscn` 按 `F6`（没有 IDE，只能看摆放）；要看规则效果就把 `SubViewport.tscn` 里实例化的关卡换成它，再按 `F5`。摆的不是 `LevelFlow.gd` 列表里的关卡时 `LevelFlow` 不接管出口，按 E 不会换关。
 
 ## 美术素材
@@ -222,7 +225,7 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 | 代码区 | `Square lined dark medium B 4` | 16px | `#181E2E`（亮度 30，压得很淡，只作纸面感） |
 | 侧栏 | `Square lined dark A 1` | 8px | `#242E42`（亮度 45） |
 
-格纹**没有**做成 `StyleBoxTexture`，而是场景里的子节点，原因是 `StyleBoxTexture` 不能画描边：换掉它之后两个面板才拿到 1px 灰绿边框，边框是面板「读得出边界」的关键。`TextureRect` 的平铺写法沿用项目里 `Scene/BackGround/viewport_background.tscn` 已经跑通的那套：
+格纹**没有**做成 `StyleBoxTexture`，而是场景里的子节点，原因是 `StyleBoxTexture` 不能画描边：换掉它之后两个面板才拿到 1px 灰绿边框，边框是面板「读得出边界」的关键。`TextureRect` 的平铺写法（`stretch_mode = tile` + `texture_repeat`）沿用项目里面板底纹已经在用的那套：
 
 - `texture_repeat = 2`（`TEXTURE_REPEAT_ENABLED`）—— 不开只会把边缘像素拉长，看不到重复
 - `stretch_mode = 1`（`STRETCH_TILE`）—— 按原图 1:1 铺，不缩放
@@ -256,7 +259,7 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 - IDE 菜单栏的 **编译**：先扫一遍代码区，再查错 → 应用规则 → 焦点交给子视口，A/D/Shift/空格开始控制角色。出错时弹大红叉并震屏，通过时绿色辉光 + 绿勾。
 - 子视口左上角的 **退出**：焦点回到代码编辑器，继续写规则。
 - 子视口左上角的 **显示碰撞**：默认关闭，只看渲染画面；勾上才画绿色碰撞体，只改绘制，碰撞照常生效。每次进入关卡（含换关）都会按回默认的关，按钮跟着自己复位。
-- 子视口右上角的 **设置**：暂停整棵场景树（角色、物理、关卡的 Tween 都停），弹出面板：**返回游戏**、**回到标题**，以及总音量 / 音乐 / 音效三条滑条。滑条例外直接改 `AudioManager` 的对应总线，BGM 不归场景树管，拖动就能当场听见；回标题前会先解除暂停。
+- 子视口右上角的 **设置**：暂停整棵场景树（角色、物理、关卡的 Tween 都停），弹出面板：**返回游戏**、**重启关卡**、**回到标题**，以及总音量 / 音乐 / 音效三条滑条。**重启关卡**用同一段溶解过场把关卡换成同一关的新实例（角色回出生点、碰撞体恢复初始值、代码区清空），关卡序号和存档都不变。滑条例外直接改 `AudioManager` 的对应总线，BGM 不归场景树管，拖动就能当场听见；回标题前会先解除暂停。
 - 进度只记当前关卡：每次进关（从标题开局、按 E 过关）由 `LevelFlow` 写进存档；标题的 **继续游戏** 直接从那一关开始，**开始游戏** 会把存档覆盖回第一关。
 - 子视口里按 **E**（`interact`）：站在出口判定区域内进入下一关；站在开关判定区内切换开关。
 - 钥匙碰到就拾取（不需要按键）；压力板、伤害区、提示牌、触发区域都是自动判定。
@@ -267,8 +270,8 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 `Scene/Title/Title.tscn` 是现在的启动场景，按 `test.tscn` 的左右分栏复刻玩法构图：
 
 - 左边是 IDE 风格的代码区，开局逐字把标题写成规则（`World.collision.enabled = false`、`Title.collision.position_x += 8` ……），底栏命令：**继续游戏**（仅在有存档时出现，默认选中）/ **开始游戏** / **退出**。上下键（或 W / S）选择，Enter / 空格确认，鼠标悬停即选中。
-- 右边是真正的 `SubViewport`：`viewport_background` 铺底，地面 + 传送门 + 一直往右跑的角色；标题大字由 `Scripts/Title/TitleOverlay.gd` 自绘，奶油白是渲染，暗红残影 + 绿色框是碰撞，差 `+8, -6`，缓慢呼吸。
-- 点开始：绿框先收回 0，扫描线扫过整屏，绿色辉光扩散，黑场后 `change_scene_to_file("res://Scene/test.tscn")`。「继续游戏」和「开始游戏」共用这段过场，只是先告诉 `SaveManager` 从存档那关进还是从第一关进。
+- 右边是真正的 `SubViewport`：`title_background` 铺底，地面 + 传送门 + 一直往右跑的角色；标题大字由 `Scripts/Title/TitleOverlay.gd` 自绘，奶油白是渲染，暗红残影 + 绿色框是碰撞，差 `+8, -6`，缓慢呼吸。
+- 点开始：绿框先收回 0，扫描线扫过整屏，绿色辉光扩散，黑场后切到游戏本体（`Scene/test.tscn`）。「继续游戏」和「开始游戏」共用这段过场，只是先告诉 `SaveManager` 从存档那关进还是从第一关进。
 - 代码区是只读的 `CodeEdit`（自带行号和一个小着色器），光标是单独一块 `ColorRect`，不抢焦点，所以上下键始终归菜单。
 - 这屏不碰玩家数值和关卡：右边角色是 `TitleRunner.gd` 按速度平移精灵，不是 `Player.tscn`，进游戏后才开始真正的物理。
 
@@ -312,6 +315,21 @@ godot --path . res://Scene/Level/demo.tscn
 godot --path . res://Scene/IDE/IDE.tscn
 ```
 
+## 导出（Web）
+
+仓库里已经带了一份 `Web` 导出预设（`export_presets.cfg`），关掉了线程支持（单线程，服务器不用配 COOP/COEP 头）。渲染方法是 `gl_compatibility`，这是 Web 唯一支持的渲染器。
+
+1. `编辑器 → 管理导出模板` 下载模板（.NET 版编辑器和普通版模板不通用，要和打开项目的那个版本对齐）；
+2. `项目 → 导出`，选中 `Web` 预设，导出路径填 `build/web/index.html`；
+3. 导出产物**不能双击打开**，必须经 HTTP 访问。本地验证：
+
+```bash
+cd build/web
+python -m http.server 8000   # 然后访问 http://localhost:8000/index.html
+```
+
+发布到 itch.io 时把 `build/web/` 下的文件打成 zip，`index.html` 要在压缩包的根目录。存档写在浏览器的 IndexedDB 里（`user://save.cfg`），换浏览器或清缓存会丢；音频要等第一次点击 / 按键后才会响。
+
 ## 音频
 
 两条总线：`Master`（总音量）→ `Music` / `SFX`，布局存在 `default_bus_layout.tres`，编辑器里也能直接调。所有声音统一走自动加载的 `AudioManager`（`Scripts/AutoLoad/AudioManager.gd`），不要在场景里另外挂 `AudioStreamPlayer`。
@@ -336,9 +354,9 @@ Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转）
 VFX/               表现层（CompileVFX.gd 编译过场 + 扫描线 / 结果辉光两个 canvas_item 着色器；LevelDissolveVFX.gd 换关溶解 + dissolve_fx.gdshader 方块溶解着色器；DeathBurst.gd 死亡粒子；IDEDormantVFX.gd IDE 未激活时的方块波浪罩；ViewportDormantVFX.gd 子视口失活闪暗）
 Theme/             共用资源（background.tres：背景 TileSet；ide_panels.tres：IDE 全部面板的主题；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题；default_bus_layout.tres：音频总线布局 Master / Music / SFX）
 Scene/             场景
-  BackGround/      关卡背景（TileMapLayer）
+  BackGround/      背景：viewport_background.tscn（各关铺满面板的滚动纹样）、title_background.tscn（标题用的旧版横移纹样）、background.tscn（TileMapLayer 装饰层）、front_ground.tscn（前景）
   Props/           地面 / 墙壁 / 出口 + 九个新物件
-  Level/           关卡（level1~5.tscn 五关教学 + Level6~21.tscn 后续关卡，顺序见 Scripts/LevelFlow.gd；level0.tscn 旧关，demo.tscn 物件演示关）
+  Level/           关卡（level1~4.tscn 四关教学 + Level6~21.tscn 后续关卡，顺序见 Scripts/LevelFlow.gd；level5.tscn 已停用，level0.tscn 旧关，demo.tscn 物件演示关）
   ViewPort/        子视口场景（SubViewportContainer + SubViewport）
   IDE/             IDE 界面场景
   Title/           标题场景（左右分屏 + 预览角色 + 开始过场）
@@ -351,10 +369,12 @@ Scripts/
   Props/           物件脚本（Ground / Wall / Exit / Switch / SwitchDoor / Key / PressurePlate / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone）
   StateMachine/    玩家状态机
   IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表、窗口收起 / 放回 IDEWindow.gd）
-  ViewPort/        子视口脚本（退出按钮、设置 / 暂停菜单、显示碰撞开关、碰撞体高亮、打开 IDE 按钮）
+  ViewPort/        子视口脚本（退出按钮、设置 / 暂停菜单、显示碰撞开关、碰撞体高亮、打开 IDE 按钮、背景滚动 ViewportBackground.gd）
   Levels/          关卡脚本（DemoWiring.gd 接线范例、PlayerSpawner.gd 玩家生成器）
   LevelFlow.gd     关卡顺序（出口交互换下一关，换关中间播方块溶解，换关后清空代码区）
   Title/           标题脚本（TitleScreen / TitleOverlay / TitleRunner）
+Data/
+  Text.gd          全局文本表（autoload Text）：提示牌文字 + 状态栏提示，改文案只动这里
   Player.gd        玩家控制
   PlayerData.gd    玩家数值
   CollisionShape.gd 碰撞多边形绘制
@@ -387,7 +407,8 @@ git commit -m "feat: ..."
 
 | 段 | 忽略什么 | 为什么 |
 | --- | --- | --- |
-| Godot 生成物 | `.godot/`、`.import/`、`export_presets.cfg`、`*.translation` | 重开项目会自动重建，体积大且和机器相关 |
+| Godot 生成物 | `.godot/`、`.import/`、`*.translation` | 重开项目会自动重建，体积大且和机器相关 |
+| 导出凭证 | `export.cfg`、`export_credentials.cfg` | 签名 / 密钥，只该留在本机（`export_presets.cfg` 是预设配置，**要提交**） |
 | 导出产物 | `build/`、`export/`、`*.exe`、`*.pck`、`*.apk`、各种压缩包 | 由源码生成，不入库 |
 | 编译中间产物 | `bin/`、`obj/`、`*.dll`、`*.pdb`、`*.so`、`*.dylib` | 本工程是纯 GDScript，留着防止以后接 .NET / GDExtension 时误提交 |
 | 临时与日志 | `*.tmp`、`*.temp`、`*.log`、`*~`、`*.bak`、`*.orig`、`*.rej`、`*.swp`、`*.dmp`、`mono_crash.*.json` | 编辑器崩溃会留下 `xxx.tscn<数字>.tmp` 这类文件 |

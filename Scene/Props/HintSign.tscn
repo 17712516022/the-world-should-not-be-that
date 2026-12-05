@@ -58,8 +58,7 @@ corner_radius_bottom_left = 6
 
 [node name="HintSign" type="Area2D" unique_id=1825513226]
 script = ExtResource("1_sign")
-text = "走近提示牌会自动显示这段文字，走开就消失。
-（在检查器里改 Hint Sign 的 Text，一行一个提示。）"
+hint_id = &"sign.default"
 
 [node name="HintSprite2D" type="AnimatedSprite2D" parent="." unique_id=234013558]
 unique_name_in_owner = true
@@ -68,7 +67,7 @@ texture_filter = 1
 position = Vector2(0, -24)
 scale = Vector2(3, 3)
 sprite_frames = SubResource("SpriteFrames_2yduj")
-frame_progress = 0.7907651
+frame_progress = 0.08319401
 
 [node name="Bubble" type="PanelContainer" parent="." unique_id=1570481298]
 unique_name_in_owner = true

@@ -409,7 +409,23 @@ func _enter_game() -> void:
 	black.tween_property(fade, "modulate:a", 1.0, 0.18)
 	await black.finished
 
-	get_tree().change_scene_to_file(GAME_SCENE)
+	_swap_to_game()
+
+
+## 交接给游戏本体。这里不用 change_scene_to_file：它先把旧场景删掉、下一帧才挂新场景，
+## 中间会渲染出一帧什么都没有的画面（只剩默认清屏色，看起来像整屏发空）。
+## 改成先把新场景挂进 root、把 current_scene 指过去，再丢掉标题——换场这一帧标题还在底下兜着。
+func _swap_to_game() -> void:
+	var packed := load(GAME_SCENE) as PackedScene
+	if packed == null:
+		push_error("TitleScreen：加载游戏场景失败 %s" % GAME_SCENE)
+		return
+
+	var game := packed.instantiate()
+	get_tree().root.add_child(game)
+	get_tree().current_scene = game
+	# 标题在这帧结束后才真正释放，所以换场的这一帧底下还有画面
+	queue_free()
 
 
 func _play_flash() -> void:

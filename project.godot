@@ -21,6 +21,7 @@ buses/default_bus_layout="res://Theme/default_bus_layout.tres"
 
 [autoload]
 
+Text="*res://Data/Text.gd"
 KeysUnit="*res://Scripts/AutoLoad/KeysUnit.gd"
 PlayerDataManager="*res://Scripts/AutoLoad/PlayerDataManager.gd"
 AudioManager="*res://Scripts/AutoLoad/AudioManager.gd"

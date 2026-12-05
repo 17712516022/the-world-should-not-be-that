@@ -31,8 +31,7 @@ position = Vector2(-600, -80)
 
 [node name="HintSign_1" parent="." unique_id=868232004 instance=ExtResource("4_hint")]
 position = Vector2(-450, -120)
-text = "开关按 E 启停右侧的移动平台；踩住压力板会让单向平台失效；走进右侧的触发区域会关掉尖刺；先捡钥匙，出口才放行。
-也可以自己写代码：OneWay_1.collision.one_way = false，或者用 enabled 关掉任意碰撞体。"
+hint_id = &"demo.props"
 
 [node name="Switch_1" parent="." unique_id=1219943289 instance=ExtResource("5_switch")]
 position = Vector2(-250, -40)

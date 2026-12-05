@@ -11,7 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://7bsn57brtwxw" path="res://Asserts/Retro-Lines-16x16/With-Background/Environment.png" id="9_env"]
 [ext_resource type="Texture2D" uid="uid://b1dqrlhc12rmo" path="res://Asserts/Retro-Lines-16x16/Player.png" id="10_player"]
 [ext_resource type="Texture2D" uid="uid://uitae8hwxcy6" path="res://Asserts/Retro-Lines-16x16/Fireworks.png" id="11_fireworks"]
-[ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="12_viewport_bg"]
+[ext_resource type="PackedScene" path="res://Scene/BackGround/title_background.tscn" id="12_viewport_bg"]
 [ext_resource type="Shader" uid="uid://damlvqwk1e4il" path="res://VFX/scan_fx.gdshader" id="13_scan"]
 [ext_resource type="Shader" uid="uid://yj4mfyjcjd0j" path="res://VFX/flash_fx.gdshader" id="14_flash"]
 

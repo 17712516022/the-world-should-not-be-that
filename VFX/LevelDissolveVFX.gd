@@ -15,8 +15,8 @@ class_name LevelDissolveVFX extends ColorRect
 const DISSOLVE_SHADER: Shader = preload("res://VFX/dissolve_fx.gdshader")
 
 ## 收关 / 开新关的时长（秒）。十三关会连着刷，整段压在半秒左右
-const OUT_TIME := 0.28
-const IN_TIME := 0.26
+const OUT_TIME := 0.6
+const IN_TIME := 0.6
 
 ## 一格多宽（像素）。太小会糊成渐变，太大像贴马赛克，8 和像素美术同档
 @export_range(4.0, 64.0, 1.0) var cell_size: float = 8.0:

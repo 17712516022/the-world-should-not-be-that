@@ -5,8 +5,28 @@
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="3_exit"]
 [ext_resource type="PackedScene" uid="uid://drwypo2uo0o30" path="res://Scene/Props/HintSign.tscn" id="4_hint"]
 [ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="5_hazard"]
+[ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="12_bg"]
+[ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="level2" type="Node2D" unique_id=1282833057]
+
+[node name="ScreenBackground" type="CanvasLayer" parent="." unique_id=857131515]
+layer = -10
+
+[node name="ViewportBackground" parent="ScreenBackground" unique_id=1964764267 instance=ExtResource("20_vbg")]
+
+[node name="FarBackground" type="Parallax2D" parent="." unique_id=666350524]
+scroll_scale = Vector2(0.4, 0.4)
+
+[node name="FarBackground" parent="FarBackground" unique_id=1617126529 instance=ExtResource("12_bg")]
+modulate = Color(0.33, 0.35, 0.35, 0.6627451)
+position = Vector2(-77, 43)
+
+[node name="Background" type="Parallax2D" parent="." unique_id=1622662039]
+scroll_scale = Vector2(0.7, 0.7)
+
+[node name="Background" parent="Background" unique_id=1429648936 instance=ExtResource("12_bg")]
+modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 
 [node name="PlayerSpawner" parent="." unique_id=1821590408 instance=ExtResource("1_spawner")]
 position = Vector2(-1400, -78)
@@ -17,54 +37,54 @@ scale = Vector2(3.2, 1)
 
 [node name="Sprite2D" parent="Ground_1" index="0" unique_id=742153218]
 offset_left = -162.49997
-offset_right = -36.333313
+offset_right = -99.47914
 
 [node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
-polygon = PackedVector2Array(290, 33, 290, 49, -88.1875, 48, -88.1875, 32)
+polygon = PackedVector2Array(101.1875, 32, 101.1875, 48, -88.1875, 48, -88.1875, 32)
 modiferable = false
 
 [node name="Ground_2" parent="." unique_id=365433100 instance=ExtResource("2_ground")]
-position = Vector2(300, 12)
+position = Vector2(-346, 8)
 
 [node name="Sprite2D" parent="Ground_2" index="0" unique_id=742153218]
 offset_left = -455.0
 offset_top = -4.0
-offset_right = -152.33334
+offset_right = -277.6667
 offset_bottom = 15.5
 
 [node name="GroundCollisionShape" parent="Ground_2" index="1" unique_id=1883833289]
 position = Vector2(0, 0)
 rotation = 1.5707964
-polygon = PackedVector2Array(-455, -12.5, 455, -12.5, 455, 12.5, -455, 12.5)
+polygon = PackedVector2Array(-455, -4, 76, -4, 76, 13, -455, 12.5)
 
 [node name="Ground_3" parent="." unique_id=1751601973 instance=ExtResource("2_ground")]
-position = Vector2(1200, 12)
+position = Vector2(143, 12)
 scale = Vector2(2.4, 1)
 
 [node name="Sprite2D" parent="Ground_3" index="0" unique_id=742153218]
 offset_left = -166.25
-offset_right = -38.833336
+offset_right = -102.638885
 
 [node name="GroundCollisionShape" parent="Ground_3" index="1" unique_id=1883833289]
-polygon = PackedVector2Array(290, 33, 290, 49, -91.41669, 47, -92.25, 32)
+polygon = PackedVector2Array(99, 33, 99, 48, -91.41669, 47, -92.25, 32)
 modiferable = false
 
 [node name="HintSign_1" parent="." unique_id=1150370981 instance=ExtResource("4_hint")]
-position = Vector2(-1320, -80)
-text = "第 2 关：rotation
-桥的碰撞体被转了 90 度，画面里的桥却是平的。
-把它转回来：Ground_2.collision.rotation = 0
-直接踩会掉下去，编译后再走。"
+position = Vector2(-1182, -9)
+hint_id = &"level2.rotation"
 
 [node name="HintSignCollisionShape" parent="HintSign_1" index="2" unique_id=1724742011]
 modiferable = false
 
 [node name="Exit_1" parent="." unique_id=1596298224 instance=ExtResource("3_exit")]
-position = Vector2(1450, -66)
+position = Vector2(75, -42)
 
 [node name="Hazard_1" parent="." unique_id=1252207614 instance=ExtResource("5_hazard")]
 position = Vector2(0, 500)
 scale = Vector2(60, 2)
+
+[node name="HazardSprite2D" parent="Hazard_1" index="0" unique_id=507193315]
+position = Vector2(-13.483333, -48)
 
 [node name="HazardCollisionShape" parent="Hazard_1" index="1" unique_id=1314476382]
 modiferable = false

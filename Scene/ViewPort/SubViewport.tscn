@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://d3eylbyb7h8ef"]
 
-[ext_resource type="PackedScene" uid="uid://bxfirfcx55vb5" path="res://Scene/Level/Level21.tscn" id="2_w8w0y"]
 [ext_resource type="Script" uid="uid://brfvhbv1o7bvq" path="res://Scripts/ViewPort/ExitButton.gd" id="3_exit"]
 [ext_resource type="Script" uid="uid://dajkby2sbjp0u" path="res://Scripts/ViewPort/Ruler.gd" id="4_ruler"]
 [ext_resource type="Script" uid="uid://jsg4qce4d17u" path="res://Scripts/LevelFlow.gd" id="5_flow"]
@@ -83,8 +82,6 @@ size = Vector2i(824, 435)
 render_target_update_mode = 4
 script = ExtResource("5_flow")
 
-[node name="Level21" parent="ViewportFrame/SubViewport" unique_id=1298257643 instance=ExtResource("2_w8w0y")]
-
 [node name="UI" type="Control" parent="." unique_id=1604846261]
 layout_mode = 2
 mouse_filter = 2
@@ -105,6 +102,7 @@ offset_left = 30.0
 offset_top = 30.0
 offset_right = 94.0
 offset_bottom = 58.0
+theme_override_font_sizes/font_size = 20
 text = "退出"
 script = ExtResource("3_exit")
 
@@ -121,6 +119,7 @@ grow_horizontal = 0
 tooltip_text = "暂停游戏，返回标题或调整音量"
 focus_mode = 0
 mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 20
 text = "设置"
 
 [node name="CollisionToggle" type="CheckButton" parent="UI" unique_id=1934725581]
@@ -129,7 +128,8 @@ offset_left = 30.0
 offset_top = 64.0
 offset_right = 170.0
 offset_bottom = 92.0
-tooltip_text = "勾上：画出碰撞体；取消：只看渲染画面（碰撞照常生效）"
+tooltip_text = "画出碰撞体"
+theme_override_font_sizes/font_size = 20
 text = "显示碰撞"
 script = ExtResource("6_toggle")
 
@@ -141,6 +141,7 @@ offset_top = 98.0
 offset_right = 170.0
 offset_bottom = 126.0
 tooltip_text = "把 IDE 放回来，接着写规则"
+theme_override_font_sizes/font_size = 20
 text = "打开 IDE"
 script = ExtResource("8_open_ide")
 
@@ -352,6 +353,21 @@ theme_override_styles/pressed = SubResource("SB_btn_pressed")
 theme_override_styles/hover = SubResource("SB_btn_hover")
 theme_override_styles/focus = SubResource("SB_empty")
 text = "返回游戏"
+
+[node name="RestartButton" type="Button" parent="PauseMenu/Center/Panel/Margin/Layout" unique_id=1904775203]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
+theme_override_colors/font_pressed_color = Color(0.921569, 0.929412, 0.913725, 1)
+theme_override_colors/font_hover_color = Color(0.458824, 0.141176, 0.219608, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("SB_btn_normal")
+theme_override_styles/pressed = SubResource("SB_btn_pressed")
+theme_override_styles/hover = SubResource("SB_btn_hover")
+theme_override_styles/focus = SubResource("SB_empty")
+text = "重启关卡"
 
 [node name="TitleButton" type="Button" parent="PauseMenu/Center/Panel/Margin/Layout" unique_id=109910711]
 unique_name_in_owner = true

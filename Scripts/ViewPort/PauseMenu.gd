@@ -2,7 +2,7 @@ class_name PauseMenu extends Control
 
 ## 子视口面板上的暂停菜单：点右上角「设置」把整棵树冻住，再决定接下来去哪。
 ##
-## 里面能做三件事：返回游戏、回到标题、调总 / 音乐 / 音效音量。
+## 里面能做四件事：返回游戏、重启当前关卡、回到标题、调总 / 音乐 / 音效音量。
 ## 暂停用 SceneTree.paused，本节点在场景里设成 PROCESS_MODE_ALWAYS，
 ## 所以冻住之后按钮和滑条照样响应；背景音乐不归场景树管，拖滑条能当场听见。
 ##
@@ -13,6 +13,8 @@ class_name PauseMenu extends Control
 const TITLE_SCENE := "res://Scene/Title/Title.tscn"
 ## 「设置」按钮所在的组（Scene/ViewPort/SubViewport.tscn 的 UI/SettingsButton）
 const OPEN_BUTTON_GROUP := "pause_open_button"
+## 关卡流程所在的组：Scene/ViewPort/SubViewport.tscn 的 SubViewport 挂着 LevelFlow.gd
+const LEVEL_FLOW_GROUP := "level"
 
 @onready var _master_slider: HSlider = %MasterSlider
 @onready var _master_value: Label = %MasterValue
@@ -21,6 +23,7 @@ const OPEN_BUTTON_GROUP := "pause_open_button"
 @onready var _sfx_slider: HSlider = %SfxSlider
 @onready var _sfx_value: Label = %SfxValue
 @onready var _resume_button: Button = %ResumeButton
+@onready var _restart_button: Button = %RestartButton
 @onready var _title_button: Button = %TitleButton
 
 
@@ -37,8 +40,9 @@ func _ready() -> void:
 	_setup_slider(_sfx_slider, _sfx_value, AudioManager.sfx_volume, _set_sfx)
 
 	_resume_button.pressed.connect(_resume)
+	_restart_button.pressed.connect(_restart_level)
 	_title_button.pressed.connect(_back_to_title)
-	for button in [_resume_button, _title_button]:
+	for button in [_resume_button, _restart_button, _title_button]:
 		button.mouse_entered.connect(_on_hover)
 
 
@@ -55,6 +59,19 @@ func open() -> void:
 func _resume() -> void:
 	AudioManager.play(AudioManager.Sound.UiConfirm, -6.0)
 	_close()
+
+
+## 重启当前关：关卡节点换成同一关的新实例（代码区、碰撞体改动、角色位置全部回到开局）。
+## 换关的溶解动画归 LevelFlow 管，这里只负责先把暂停解开、菜单收掉，
+## 不然整棵树还冻着，溶解的 tween 不会往前走。
+func _restart_level() -> void:
+	AudioManager.play(AudioManager.Sound.UiConfirm, -6.0)
+	var flow := get_tree().get_first_node_in_group(LEVEL_FLOW_GROUP)
+	if flow == null or not flow.has_method("restart_level"):
+		push_warning("PauseMenu：找不到 LevelFlow，重启关卡失败")
+		return
+	_close()
+	flow.call("restart_level")
 
 
 func _back_to_title() -> void:

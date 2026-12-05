@@ -2,11 +2,31 @@
 
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_s6kns"]
 [ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="2_4hpni"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="3_7h28v"]
 [ext_resource type="PackedScene" uid="uid://5yqglrjsanu2" path="res://Scene/Props/Wall.tscn" id="3_jc731"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="4_m5a7j"]
 [ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="5_7h28v"]
+[ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="12_bg"]
+[ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="Level7" type="Node2D" unique_id=1747834697]
+[node name="ScreenBackground" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+
+[node name="FarBackground" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.4, 0.4)
+
+[node name="FarBackground" parent="FarBackground" instance=ExtResource("12_bg")]
+modulate = Color(0.33, 0.35, 0.35, 0.6627451)
+position = Vector2(-77, 43)
+
+[node name="Background" type="Parallax2D" parent="." unique_id=884237750]
+scroll_scale = Vector2(0.7, 0.7)
+
+[node name="Background" parent="Background" unique_id=130093857 instance=ExtResource("12_bg")]
+modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 
 [node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_s6kns")]
 
@@ -16,6 +36,14 @@ offset_right = 190.66669
 
 [node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
 polygon = PackedVector2Array(862, 32, 862, 48, -34, 48, -34, 32)
+
+[node name="Hazard" parent="Ground/GroundCollisionShape" index="0" unique_id=98300350 instance=ExtResource("3_7h28v")]
+position = Vector2(446, 509)
+
+[node name="HazardCollisionShape" parent="Ground/GroundCollisionShape/Hazard" index="1" unique_id=1314476382]
+position = Vector2(0, -238)
+scale = Vector2(60, 1)
+modiferable = false
 
 [node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("2_4hpni")]
 position = Vector2(23, -61)
@@ -55,6 +83,7 @@ position = Vector2(702, -48)
 requires_key = true
 
 [editable path="Ground"]
+[editable path="Ground/GroundCollisionShape/Hazard"]
 [editable path="Key"]
 [editable path="Wall"]
 [editable path="Wall2"]

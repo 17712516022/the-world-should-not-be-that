@@ -6,8 +6,28 @@
 [ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="4_7rgd6"]
 [ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="5_tje0c"]
 [ext_resource type="PackedScene" uid="uid://caskvw53hbem2" path="res://Scene/Player.tscn" id="6_kq55m"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="8_7rgd6"]
+[ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="12_bg"]
+[ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="Level13" type="Node2D" unique_id=547416616]
+[node name="ScreenBackground" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+
+[node name="FarBackground" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.4, 0.4)
+
+[node name="FarBackground" parent="FarBackground" instance=ExtResource("12_bg")]
+modulate = Color(0.33, 0.35, 0.35, 0.6627451)
+position = Vector2(-77, 43)
+
+[node name="Background" type="Parallax2D" parent="." unique_id=701545231]
+scroll_scale = Vector2(0.7, 0.7)
+
+[node name="Background" parent="Background" unique_id=1333219205 instance=ExtResource("12_bg")]
+modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 
 [node name="Key" parent="." unique_id=860438862 instance=ExtResource("1_6xypp")]
 position = Vector2(683, -154)
@@ -51,6 +71,13 @@ position = Vector2(70, -77)
 
 [node name="PlayerCollisionShape" parent="Player" index="2" unique_id=1783321643]
 scale = Vector2(0.001, 0.001)
+
+[node name="Hazard" parent="." unique_id=98300350 instance=ExtResource("8_7rgd6")]
+position = Vector2(511, 538)
+
+[node name="HazardCollisionShape" parent="Hazard" index="1" unique_id=1314476382]
+position = Vector2(0, -238)
+scale = Vector2(60, 1)
 modiferable = false
 
 [editable path="Key"]
@@ -59,3 +86,4 @@ modiferable = false
 [editable path="OneWayPlatform"]
 [editable path="OneWayPlatform2"]
 [editable path="Player"]
+[editable path="Hazard"]

@@ -6,8 +6,28 @@
 [ext_resource type="PackedScene" uid="uid://bcjl30fhlj36b" path="res://Scene/Props/SwitchDoor.tscn" id="4_sdd61"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="5_sdd61"]
 [ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="6_yvgs1"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="8_hs5c6"]
+[ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="12_bg"]
+[ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="Level20" type="Node2D" unique_id=288643059]
+[node name="ScreenBackground" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+
+[node name="FarBackground" type="Parallax2D" parent="."]
+scroll_scale = Vector2(0.4, 0.4)
+
+[node name="FarBackground" parent="FarBackground" instance=ExtResource("12_bg")]
+modulate = Color(0.33, 0.35, 0.35, 0.6627451)
+position = Vector2(-77, 43)
+
+[node name="Background" type="Parallax2D" parent="." unique_id=1301597034]
+scroll_scale = Vector2(0.7, 0.7)
+
+[node name="Background" parent="Background" unique_id=651965220 instance=ExtResource("12_bg")]
+modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 
 [node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_goa1k")]
 
@@ -50,7 +70,16 @@ position = Vector2(364, -13)
 [node name="KeyCollisionShape" parent="Key" index="1" unique_id=1836678467]
 enabled = false
 
+[node name="Hazard" parent="." unique_id=98300350 instance=ExtResource("8_hs5c6")]
+position = Vector2(253, 531)
+
+[node name="HazardCollisionShape" parent="Hazard" index="1" unique_id=1314476382]
+position = Vector2(0, -238)
+scale = Vector2(60, 1)
+modiferable = false
+
 [editable path="Ground"]
 [editable path="Switch"]
 [editable path="Exit"]
 [editable path="Key"]
+[editable path="Hazard"]

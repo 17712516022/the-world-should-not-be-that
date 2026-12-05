@@ -9,6 +9,9 @@ extends SubViewport
 
 const LEVELS: Array[String] = [
 	"res://Scene/Level/level1.tscn",
+	"res://Scene/Level/level2.tscn",
+	"res://Scene/Level/level3.tscn",
+	"res://Scene/Level/level4.tscn",
 	"res://Scene/Level/Level6.tscn",#离家出走
 	"res://Scene/Level/Level7.tscn",#队友别卡我视野
 	"res://Scene/Level/Level8.tscn",#有几个真的？
@@ -25,17 +28,15 @@ const LEVELS: Array[String] = [
 	"res://Scene/Level/Level19.tscn",#让我们向下
 	"res://Scene/Level/Level20.tscn",#快过来
 	"res://Scene/Level/Level21.tscn",#Switch大师
-	
-	"res://Scene/Level/level2.tscn",
-	"res://Scene/Level/level3.tscn",
-	"res://Scene/Level/level4.tscn",
-	"res://Scene/Level/level5.tscn",
 ]
 
-## 状态栏显示的关卡名，顺序必须和 LEVELS 一一对应（不是按文件序号排的）。
-## 6~13 关的标题就是 LEVELS 里每行末尾那句注释。
+## 状态栏显示的关卡名，顺序必须和 LEVELS 一一对应（第 N 个就是第 N 关）。
+## 教学关的描述沿用原来的写法，后面的关卡名就是 LEVELS 里每行末尾那句注释。
 const TITLES: Array[String] = [
 	"position：把碰撞体挪回该在的位置",
+	"rotation：把转错方向的碰撞体转回来",
+	"scale：把太短的碰撞体拉到两边",
+	"enabled / one_way：开关碰撞体与单向平台",
 	"离家出走",
 	"队友别卡我视野",
 	"有几个真的？",
@@ -44,10 +45,14 @@ const TITLES: Array[String] = [
 	"无用",
 	"找找找",
 	"蚂蚁",
-	"rotation：把转错方向的碰撞体转回来",
-	"scale：把太短的碰撞体拉到两边",
-	"enabled / one_way：开关碰撞体与单向平台",
-	"综合：把五样连着用一遍",
+	"Switch",
+	"箱子",
+	"炼狱",
+	"登神",
+	"牙齿",
+	"让我们向下",
+	"快过来",
+	"Switch大师",
 ]
 
 const LEVEL_ROOT := "level"
@@ -123,7 +128,7 @@ func _on_player_interact(_body: Node2D, target: Node2D) -> void:
 	if _index < 0 or _switching or not (target is Exit):
 		return
 	if _index + 1 >= LEVELS.size():
-		_announce("已经是最后一关，全部完成。")
+		_announce(Text.message(&"level.last"))
 		return
 	_index += 1
 	_switch_level(_index)
@@ -134,7 +139,7 @@ func _on_key_picked(_key_node: Node2D) -> void:
 	var editor := get_tree().get_first_node_in_group("code_editor") as CodeEditor
 	if editor == null:
 		return
-	editor.show_message("已拿到钥匙，需要钥匙的出口解锁了。")
+	editor.show_message(Text.message(&"key.picked"))
 
 
 ## 换关：读好下一关 → 溶解盖住面板 → 全黑时换节点 → 从中间长回来 → 清代码、报关卡。
@@ -149,6 +154,37 @@ func _switch_level(index: int) -> void:
 		_switching = false
 		return
 
+	await _swap_with_dissolve(packed)
+	if not is_instance_valid(self):
+		return
+
+	# 先放开交互再报关卡：_announce 万一出错（比如 TITLES 越界）也不会把 _switching 卡死
+	_switching = false
+	_announce()
+
+
+## 重开当前关（暂停菜单的「重启关卡」）：把关卡节点换成同一关的新实例。
+## 关卡序号和存档都不动，只是这一关从头来一遍；清代码和报关卡号和换关一样。
+func restart_level() -> void:
+	if _switching or _index < 0 or _index >= LEVELS.size():
+		return
+
+	var packed := load(LEVELS[_index]) as PackedScene
+	if packed == null:
+		push_error("LevelFlow：加载关卡失败 %s" % LEVELS[_index])
+		return
+
+	_switching = true
+	await _swap_with_dissolve(packed)
+	if not is_instance_valid(self):
+		return
+	_switching = false
+	_announce()
+
+
+## 溶解盖住面板 → 全黑那一帧换关卡节点 → 从中间长回来。
+## 换关和重开当前关共用这一段，调用前 _switching 已经置 true。
+func _swap_with_dissolve(packed: PackedScene) -> void:
 	var dissolve := _dissolve()
 	if dissolve != null:
 		await dissolve.play_out()
@@ -166,10 +202,6 @@ func _switch_level(index: int) -> void:
 		if not is_instance_valid(self):
 			return
 		await dissolve.play_in()
-
-	# 先放开交互再报关卡：_announce 万一出错（比如 TITLES 越界）也不会把 _switching 卡死
-	_switching = false
-	_announce()
 
 
 ## 只换 level 这一个子节点，别的（IDE / 子视口 / 相机 / 碰撞体列表）跟着自动刷新
@@ -206,8 +238,8 @@ func _announce(extra: String = "") -> void:
 	editor.set_caret_line(0)
 	editor.set_caret_column(0)
 
-	# TITLES 只补到 13 关，后面新加的关卡先显示「未命名」，别让越界把状态栏打空
-	var title : String = TITLES[_index] if _index >= 0 and _index < TITLES.size() else "未命名"
+	# TITLES 和 LEVELS 一样长，后面新加的关卡还没起名就先显示「未命名」，别让越界把状态栏打空
+	var title : String = TITLES[_index] if _index >= 0 and _index < TITLES.size() else Text.message(&"level.unnamed")
 	var message := "第 %d / %d 关：%s" % [_index + 1, LEVELS.size(), title]
 	if not extra.is_empty():
 		message += "（%s）" % extra
