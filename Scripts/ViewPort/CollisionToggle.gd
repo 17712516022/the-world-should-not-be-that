@@ -12,9 +12,17 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
 	button_pressed = EventBus.collision_display_visible
 	toggled.connect(_on_toggled)
+	# 别处改模式时按钮跟着走（换关时 LevelFlow 会把模式按回默认的「关」）
+	EventBus.collision_display_changed.connect(_on_display_changed)
 
 
 func _on_toggled(pressed: bool) -> void:
 	AudioManager.play(AudioManager.Sound.UiClick, -8.0)
 	EventBus.collision_display_visible = pressed
 	EventBus.collision_display_changed.emit(pressed)
+
+
+## 模式被别处改了：只同步按钮外观，不走 toggled，所以不会补一声提示音
+func _on_display_changed(visible_now: bool) -> void:
+	if button_pressed != visible_now:
+		set_pressed_no_signal(visible_now)

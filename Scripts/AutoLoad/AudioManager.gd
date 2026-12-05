@@ -68,6 +68,12 @@ const SFX_BUS := "SFX"
 ## 音效同时最多响几个，超出后复用最早的那个通道。
 const SFX_VOICES := 12
 
+## 全局背景音乐：目前只有一首，标题和关卡共用。AudioManager 是 autoload，
+## 换场景时它不会重建，所以音乐不会从头再来。
+const BGM_PATH := "res://Audio/BGM/Corrupted Pixel World.mp3"
+## 音乐叠在 Music 总线上的相对音量；比总线低一档，垫在音效下面
+const BGM_VOLUME_DB := -6.0
+
 ## 线性音量，0~1。总音量作用在 Master 总线上，音乐 / 音效各管各的总线。
 var master_volume: float = 1.0:
 	set(value):
@@ -99,6 +105,8 @@ func _ready() -> void:
 	_apply_bus_volume(MUSIC_BUS, music_volume)
 	_apply_bus_volume(SFX_BUS, sfx_volume)
 	_create_players()
+	# 从启动就开始放，标题和关卡之间不断档
+	play_music(BGM_PATH, true, BGM_VOLUME_DB)
 
 ## 播一个音效（走 SFX 总线）。volume_db 是叠加在总线音量上的相对音量，pitch 是音高倍数。
 ## 同一个音效可以叠着响，互不打断；超过 SFX_VOICES 个时复用最早的那一路。
@@ -115,7 +123,8 @@ func play(sound: Sound, volume_db: float = 0.0, pitch: float = 1.0) -> AudioStre
 	player.play()
 	return player
 
-## 播背景音乐（走 Music 总线）。音乐资源还没有，等有文件了直接传 res:// 路径。
+## 播背景音乐（走 Music 总线）。loop 为真时放到结尾会自己接上：
+## 导入设置里开了循环的话流自己接，没开就靠 finished 重播。
 func play_music(path: String, loop: bool = true, volume_db: float = 0.0) -> void:
 	var stream := _load_stream(path)
 	if stream == null:

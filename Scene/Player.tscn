@@ -166,7 +166,7 @@ metadata/_custom_type_script = "uid://cox1vhd8tsw3"
 
 [node name="PlayerCollisionShape" parent="." unique_id=1783321643 instance=ExtResource("9_g1hv4")]
 position = Vector2(2.3841858e-07, -9)
-polygon = PackedVector2Array(7, -6, 7, 9, -5, 9, -5, -6)
+polygon = PackedVector2Array(5, -6, 5, 9, -5, 9, -5, -6)
 fill_color = Color(1, 0.64705884, 0.16470589, 0.39215687)
 outline_color = Color(0.827451, 0.4509804, 0, 1)
 modiferable = true

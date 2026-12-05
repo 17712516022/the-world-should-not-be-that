@@ -4,9 +4,11 @@ extends Node
 ## 物件之间不互相拿引用，事件都从这里转一手：谁发生、谁需要就自己连信号。
 
 ## 视口当前的显示模式：true = 画出碰撞体，false = 只看渲染画面。
+## 默认 false（只看画面）：进入关卡时 LevelFlow 会把它按回这个默认值，
+## 玩家要对着碰撞体量位置时再自己勾「显示碰撞」。
 ## 由子视口左上角的“显示碰撞”开关切换；碰撞体和高亮层自己读这个值决定画不画。
 ## 只影响绘制，不影响物理：关掉后碰撞照常生效。
-var collision_display_visible: bool = true
+var collision_display_visible: bool = false
 
 ## 碰撞体显示模式变化，参数是切换后的状态。
 signal collision_display_changed(visible: bool)

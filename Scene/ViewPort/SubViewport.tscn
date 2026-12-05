@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://cy8q5i4uy46co" path="res://Scripts/ViewPort/CollisionToggle.gd" id="6_toggle"]
 [ext_resource type="Script" uid="uid://d4jx8fhlfxt32" path="res://Scripts/ViewPort/OpenIDEWindow.gd" id="8_open_ide"]
 [ext_resource type="Script" uid="uid://cn34gl3y86m2r" path="res://VFX/ViewportDormantVFX.gd" id="9_vfx_dormant"]
+[ext_resource type="Script" uid="uid://cnpnfc8nyieqp" path="res://VFX/LevelDissolveVFX.gd" id="10_vfx_dissolve"]
 
 [node name="ViewportBackdrop" type="PanelContainer" unique_id=663588276 groups=["viewport_panel"]]
 anchor_left = 1.0
@@ -79,3 +80,8 @@ script = ExtResource("8_open_ide")
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("9_vfx_dormant")
+
+[node name="LevelDissolve" type="ColorRect" parent="." unique_id=1129094374 groups=["level_dissolve"]]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("10_vfx_dissolve")
