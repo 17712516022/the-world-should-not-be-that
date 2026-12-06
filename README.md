@@ -407,9 +407,9 @@ project.godot      工程配置（输入映射、自动加载、渲染设置）
 编辑在工作区 `C:\Users\ash72\Documents\这个世界不应该是这样的`（没有 `.git`），提交在暂存区 `D:\godot\the-world-should-not-be-that`，两者是同一份工程的拷贝：
 
 ```bash
-# 把工作区同步进暂存区（跳过 Godot 缓存、编辑器临时文件）
+# 把工作区同步进暂存区（跳过 Godot 缓存、编辑器临时文件、导出产物）
 cd "/c/Users/ash72/Documents/这个世界不应该是这样的"
-tar -cf - --exclude=.godot --exclude=.codebuddy --exclude='*.tmp' . \
+tar -cf - --exclude=.godot --exclude=.codebuddy --exclude=build --exclude='*.tmp' . \
   | (cd "/d/godot/the-world-should-not-be-that" && tar -xf -)
 
 # 看一眼再提交
@@ -417,7 +417,12 @@ cd "/d/godot/the-world-should-not-be-that"
 git status
 git add -A
 git commit -m "feat: ..."
+
+# 推到远端
+git push origin main
 ```
+
+同步是「只覆盖、不删除」：工作区里删掉的文件不会跟着从暂存区消失，删了什么记得在暂存区 `git rm` 一下。`git status` 里只该出现源码 / 场景 / 主题 / README 这类改动，冒出来 `.godot/`、`build/` 说明 `.gitignore` 或同步命令漏了一条。
 
 远端是 `https://github.com/17712516022/the-world-should-not-be-that.git`，分支 `main`。
 
