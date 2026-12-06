@@ -18,7 +18,7 @@ IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高�
 
 IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油白发丝框 + 暗红标题栏 / 状态栏 + 近黑代码区），配色取自 `Asserts/UI/` 的界面素材包，和关卡美术同一套调色板。点「编译」现在会先播一段过场（`VFX/`）：扫描线扫过代码区，出错时屏幕震动 + 大红叉 + 状态栏连闪，通过时绿色辉光扩散 + 绿勾。文字统一换成两个像素字体（`Theme/font_ui.tres` / `Theme/font_code.tres`），代码区用英文像素字，其余用中文像素字。
 
-11 个面板的底板收进了 `Theme/ide_panels.tres`，用 10 个类型变体区分窗框 / 标题栏 / 菜单栏 / 标签条 / 代码区 / 侧栏 / 状态栏 / 窗口按钮；代码区和侧栏另叠一层 16px / 8px 的点线格纹。色阶是四层往上抬（底背景 → 标签条 → 窗框 → 菜单栏），当前标签和关闭按钮翻成奶油白底反白字。
+11 个面板的底板收进了 `Theme/ide_panels.tres`，用 10 个类型变体区分窗框 / 标题栏 / 菜单栏 / 标签条 / 代码区 / 侧栏 / 状态栏 / 窗口按钮；代码区和侧栏另叠一层 16px / 8px 的点线格纹。色阶是四层往上抬（底背景 → 标签条 → 窗框 → 菜单栏），当前标签和关闭按钮翻成奶油白底反白字。子视口的底板、HUD 按钮 / 开关和暂停菜单也收进了 `Theme/viewport_panels.tres`，配色同一套，按钮不再是引擎默认的灰底。
 
 现在有了标题场景（`Scene/Title/Title.tscn`），主场景也从 `test.tscn` 换成了它：左边代码区把标题逐字写成几条规则，右边子视口里角色一直往传送门跑，大字标题带着 `+8, -6` 的绿色碰撞框；选「开始游戏」先扫一遍屏 + 绿光，再进第一关。`F5` 从标题开始。
 
@@ -252,6 +252,26 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 
 素材包限制：`Asserts/BackGround/` 里能当暗色底纹的只有 5 张 `Square lined dark *`（黑底 + 1px 灰线）。`Warning stripe` / `Stripes` 那几张是**白底**（87%–94% 纯白），乘 `modulate` 后底色跟着变亮，做不了暗色面板，所以其余面板走纯色 + 描边。
 
+## 子视口面板主题
+
+子视口这边的底板、HUD 按钮和暂停菜单走同一个套路：样式集中在 `Theme/viewport_panels.tres`，节点上只写 `theme_type_variation`（根节点另挂 `theme`，子节点全部继承），配色沿用 IDE 那一套奶油白 `#EBEDE9` / 暗红 `#752438` / 灰绿 `#3E4740` / 近黑 `#0A0C12`。以前这些样式要么是节点上的 `theme_override_*`（暂停菜单），要么干脆没有（按钮、开关、根面板），所以按钮还是引擎默认的灰底。
+
+| 变体 | 用在哪 | 样式 |
+| --- | --- | --- |
+| `VpFrame` | 子视口根面板（`ViewportBackdrop`） | `#0F131B`，四边 1px 奶油白，内边距 4px 当显像管边框 |
+| `VpPausePanel` | 暂停面板 | `#0A0C12`（98%），四边 1px 奶油白 |
+| `VpPauseSlider` | 总 / 音乐 / 音效滑条 | 底槽 `#0F131B` + 1px 灰绿；已走过部分绿色，悬停转奶油白 |
+| `VpPauseButton` | 返回游戏 / 重启关卡 / 回到标题 | 常态透明，悬停奶油白底反暗红字，按下暗红底奶油白字，24px |
+| `VpHudButton` | 退出 / 设置 / 打开 IDE | 半透明近黑底 + 1px 奶油白，悬停 / 按下同上，20px |
+| `VpHudToggle` | 显示碰撞 | 勾选框换成 `Theme/Icons/toggle_off.png` / `toggle_on.png` 两张 12×12 自绘图，文字 20px 奶油白，悬停时垫一层 10% 奶油白底 + 淡描边并转绿字，不铺常驻底板 |
+| `VpTitle` / `VpTag` / `VpField` / `VpCaption` | 暂停面板的标题 / `PAUSED` 角标 / 行名 / 说明与数值 | 24px 奶油白 / 12px 绿 / 12px 奶油白 / 12px 灰绿 |
+
+`CheckButton` 的勾选框是**图标**不是样式盒：不放 `icons/checked` / `icons/unchecked` 就会退回引擎默认那两只灰色圆角方块，和 1-bit 界面放在一起像是忘了换皮（第一版 `VpHudToggle` 只配了文字色，所以「显示碰撞」看着还是没主题）。两张图标都是 12×12、纯奶油白 + 暗红两色：未勾是 2px 奶油白空心方框，勾上是奶油白实底嵌一圈暗红细边，和标题栏那个 10×10 的 Logo 方块对得上。想换成打勾形状就照原尺寸重画 `toggle_on.png`，`h_separation` 是文字和方框的间距（现在 6px）。
+
+底板的取法是让它「不常驻」：`normal` / `pressed` 都是一张**透明的** `StyleBoxFlat`（不是 `StyleBoxEmpty`），只有 `hover` / `hover_pressed` 给一层很淡的框。两张盒子必须留同一套 `content_margin`（4 / 1），否则悬停时图标和文字会往里跳 4px。勾选状态完全交给图标和文字色判断，不会出现奶油白底配奶油白图标（图标是同一份资源，不跟背景反色）。
+
+`VpFrame` 的 4px 内边距会把子视口从 824×435 缩到 816×427（`SubViewportContainer` 按容器尺寸重设 `SubViewport`），换来一圈和 IDE 窗框同宽的边框；不想要边框就把 `SB_vp_frame` 的 `content_margin` 改成 0，描边会整个被画面盖住。
+
 ## 操作
 
 - 启动先进标题场景：上下键（或 W / S）选择「继续游戏 / 开始游戏 / 退出」（没有存档时没有第一项），Enter / 空格确认，鼠标悬停即选中；开场打字时按任意键跳过。
@@ -344,7 +364,7 @@ python -m http.server 8000   # 然后访问 http://localhost:8000/index.html
 
 ```
 Audio/             音频素材（400 Sounds Pack / 96 Extra SFX 音效 + BGM/Corrupted Pixel World.mp3 背景音乐），约 105 MB，运行必需
-Docs/              设计文档
+Docs/              设计文档；publish/ 是 itch.io 发布页素材（发布说明 + 截图，带 .gdignore 所以 Godot 不导入）
 Asserts/           美术素材
   Retro-Lines-16x16/  地形 / 角色 / 机关素材表，Sliced/ 是裁出的条带
   VFX/                死亡粒子贴图（3x3 十字点阵）
@@ -352,7 +372,7 @@ Asserts/           美术素材
   UI/                 界面素材包（1-bit UI pack、Retro Windows GUI），目前只取配色参考
 Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转）
 VFX/               表现层（CompileVFX.gd 编译过场 + 扫描线 / 结果辉光两个 canvas_item 着色器；LevelDissolveVFX.gd 换关溶解 + dissolve_fx.gdshader 方块溶解着色器；DeathBurst.gd 死亡粒子；IDEDormantVFX.gd IDE 未激活时的方块波浪罩；ViewportDormantVFX.gd 子视口失活闪暗）
-Theme/             共用资源（background.tres：背景 TileSet；ide_panels.tres：IDE 全部面板的主题；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题；default_bus_layout.tres：音频总线布局 Master / Music / SFX）
+Theme/             共用资源（background.tres：背景 TileSet；ide_panels.tres：IDE 全部面板的主题；viewport_panels.tres：子视口底板 / HUD / 暂停菜单的主题；Icons/：子视口开关的 12×12 勾选框图标；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题；default_bus_layout.tres：音频总线布局 Master / Music / SFX）
 Scene/             场景
   BackGround/      背景：viewport_background.tscn（各关铺满面板的滚动纹样）、title_background.tscn（标题用的旧版横移纹样）、background.tscn（TileMapLayer 装饰层）、front_ground.tscn（前景）
   Props/           地面 / 墙壁 / 出口 + 九个新物件
