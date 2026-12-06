@@ -11,22 +11,23 @@
 [ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="Level15" type="Node2D" unique_id=682127101]
-[node name="ScreenBackground" type="CanvasLayer" parent="."]
+
+[node name="ScreenBackground" type="CanvasLayer" parent="." unique_id=47341761]
 layer = -10
 
-[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+[node name="ViewportBackground" parent="ScreenBackground" unique_id=1874727109 instance=ExtResource("20_vbg")]
 
-[node name="FarBackground" type="Parallax2D" parent="."]
+[node name="FarBackground" type="Parallax2D" parent="." unique_id=1724498732]
 scroll_scale = Vector2(0.4, 0.4)
 
-[node name="FarBackground" parent="FarBackground" instance=ExtResource("12_bg")]
+[node name="FarBackground" parent="FarBackground" unique_id=433838844 instance=ExtResource("12_bg")]
 modulate = Color(0.33, 0.35, 0.35, 0.6627451)
 position = Vector2(-77, 43)
 
-[node name="Background" type="Parallax2D" parent="."]
+[node name="Background" type="Parallax2D" parent="." unique_id=2059367028]
 scroll_scale = Vector2(0.7, 0.7)
 
-[node name="Background" parent="Background" instance=ExtResource("12_bg")]
+[node name="Background" parent="Background" unique_id=1108462485 instance=ExtResource("12_bg")]
 modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 
 [node name="SwitchDoor" parent="." unique_id=1663051536 instance=ExtResource("1_c3yre")]
@@ -41,6 +42,7 @@ position = Vector2(212, -8)
 offset_right = 103.66667
 
 [node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+position = Vector2(-74, -40)
 polygon = PackedVector2Array(385, 32, 385, 47, 74.09999, 48.5, 74.09999, 32.5)
 
 [node name="Ground3" parent="." unique_id=796793667 instance=ExtResource("3_p5dpy")]
@@ -61,6 +63,7 @@ position = Vector2(811, 0)
 offset_right = 103.66667
 
 [node name="GroundCollisionShape" parent="Ground2" index="1" unique_id=1883833289]
+position = Vector2(-74, -41)
 polygon = PackedVector2Array(385, 32, 385, 47, 74.09999, 48.5, 74.09999, 32.5)
 modiferable = false
 
@@ -71,6 +74,7 @@ position = Vector2(811, 187)
 offset_right = 69.33334
 
 [node name="GroundCollisionShape" parent="Ground4" index="1" unique_id=1883833289]
+position = Vector2(-74, -40)
 polygon = PackedVector2Array(282, 32, 282, 47, 74.09999, 48.5, 74.09999, 32.5)
 modiferable = false
 enabled = false
@@ -89,7 +93,7 @@ position = Vector2(961, -13)
 position = Vector2(19, 421)
 
 [node name="HazardCollisionShape" parent="Hazard" index="1" unique_id=1314476382]
-position = Vector2(505, -6)
+position = Vector2(505, -7)
 scale = Vector2(50, 1)
 modiferable = false
 

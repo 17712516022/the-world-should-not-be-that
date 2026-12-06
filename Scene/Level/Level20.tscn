@@ -11,15 +11,16 @@
 [ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="Level20" type="Node2D" unique_id=288643059]
-[node name="ScreenBackground" type="CanvasLayer" parent="."]
+
+[node name="ScreenBackground" type="CanvasLayer" parent="." unique_id=601864903]
 layer = -10
 
-[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+[node name="ViewportBackground" parent="ScreenBackground" unique_id=1718324293 instance=ExtResource("20_vbg")]
 
-[node name="FarBackground" type="Parallax2D" parent="."]
+[node name="FarBackground" type="Parallax2D" parent="." unique_id=2019505717]
 scroll_scale = Vector2(0.4, 0.4)
 
-[node name="FarBackground" parent="FarBackground" instance=ExtResource("12_bg")]
+[node name="FarBackground" parent="FarBackground" unique_id=612840474 instance=ExtResource("12_bg")]
 modulate = Color(0.33, 0.35, 0.35, 0.6627451)
 position = Vector2(-77, 43)
 
@@ -36,6 +37,7 @@ offset_left = -59.000004
 offset_right = 179.66667
 
 [node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+position = Vector2(-74, -41)
 polygon = PackedVector2Array(731, 32, 731, 48, 15, 49, 15, 33)
 
 [node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("2_exmwc")]

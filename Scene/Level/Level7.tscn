@@ -10,15 +10,16 @@
 [ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="Level7" type="Node2D" unique_id=1747834697]
-[node name="ScreenBackground" type="CanvasLayer" parent="."]
+
+[node name="ScreenBackground" type="CanvasLayer" parent="." unique_id=1675819319]
 layer = -10
 
-[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+[node name="ViewportBackground" parent="ScreenBackground" unique_id=1811624646 instance=ExtResource("20_vbg")]
 
-[node name="FarBackground" type="Parallax2D" parent="."]
+[node name="FarBackground" type="Parallax2D" parent="." unique_id=956695277]
 scroll_scale = Vector2(0.4, 0.4)
 
-[node name="FarBackground" parent="FarBackground" instance=ExtResource("12_bg")]
+[node name="FarBackground" parent="FarBackground" unique_id=353950087 instance=ExtResource("12_bg")]
 modulate = Color(0.33, 0.35, 0.35, 0.6627451)
 position = Vector2(-77, 43)
 
@@ -35,15 +36,8 @@ offset_left = -108.0
 offset_right = 190.66669
 
 [node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+position = Vector2(-74, -40)
 polygon = PackedVector2Array(862, 32, 862, 48, -34, 48, -34, 32)
-
-[node name="Hazard" parent="Ground/GroundCollisionShape" index="0" unique_id=98300350 instance=ExtResource("3_7h28v")]
-position = Vector2(446, 509)
-
-[node name="HazardCollisionShape" parent="Ground/GroundCollisionShape/Hazard" index="1" unique_id=1314476382]
-position = Vector2(0, -238)
-scale = Vector2(60, 1)
-modiferable = false
 
 [node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("2_4hpni")]
 position = Vector2(23, -61)
@@ -82,10 +76,18 @@ position = Vector2(-177, -202.00002)
 position = Vector2(702, -48)
 requires_key = true
 
+[node name="Hazard" parent="." unique_id=98300350 instance=ExtResource("3_7h28v")]
+position = Vector2(554, 510)
+
+[node name="HazardCollisionShape" parent="Hazard" index="1" unique_id=1314476382]
+position = Vector2(0, -238)
+scale = Vector2(60, 1)
+modiferable = false
+
 [editable path="Ground"]
-[editable path="Ground/GroundCollisionShape/Hazard"]
 [editable path="Key"]
 [editable path="Wall"]
 [editable path="Wall2"]
 [editable path="Wall3"]
 [editable path="Wall4"]
+[editable path="Hazard"]

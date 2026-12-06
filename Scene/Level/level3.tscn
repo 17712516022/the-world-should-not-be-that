@@ -9,15 +9,16 @@
 [ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="level3" type="Node2D" unique_id=101895988]
-[node name="ScreenBackground" type="CanvasLayer" parent="."]
+
+[node name="ScreenBackground" type="CanvasLayer" parent="." unique_id=1761309279]
 layer = -10
 
-[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+[node name="ViewportBackground" parent="ScreenBackground" unique_id=1637216684 instance=ExtResource("20_vbg")]
 
-[node name="FarBackground" type="Parallax2D" parent="."]
+[node name="FarBackground" type="Parallax2D" parent="." unique_id=217104007]
 scroll_scale = Vector2(0.4, 0.4)
 
-[node name="FarBackground" parent="FarBackground" instance=ExtResource("12_bg")]
+[node name="FarBackground" parent="FarBackground" unique_id=1289698617 instance=ExtResource("12_bg")]
 modulate = Color(0.33, 0.35, 0.35, 0.6627451)
 position = Vector2(-77, 43)
 
@@ -31,7 +32,7 @@ modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 position = Vector2(-502, -38)
 
 [node name="Ground_1" parent="." unique_id=2132477058 instance=ExtResource("2_ground")]
-position = Vector2(-800, 12)
+position = Vector2(-800, 8)
 scale = Vector2(3.2, 1)
 
 [node name="Sprite2D" parent="Ground_1" index="0" unique_id=742153218]
@@ -39,29 +40,22 @@ offset_left = 64.374985
 offset_right = 114.91666
 
 [node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
+position = Vector2(-74.375, -41)
 polygon = PackedVector2Array(290, 33, 290, 49, 138.0625, 48, 138.0625, 33)
 modiferable = false
 
-[node name="Ground_2" parent="." unique_id=1544524347 instance=ExtResource("2_ground")]
-position = Vector2(450, 12)
-
-[node name="Sprite2D" parent="Ground_2" index="0" unique_id=742153218]
-offset_left = -492.0
-offset_right = -378.66666
-offset_bottom = 10.0
-
-[node name="GroundCollisionShape" parent="Ground_2" index="1" unique_id=1883833289]
-position = Vector2(1596, 19)
-polygon = PackedVector2Array(-2088, -26, -1924, -27, -1924, -10, -2088, -10)
+[node name="Ground_2" parent="." unique_id=1999628161 instance=ExtResource("2_ground")]
+position = Vector2(-101, 8)
 
 [node name="Ground_3" parent="." unique_id=120917649 instance=ExtResource("2_ground")]
-position = Vector2(599, 15)
+position = Vector2(599, 8)
 scale = Vector2(2.4, 1)
 
 [node name="Sprite2D" parent="Ground_3" index="0" unique_id=742153218]
 offset_right = 39.30555
 
 [node name="GroundCollisionShape" parent="Ground_3" index="1" unique_id=1883833289]
+position = Vector2(-74.16667, -40)
 polygon = PackedVector2Array(191.91667, 32, 191.91667, 47, 74.09999, 48.5, 74.09999, 32.5)
 modiferable = false
 

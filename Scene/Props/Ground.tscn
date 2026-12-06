@@ -24,8 +24,8 @@ stretch_mode = 1
 
 [node name="GroundCollisionShape" parent="." unique_id=1883833289 instance=ExtResource("2_shape")]
 unique_name_in_owner = true
-position = Vector2(-74, -40)
-polygon = PackedVector2Array(290, 33, 290, 49, 74.09999, 48.5, 74.09999, 32.5)
+position = Vector2(108, 1)
+polygon = PackedVector2Array(-108, 7, -108, -9, 108, -9, 108, 7)
 fill_color = Color(0.36078432, 0.8509804, 0.5019608, 0.39215687)
 outline_color = Color(0.16078432, 0.4509804, 0.25882354, 0.39215687)
 modiferable = true

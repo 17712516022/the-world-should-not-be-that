@@ -11,15 +11,16 @@
 [ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="level1" type="Node2D" unique_id=807835521]
-[node name="ScreenBackground" type="CanvasLayer" parent="."]
+
+[node name="ScreenBackground" type="CanvasLayer" parent="." unique_id=154813812]
 layer = -10
 
-[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+[node name="ViewportBackground" parent="ScreenBackground" unique_id=1912667902 instance=ExtResource("20_vbg")]
 
-[node name="FarBackground" type="Parallax2D" parent="."]
+[node name="FarBackground" type="Parallax2D" parent="." unique_id=1515216485]
 scroll_scale = Vector2(0.4, 0.4)
 
-[node name="FarBackground" parent="FarBackground" instance=ExtResource("1_yqroo")]
+[node name="FarBackground" parent="FarBackground" unique_id=518104187 instance=ExtResource("1_yqroo")]
 modulate = Color(0.33, 0.35, 0.35, 0.6627451)
 position = Vector2(-77, 43)
 
@@ -39,6 +40,7 @@ position = Vector2(-523, 8)
 offset_right = 382.33334
 
 [node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
+position = Vector2(-74, -40)
 polygon = PackedVector2Array(1221, 33, 1221, 51, 74.09999, 48.5, 74.09999, 32.5)
 modiferable = false
 

@@ -11,15 +11,16 @@
 [ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
 [node name="Level9" type="Node2D" unique_id=1370687848]
-[node name="ScreenBackground" type="CanvasLayer" parent="."]
+
+[node name="ScreenBackground" type="CanvasLayer" parent="." unique_id=1281019503]
 layer = -10
 
-[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+[node name="ViewportBackground" parent="ScreenBackground" unique_id=2085630926 instance=ExtResource("20_vbg")]
 
-[node name="FarBackground" type="Parallax2D" parent="."]
+[node name="FarBackground" type="Parallax2D" parent="." unique_id=1441590599]
 scroll_scale = Vector2(0.4, 0.4)
 
-[node name="FarBackground" parent="FarBackground" instance=ExtResource("12_bg")]
+[node name="FarBackground" parent="FarBackground" unique_id=362783859 instance=ExtResource("12_bg")]
 modulate = Color(0.33, 0.35, 0.35, 0.6627451)
 position = Vector2(-77, 43)
 
@@ -44,16 +45,13 @@ position = Vector2(0, 11.666668)
 position = Vector2(216, 0)
 
 [node name="GroundCollisionShape" parent="Ground2" index="1" unique_id=1883833289]
-position = Vector2(-74, -41)
+position = Vector2(108, 0)
 
 [node name="Ground3" parent="." unique_id=1705730325 instance=ExtResource("1_bfnq2")]
 position = Vector2(432, 0)
 
-[node name="GroundCollisionShape" parent="Ground3" index="1" unique_id=1883833289]
-position = Vector2(-74, -41)
-
 [node name="Wall" parent="." unique_id=1734564506 instance=ExtResource("4_wenax")]
-position = Vector2(240, -118)
+position = Vector2(240, -116)
 
 [node name="WallCollisionShape" parent="Wall" index="1" unique_id=112221716]
 modiferable = false

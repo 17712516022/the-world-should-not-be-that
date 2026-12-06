@@ -40,6 +40,7 @@ offset_left = -162.49997
 offset_right = -99.47914
 
 [node name="GroundCollisionShape" parent="Ground_1" index="1" unique_id=1883833289]
+position = Vector2(-74.06249, -40)
 polygon = PackedVector2Array(101.1875, 32, 101.1875, 48, -88.1875, 48, -88.1875, 32)
 modiferable = false
 
@@ -66,6 +67,7 @@ offset_left = -166.25
 offset_right = -102.638885
 
 [node name="GroundCollisionShape" parent="Ground_3" index="1" unique_id=1883833289]
+position = Vector2(-74.58333, -40)
 polygon = PackedVector2Array(99, 33, 99, 48, -91.41669, 47, -92.25, 32)
 modiferable = false
 
@@ -87,6 +89,7 @@ scale = Vector2(60, 2)
 position = Vector2(-13.483333, -48)
 
 [node name="HazardCollisionShape" parent="Hazard_1" index="1" unique_id=1314476382]
+polygon = PackedVector2Array(-34.583336, -20, 21, -20, 21, 6, -34.65, 5)
 modiferable = false
 
 [editable path="Ground_1"]
