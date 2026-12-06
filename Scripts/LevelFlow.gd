@@ -28,6 +28,16 @@ const LEVELS: Array[String] = [
 	"res://Scene/Level/Level19.tscn",#让我们向下
 	"res://Scene/Level/Level20.tscn",#快过来
 	"res://Scene/Level/Level21.tscn",#Switch大师
+	"res://Scene/Level/Level23.tscn",#压力板
+	"res://Scene/Level/Level22.tscn",#我需要视野
+	"res://Scene/Level/Level24.tscn",#你走
+	"res://Scene/Level/Level25.tscn",#归去来兮
+	"res://Scene/Level/Level26.tscn",#焦头烂额
+	"res://Scene/Level/Level27.tscn",#滑翔机
+	"res://Scene/Level/Level28.tscn",#飞起来
+	"res://Scene/Level/Level29.tscn",#这关真的没有问题吗？
+	
+	
 ]
 
 ## 状态栏显示的关卡名，顺序必须和 LEVELS 一一对应（第 N 个就是第 N 关）。
@@ -53,6 +63,14 @@ const TITLES: Array[String] = [
 	"让我们向下",
 	"快过来",
 	"Switch大师",
+	"压力板",
+	"我需要视野",
+	"你走",
+	"归去来兮",
+	"焦头烂额",
+	"滑翔机",
+	"飞起来",
+	"这关真的没有问题吗？",
 ]
 
 const LEVEL_ROOT := "level"

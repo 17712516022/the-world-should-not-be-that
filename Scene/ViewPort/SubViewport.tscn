@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://d3eylbyb7h8ef"]
 
 [ext_resource type="Script" uid="uid://brfvhbv1o7bvq" path="res://Scripts/ViewPort/ExitButton.gd" id="3_exit"]
+[ext_resource type="PackedScene" uid="uid://cg164bic85ipp" path="res://Scene/Level/Level29.tscn" id="3_kggwt"]
 [ext_resource type="Script" uid="uid://dajkby2sbjp0u" path="res://Scripts/ViewPort/Ruler.gd" id="4_ruler"]
 [ext_resource type="Script" uid="uid://jsg4qce4d17u" path="res://Scripts/LevelFlow.gd" id="5_flow"]
 [ext_resource type="Theme" uid="uid://b3lsdv2m066m6" path="res://Theme/ide_panels.tres" id="5_j7d5c"]
@@ -34,6 +35,8 @@ handle_input_locally = false
 size = Vector2i(816, 427)
 render_target_update_mode = 4
 script = ExtResource("5_flow")
+
+[node name="Level29" parent="ViewportFrame/SubViewport" unique_id=1128570650 instance=ExtResource("3_kggwt")]
 
 [node name="UI" type="Control" parent="." unique_id=1604846261]
 layout_mode = 2

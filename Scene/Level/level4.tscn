@@ -64,19 +64,19 @@ hint_id = &"level4.enabled"
 modiferable = false
 
 [node name="Wall_2" parent="." unique_id=1053057239 instance=ExtResource("3_wall")]
-position = Vector2(38, -171)
+position = Vector2(38, -147)
 
 [node name="WallCollisionShape" parent="Wall_2" index="1" unique_id=112221716]
 modiferable = false
 
 [node name="Wall_3" parent="." unique_id=1005388938 instance=ExtResource("3_wall")]
-position = Vector2(462, -172)
+position = Vector2(462, -147)
 
 [node name="WallCollisionShape" parent="Wall_3" index="1" unique_id=112221716]
 modiferable = false
 
 [node name="OneWay_1" parent="." unique_id=1319354689 instance=ExtResource("5_oneway")]
-position = Vector2(250, -118)
+position = Vector2(250, -92)
 
 [node name="OneWayPlatformCollisionShape" parent="OneWay_1" index="1" unique_id=830962885]
 polygon = PackedVector2Array(-150, -12, 150, -12, 150, 12, -150, 12)

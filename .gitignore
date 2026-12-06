@@ -37,6 +37,9 @@ obj/
 *.dylib
 *.deps.json
 *.runtimeconfig.json
+*.sln
+*.csproj
+*.userprefs
 
 # ============ 临时文件与崩溃日志 ============
 *.tmp

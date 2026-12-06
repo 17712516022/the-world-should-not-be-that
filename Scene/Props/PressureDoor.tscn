@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://cq3pl8w2n7vma"]
+
+[ext_resource type="Script" uid="uid://d9pl4xr1m6t8y" path="res://Scripts/Props/PressureDoor.gd" id="1_door"]
+[ext_resource type="Texture2D" uid="uid://7bsn57brtwxw" path="res://Asserts/Retro-Lines-16x16/With-Background/Environment.png" id="2_env"]
+[ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_door"]
+atlas = ExtResource("2_env")
+region = Rect2(0, 624, 80, 80)
+
+[node name="PressureDoor" type="AnimatableBody2D"]
+script = ExtResource("1_door")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(1, 0.82, 0.55, 1)
+texture_filter = 1
+position = Vector2(0, -88)
+scale = Vector2(1.5, 2.2)
+texture = SubResource("AtlasTexture_door")
+
+[node name="PressureDoorCollisionShape" parent="." instance=ExtResource("3_shape")]
+unique_name_in_owner = true
+position = Vector2(0, -88)
+polygon = PackedVector2Array(-58, -86, 58, -86, 58, 86, -58, 86)
+fill_color = Color(1, 0.75, 0.4, 0.3019608)
+outline_color = Color(0.9019608, 0.54901963, 0.2, 0.39215687)

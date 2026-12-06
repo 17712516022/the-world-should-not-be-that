@@ -1,0 +1,67 @@
+[gd_scene format=3 uid="uid://d2rtsso5rt85e"]
+
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_c55ho"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="2_hc3ob"]
+[ext_resource type="PackedScene" uid="uid://dxlodykm1kl5c" path="res://Scene/Props/PressurePlate.tscn" id="3_5r5pp"]
+[ext_resource type="PackedScene" uid="uid://cq3pl8w2n7vma" path="res://Scene/Props/PressureDoor.tscn" id="4_64egu"]
+[ext_resource type="PackedScene" uid="uid://drwypo2uo0o30" path="res://Scene/Props/HintSign.tscn" id="5_64egu"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="6_v3quv"]
+[ext_resource type="PackedScene" uid="uid://5yqglrjsanu2" path="res://Scene/Props/Wall.tscn" id="7_7x7as"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="8_20jqt"]
+[ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="9_20jqt"]
+
+[node name="Level23" type="Node2D" unique_id=1450079887]
+
+[node name="BackGrounds" type="Node2D" parent="." unique_id=2049152199]
+
+[node name="FarBackground" type="Parallax2D" parent="BackGrounds" unique_id=205924889]
+scroll_scale = Vector2(0.4, 0.4)
+
+[node name="FarBackground" parent="BackGrounds/FarBackground" unique_id=1054822284 instance=ExtResource("9_20jqt")]
+modulate = Color(0.33, 0.35, 0.35, 0.6627451)
+position = Vector2(-77, 43)
+
+[node name="Background" type="Parallax2D" parent="BackGrounds" unique_id=2093754870]
+scroll_scale = Vector2(0.7, 0.7)
+
+[node name="Background" parent="BackGrounds/Background" unique_id=1041510105 instance=ExtResource("9_20jqt")]
+modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_c55ho")]
+
+[node name="Sprite2D" parent="Ground" index="0" unique_id=742153218]
+offset_left = -239.00002
+offset_right = 84.66667
+
+[node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(-347, 7, -347, -9, 624, -9, 624, 7)
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("2_hc3ob")]
+position = Vector2(-136, -53)
+
+[node name="PressurePlate" parent="." unique_id=504261094 instance=ExtResource("3_5r5pp")]
+position = Vector2(159, 8)
+
+[node name="PressureDoor" parent="." unique_id=1623602986 instance=ExtResource("4_64egu")]
+position = Vector2(302, -8)
+
+[node name="HintSign" parent="." unique_id=1825513226 instance=ExtResource("5_64egu")]
+position = Vector2(-10, -21)
+hint_id = &"level23.plate"
+
+[node name="Hazard" parent="." unique_id=98300350 instance=ExtResource("6_v3quv")]
+position = Vector2(-233, 244)
+
+[node name="HazardCollisionShape" parent="Hazard" index="1" unique_id=1314476382]
+position = Vector2(1155, -6)
+scale = Vector2(100, 1)
+modiferable = false
+
+[node name="Wall" parent="." unique_id=1734564506 instance=ExtResource("7_7x7as")]
+position = Vector2(494, -70)
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("8_20jqt")]
+position = Vector2(691, -48)
+
+[editable path="Ground"]
+[editable path="Hazard"]

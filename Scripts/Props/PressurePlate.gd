@@ -1,8 +1,9 @@
 class_name PressurePlate
 extends Area2D
 
-## 压力板：任何“会动的物理物体”压上去都算（玩家、移动平台、刚体），
-## 静态地形（Ground / Wall 这类 StaticBody2D）不算，否则板子贴着地面会一直处于按下状态。
+## 压力板：判定区里有物理碰撞压着就算 —— 玩家、移动平台、刚体，以及 Wall 这类静态块都算。
+## 唯一的例外是地面（Ground）：板子是嵌在地面上摆的，地面本来就一直在判定区里，
+## 算进去板子就永远是按下状态。所以用规则把 Wall 的碰撞体挪进判定区，板子会当作被压住。
 ## 状态变化发 EventBus.pressure_plate_changed，不直接操作别的物件。
 ##
 ## 判定区是实例化进来的 Scene/CollisionShape.tscn，统一以 collision 暴露。
@@ -36,10 +37,13 @@ func _on_body_exited(body : Node2D) -> void:
 	_bodies.erase(body as Node2D)
 	_refresh(body)
 
-## 玩家 / 移动平台 / 刚体算；StaticBody2D 地形不算
-## （AnimatableBody2D 是 StaticBody2D 的子类，这里单独放行）
+## 地面（Ground）不算，其余物理体都算 —— 包括 Wall 这类 StaticBody2D：
+## 规则把墙的碰撞体挪进判定区时，板子要能当作被压住。
+## 不要把 Wall 当地板铺在板子下面，那样板子会一直处于按下状态；地板请用 Ground。
 func _is_pressable(body : Node) -> bool:
-	return body is CharacterBody2D or body is RigidBody2D or body is AnimatableBody2D
+	if body is Ground:
+		return false
+	return body is PhysicsBody2D
 
 func _refresh(body : Node2D) -> void:
 	var next := not _bodies.is_empty()

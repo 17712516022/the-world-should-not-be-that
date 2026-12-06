@@ -36,9 +36,10 @@ Wall_1.collision.enabled = false",
 前面那个平台现在是双向的，跳不上去。
 把它改成单向：OneWay_1.collision.one_way = true",
 
-	## demo 关：八种物件的用法一览
-	&"demo.props": "开关按 E 启停右侧的移动平台；踩住压力板会让单向平台失效；走进右侧的触发区域会关掉尖刺；先捡钥匙，出口才放行。
-也可以自己写代码：OneWay_1.collision.one_way = false，或者用 enabled 关掉任意碰撞体。",
+	## 后期关卡
+	&"level23.plate": "站在压力板上或者用东西压住压力板可以激活压力板",
+
+	&"level28.key": "这关的钥匙在天上哦",
 }
 
 ## 状态栏 / 交互提示：代码里用 Text.message(&"xxx") 取
