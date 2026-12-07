@@ -88,12 +88,20 @@ desktop.ini
 *.blend1
 *.psd
 
+# ============ 临时调试场景 / 脚本 ============
+# 手工验证某个功能时随手建的：Scene/_xxx_test.tscn + Scripts/_xxx_test.gd，
+# 验证完就删，万一忘了删也不会跟着进仓库
+Scene/_*_test.tscn
+Scripts/_*_test.gd
+Scripts/_*_test.gd.uid
+
 # ================================================================
 # 以下内容必须提交，不要加进忽略列表：
 #   - *.gd.uid / *.gdshader.uid   Godot 4.4+ 靠它维持资源引用稳定
 #   - *.import                     记录每张图的导入参数，删了会重新导入成默认值
 #   - *.tscn / *.tres             场景与资源
 #   - Shader/ Theme/ VFX/         是源码和资源，不是导出产物
+#   - icon.svg                    项目图标，同时被 bullet.tscn / bullet_burst.tscn 当画布用，别删
 #   - Audio/                      音频素材（约 105 MB：近 500 个 wav 音效 + BGM/ 下 4.5 MB 的 mp3），运行必需
 #   - Docs/                       设计文档（含 .docx）
 #   - .editorconfig .gitattributes 跨机器的编码与换行约定

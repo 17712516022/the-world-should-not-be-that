@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://ces2v0x1piiha"]
+
+[ext_resource type="Script" uid="uid://0vvbu6g0nl7g" path="res://Scripts/Bullet.gd" id="1_bullet"]
+[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="2_icon"]
+[ext_resource type="Shader" uid="uid://dtlm74a0wxf2l" path="res://Shader/Bullet.gdshader" id="3_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bullet"]
+shader = ExtResource("3_shader")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bullet"]
+size = Vector2(16, 7)
+
+[node name="Bullet" type="Area2D" unique_id=348103799]
+script = ExtResource("1_bullet")
+
+[node name="BulletSprite2D" type="Sprite2D" parent="." unique_id=256912040]
+unique_name_in_owner = true
+texture_filter = 1
+scale = Vector2(0.25, 0.25)
+material = SubResource("ShaderMaterial_bullet")
+texture = ExtResource("2_icon")
+
+[node name="BulletCollisionShape" type="CollisionShape2D" parent="." unique_id=874835971]
+unique_name_in_owner = true
+position = Vector2(1, 0)
+shape = SubResource("RectangleShape2D_bullet")

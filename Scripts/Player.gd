@@ -1,8 +1,14 @@
 class_name Player extends CharacterBody2D
 
+const BULLET_SCENE : PackedScene = preload("res://Scene/bullet.tscn")
+
 @onready var player_data: PlayerData = %PlayerData
 @onready var player_state_machine : PlayerStateMachine = %PlayerStateMachine
 @onready var player_animated_sprite_2d: AnimatedSprite2D = $PlayerAnimatedSprite2D
+@onready var bullet_position: Marker2D = %BulletPosition
+
+## 枪口位置（角色局部坐标，按朝向镜像后跟着 scale 一起放大）
+@export var muzzle_offset : Vector2 = Vector2(6.0, -3.0)
 
 ## 土狼时间还剩多少秒：站在地上时一直是满的，离开地面后才开始倒数
 var _coyote_left : float = 0.0
@@ -12,6 +18,8 @@ var _jump_buffer_left : float = 0.0
 var spawner : Node2D = null
 ## 复活后的无敌时间还剩多少秒，避免刚回来又被同一片伤害区连续判定
 var _invulnerable_left : float = 0.0
+## 当前朝向：1 = 右，-1 = 左。发射子弹沿这个方向飞
+var _facing : int = 1
 
 func _ready() -> void:
 	PlayerDataManager.reset_level_progress()
@@ -32,6 +40,9 @@ func _physics_process(delta: float) -> void:
 	_apply_gravity(PlayerDataManager.get_gravity(player_data, get_gravity()), delta)
 	_update_jump_windows(delta)
 	_apply_player(delta)
+	# 按 F 发射子弹，子弹只飞不结算伤害
+	if KeysUnit.wants_shoot():
+		_shoot()
 	move_and_slide()
 	# 状态机放在 move_and_slide() 之后 —— 状态里读到的 is_on_floor() 才是本帧结果
 	player_state_machine.physics_process(delta)
@@ -102,10 +113,23 @@ func _player_move(delta : float) -> void:
 	if not is_zero_approx(direction):
 		# 素材默认朝右：只有往左走才翻转；停下时不改，保持最后朝向
 		player_animated_sprite_2d.flip_h = direction < 0.0
+		_facing = -1 if direction < 0.0 else 1
 		velocity.x = direction * PlayerDataManager.get_move_speed(player_data, is_sprinting())
 	else:
 		# 减速度是「每秒」的量，乘 delta 才不会一改帧率手感就变
 		velocity.x = move_toward(velocity.x, 0.0, PlayerDataManager.get_deceleration(player_data) * delta)
+
+## 朝当前朝向打一发子弹：放在玩家同一层，跟着关卡一起换掉
+func _shoot() -> void:
+	var parent := get_parent()
+	if parent == null:
+		return
+	var bullet := BULLET_SCENE.instantiate() as Bullet
+	parent.add_child(bullet)
+	bullet.global_position = bullet_position.global_position
+	bullet.launch(Vector2(_facing, 0.0))
+	# 音高略抖，连按 F 时不会像复读机
+	AudioManager.play(AudioManager.Sound.Shoot, -10.0, randf_range(0.94, 1.06))
 
 # 施加重力
 func _apply_gravity(gravity : Vector2, delta : float) -> void:

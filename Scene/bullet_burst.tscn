@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dw7gqvb33y646" path="res://Scripts/BulletBurst.gd" id="1_burst"]
+[ext_resource type="Texture2D" uid="uid://syvdys064n" path="res://icon.svg" id="2_icon"]
+[ext_resource type="Shader" uid="uid://24gxeswnycss" path="res://Shader/BulletBurst.gdshader" id="3_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_burst"]
+shader = ExtResource("3_shader")
+shader_parameter/progress = 0.0
+
+[node name="BulletBurst" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("2_icon")
+material = SubResource("ShaderMaterial_burst")
+script = ExtResource("1_burst")

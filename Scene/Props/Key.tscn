@@ -22,6 +22,7 @@ script = ExtResource("1_key")
 [node name="KeySprite2D" type="Sprite2D" parent="." unique_id=1624676517]
 unique_name_in_owner = true
 modulate = Color(1, 0.92, 0.5, 1)
+texture_filter = 1
 material = SubResource("ShaderMaterial_v1psl")
 position = Vector2(0, -21)
 scale = Vector2(3, 3)

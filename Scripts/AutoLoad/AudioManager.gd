@@ -34,6 +34,8 @@ enum Sound {
 	Blocked,
 	Hint,
 	Typing,
+	Shoot,
+	BulletHit,
 }
 
 ## 音频枚举 → 音频路径。加新声音只动这里。
@@ -59,6 +61,8 @@ const SOUND_PATHS: Dictionary = {
 	Sound.Blocked: "res://Audio/400 Sounds Pack/Retro/undesired_effect.wav",
 	Sound.Hint: "res://Audio/96 Extra SFX/page_turn.wav",
 	Sound.Typing: "res://Audio/400 Sounds Pack/Other/keyboard_typing.wav",
+	Sound.Shoot: "res://Audio/400 Sounds Pack/Weapons/shot_muffled.wav",
+	Sound.BulletHit: "res://Audio/400 Sounds Pack/Retro/explosion_quick.wav",
 }
 
 const MASTER_BUS := "Master"

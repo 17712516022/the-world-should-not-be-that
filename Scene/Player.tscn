@@ -197,3 +197,7 @@ explosiveness = 1.0
 randomness = 1.0
 process_material = SubResource("ParticleProcessMaterial_death")
 script = ExtResource("12_deathburst")
+
+[node name="BulletPosition" type="Marker2D" parent="." unique_id=1698981553]
+unique_name_in_owner = true
+position = Vector2(0, -6)

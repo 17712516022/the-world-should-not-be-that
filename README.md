@@ -24,16 +24,18 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 
 标题菜单现在会读档：有存档时第一项是**继续游戏**，直接回到存档那一关；**开始游戏**从第一关重开并覆盖旧进度。存档只记当前关卡（`Scripts/AutoLoad/SaveManager.gd` → `user://save.cfg`），由 `LevelFlow` 在每次进关时写入。子视口面板右上角新增**设置**：点开暂停整棵树，可以返回游戏、回到标题，或调总 / 音乐 / 音效三条音量滑条。
 
+关卡里按 **F** 能打子弹：子弹没有素材，形状全在 `Shader/Bullet.gdshader` 里按 UV 算（锥形弹身 + 白热芯 + 尾焰），沿当前朝向直线飞；撞到地面 / 墙 / 门这类物理体时在弹头顶端爆开（`Shader/BulletBurst.gdshader`：中心白热 + 冲击环 + 两圈火花）并消失，穿过出口 / 钥匙 / 开关这些判定区域时不生效也不消失。发射和命中各有一声音效（`Sound.Shoot` / `Sound.BulletHit`）。
+
 **角色**
 
 | 内容 | 说明 |
 | --- | --- |
-| `Scripts/Player.gd` | CharacterBody2D，重力 / 左右移动 / 跳跃（土狼时间、跳跃缓冲的计时也在这里） |
+| `Scripts/Player.gd` | CharacterBody2D，重力 / 左右移动 / 跳跃（土狼时间、跳跃缓冲的计时也在这里），按 F 从 `BulletPosition` 打一发子弹 |
 | `Scene/PlayerSpawner.tscn` + `Scripts/Levels/PlayerSpawner.gd` | 玩家生成器：关卡里已经手摆 `Player` 就不再生成，否则在标记位置生成；出生 / 复活点始终是它的坐标 |
 | `Scripts/StateMachine/` | 六状态机：Idle / Walk / Run / Jump / Fall / Dead（Dead 负责死亡表现、计时和触发复活） |
 | `Scripts/PlayerData.gd` | 玩家数值（速度、减速度、跳跃力、土狼时间、跳跃缓冲） |
 | `Scripts/AutoLoad/PlayerDataManager.gd` | 数值计算收口，后续加重量、重力修正只改这里 |
-| `Scripts/AutoLoad/KeysUnit.gd` | 输入统一收口（A/D 移动、Shift 冲刺、空格跳跃、E 交互），焦点在输入框里时一律当成没按 |
+| `Scripts/AutoLoad/KeysUnit.gd` | 输入统一收口（A/D 移动、Shift 冲刺、空格跳跃、E 交互、F 发射），焦点在输入框里时一律当成没按 |
 
 **物件**
 
@@ -61,6 +63,17 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scene/BackGround/background.tscn` | 关卡背景：`TileMapLayer`（`scale = 2`），TileSet 存成外部资源，铺的是 `Environment.png` 的地形块和树 |
 | `Theme/background.tres` | 背景用的 `TileSet`：一个 atlas 源 + 地形集 + 54 个存好的图案（Patterns），盖同一片草地 / 树时直接刷图案 |
 | `Shader/Key.gdshader` | 钥匙用的 `canvas_item` 着色器：顶点阶段按 `rotate_x` / `rotate_y` / `rotate_z` 绕三轴旋转，`pivot` 是局部像素坐标 |
+
+**子弹**
+
+| 内容 | 说明 |
+| --- | --- |
+| `Scene/bullet.tscn` | 子弹：`Area2D` + `Sprite2D`（`icon.svg` 缩到 32×32，挂 `Bullet.gdshader`）+ `CollisionShape2D`（16×7 的矩形，向右偏 1px 对准弹头）；没有单独画素材，形状全在着色器里 |
+| `Scripts/Bullet.gd` | 沿本地 +X 以 `speed` 直线飞，撞到**物理体**（`body_entered`）就炸开并 `queue_free()`；**区域**（`Area2D` 的出口 / 钥匙 / 开关 / 压力板 / 伤害区 / 提示牌 / 触发区域）直接穿过去，不触发它们；飞满 `lifetime`（默认 1.8 秒）也自己回收；`launch(dir)` 设方向，`_spawn_burst()` 在弹头顶端生成爆开，`Player` 自己跳过（刚出膛时判定框还压在身上） |
+| `Shader/Bullet.gdshader` | 子弹本体的着色器：UV 算出来的锥形弹身 + 白热芯 + 尾焰 + 外圈辉光，`pulse_speed` / `flicker` 做脉动，颜色和形状都是 uniform，换任意方形贴图效果一样 |
+| `Scene/bullet_burst.tscn` + `Scripts/BulletBurst.gd` | 撞到物理体时的那一记爆开：`Sprite2D` + `BulletBurst.gdshader`，脚本复制一份材质、随机 `seed` / 旋转 / `burst_scale`，把 `progress` 0→1 推 `DURATION`（0.34 秒）后自毁 |
+| `Shader/BulletBurst.gdshader` | 爆开着色器：中心白热一闪 + 冲击环外扩 + 两圈火花（外层长而稀、内层短而密，带随机空档），`progress` 0 刚炸开、1 收干净，越到后面火花从奶白退成暖红 |
+| `Scene/Player.tscn` 的 `BulletPosition` | 枪口 `Marker2D`（`(0, -6)`），`Player._shoot()` 把子弹放在这里 |
 
 **其它**
 
@@ -283,6 +296,7 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 - 子视口右上角的 **设置**：暂停整棵场景树（角色、物理、关卡的 Tween 都停），弹出面板：**返回游戏**、**重启关卡**、**回到标题**，以及总音量 / 音乐 / 音效三条滑条。**重启关卡**用同一段溶解过场把关卡换成同一关的新实例（角色回出生点、碰撞体恢复初始值、代码区清空），关卡序号和存档都不变。滑条例外直接改 `AudioManager` 的对应总线，BGM 不归场景树管，拖动就能当场听见；回标题前会先解除暂停。
 - 进度只记当前关卡：每次进关（从标题开局、按 E 过关）由 `LevelFlow` 写进存档；标题的 **继续游戏** 直接从那一关开始，**开始游戏** 会把存档覆盖回第一关。
 - 子视口里按 **E**（`interact`）：站在出口判定区域内进入下一关；站在开关判定区内切换开关。
+- 子视口里按 **F**（`Shoot`）：朝当前朝向打一发子弹，子弹往那个方向直线飞，撞到地面 / 墙 / 门这类物理体时炸开并消失，穿过出口、钥匙、开关这些判定区域；没有伤害，也不影响任何物件状态。
 - 钥匙碰到就拾取（不需要按键）；压力板、伤害区、提示牌、触发区域都是自动判定。
 - 碰到伤害区先原地播死亡动画（Die 定格 0.5 秒 + 红闪 + 喷一圈像素碎片 + 相机震屏），再回到关卡出生点；代码和已编译的规则都保留。
 
@@ -336,20 +350,21 @@ godot --path . res://Scene/Level/demo.tscn
 godot --path . res://Scene/IDE/IDE.tscn
 ```
 
-## 导出（Web）
+## 导出
 
-仓库里已经带了一份 `Web` 导出预设（`export_presets.cfg`），关掉了线程支持（单线程，服务器不用配 COOP/COEP 头）。渲染方法是 `gl_compatibility`，这是 Web 唯一支持的渲染器。
+`export_presets.cfg` 现在只有一份 `Windows Desktop` 预设：`embed_pck` 打包成单文件，导出到 `build/这个世界不应该是这样的.exe`（同目录还会生成 `xxx.console.exe`）。渲染方法是 `gl_compatibility`。导出产物整体在 `build/`，已被 `.gitignore` 挡掉，不入库。
 
 1. `编辑器 → 管理导出模板` 下载模板（.NET 版编辑器和普通版模板不通用，要和打开项目的那个版本对齐）；
-2. `项目 → 导出`，选中 `Web` 预设，导出路径填 `build/web/index.html`；
-3. 导出产物**不能双击打开**，必须经 HTTP 访问。本地验证：
+2. `项目 → 导出`，选中 `Windows Desktop`，直接导出即可。
+
+要再出 Web 版就在导出窗口里**新增**一个 `Web` 预设（别覆盖掉 Windows 那份），注意两项：勾掉线程支持（单线程，服务器不用配 COOP/COEP 头）、导出路径填 `build/web/index.html`。Web 产物**不能双击打开**，必须经 HTTP 访问：
 
 ```bash
 cd build/web
 python -m http.server 8000   # 然后访问 http://localhost:8000/index.html
 ```
 
-发布到 itch.io 时把 `build/web/` 下的文件打成 zip，`index.html` 要在压缩包的根目录。存档写在浏览器的 IndexedDB 里（`user://save.cfg`），换浏览器或清缓存会丢；音频要等第一次点击 / 按键后才会响。
+发布到 itch.io 时把 `build/web/` 下的文件打成 zip，`index.html` 要在压缩包的根目录。Web 版的存档写在浏览器 IndexedDB 里（`user://save.cfg`），换浏览器或清缓存会丢；音频要等第一次点击 / 按键后才会响。桌面版的存档在 `%APPDATA%\Godot\app_userdata\<项目名>\save.cfg`。
 
 ## 音频
 
@@ -359,7 +374,7 @@ python -m http.server 8000   # 然后访问 http://localhost:8000/index.html
 - 音量：`master_volume` / `music_volume` / `sfx_volume` 都是 0~1 的线性值，赋值立即作用到对应总线。
 - 音乐：`Audio/BGM/Corrupted Pixel World.mp3` 是全局背景音乐，`AudioManager._ready()` 里就 `play_music(BGM_PATH, true, -6)` 开始放；`AudioManager` 是 autoload，标题和关卡之间换场景不会中断或重头播。导入设置里 `loop=true`（流自己接上），`play_music` 的 `loop` 参数另有一层 `finished` 重播兜底。要换曲改 `AudioManager.gd` 的 `BGM_PATH` 和 `BGM_VOLUME_DB`。
 - 枚举与路径表都在 `AudioManager.gd` 的 `Sound` / `SOUND_PATHS` 里；加新音效只需在枚举补一个名字、表里补一行 `res://` 路径。
-- 现在接入的是跳跃、走路 / 冲刺脚步、死亡、复活、钥匙、开关、压力板、出口、提示牌，以及编译和主要 UI 按钮；落地声刻意不放。音量在调用处按场景调（脚步 -12 / -10 dB，死亡 -2 dB，UI 约 -8 dB）。
+- 现在接入的是跳跃、走路 / 冲刺脚步、死亡、复活、钥匙、开关、压力板、出口、提示牌、子弹发射与命中，以及编译和主要 UI 按钮；落地声刻意不放。音量在调用处按场景调（脚步 -12 / -10 dB，死亡 -2 dB，发射 -10 dB，命中 -8 dB，UI 约 -8 dB）。
 
 ## 目录结构
 
@@ -371,7 +386,7 @@ Asserts/           美术素材
   VFX/                死亡粒子贴图（3x3 十字点阵）
   Font/               两个像素字体（中文 12px、英文 8px）
   UI/                 界面素材包（1-bit UI pack、Retro Windows GUI），目前只取配色参考
-Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转）
+Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转；Bullet.gdshader / BulletBurst.gdshader：子弹本体与撞墙爆开）
 VFX/               表现层（CompileVFX.gd 编译过场 + 扫描线 / 结果辉光两个 canvas_item 着色器；LevelDissolveVFX.gd 换关溶解 + dissolve_fx.gdshader 方块溶解着色器；DeathBurst.gd 死亡粒子；IDEDormantVFX.gd IDE 未激活时的方块波浪罩；ViewportDormantVFX.gd 子视口失活闪暗）
 Theme/             共用资源（background.tres：背景 TileSet；ide_panels.tres：IDE 全部面板的主题；viewport_panels.tres：子视口底板 / HUD / 暂停菜单的主题；Icons/：子视口开关的 12×12 勾选框图标；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题；default_bus_layout.tres：音频总线布局 Master / Music / SFX）
 Scene/             场景
@@ -384,6 +399,8 @@ Scene/             场景
   Player.tscn      玩家
   PlayerSpawner.tscn   玩家生成器（关卡里手摆了 Player 就复用，否则在标记位置生成）
   CollisionShape.tscn  共享碰撞体场景
+  bullet.tscn      子弹（icon.svg + Bullet.gdshader）
+  bullet_burst.tscn    子弹撞墙的爆开效果（icon.svg + BulletBurst.gdshader）
   test.tscn        游戏本体（IDE + 子视口）
 Scripts/
   AutoLoad/        自动加载：KeysUnit、PlayerDataManager、AudioManager、SaveManager、EventBus、AutoWiring
@@ -393,13 +410,15 @@ Scripts/
   ViewPort/        子视口脚本（退出按钮、设置 / 暂停菜单、显示碰撞开关、碰撞体高亮、打开 IDE 按钮、背景滚动 ViewportBackground.gd）
   Levels/          关卡脚本（DemoWiring.gd 接线范例、PlayerSpawner.gd 玩家生成器）
   LevelFlow.gd     关卡顺序（出口交互换下一关，换关中间播方块溶解，换关后清空代码区）
+  Bullet.gd        子弹（直线飞行、撞物理体爆开消失、区域穿过、超时回收）
+  BulletBurst.gd   爆开效果（推 BulletBurst.gdshader 的 progress，播完自毁）
   Title/           标题脚本（TitleScreen / TitleOverlay / TitleRunner）
 Data/
   Text.gd          全局文本表（autoload Text）：提示牌文字 + 状态栏提示，改文案只动这里
   Player.gd        玩家控制
   PlayerData.gd    玩家数值
   CollisionShape.gd 碰撞多边形绘制
-icon.svg           项目图标
+icon.svg           项目图标（子弹 / 爆开的着色器也拿它当画布）
 project.godot      工程配置（输入映射、自动加载、渲染设置）
 ```
 
@@ -463,6 +482,7 @@ git push origin main
 - 出口 / 伤害区 / 提示牌 / 触发区域用 `AnimatedSprite2D`，帧也是 `AtlasTexture` 直接从素材表裁，不单独存 png；`_ready()` 里统一 `play("default")`，要加动画就在 `SpriteFrames` 里新建一段。脚本里的精灵引用用 `%唯一名`（如 `%KeySprite2D`），改名时只改场景里的唯一名。
 - 背景是独立场景 `Scene/BackGround/background.tscn`，TileSet 存外部资源 `Theme/background.tres`；关卡里要视差就在 `Parallax2D` 下实例化它，`scroll_scale` 越小离得越远。图案（Patterns）存在 TileSet 里，不随关卡走。
 - 着色器 `Shader/Key.gdshader` 的 `rotate_x` / `rotate_y` / `rotate_z` 是 **0~1 的比例**（内部乘 `TAU`），不是角度；`pivot` 是**局部像素坐标**，默认 `(0, 0)` 就是节点原点，要绕贴图中心转得自己填。
+- 子弹 / 爆开这两处**没有美术素材**：`Scene/bullet.tscn` 和 `Scene/bullet_burst.tscn` 都挂 `icon.svg` 当画布（32×32 / 128×128），形状、颜色、发光全部在 `Shader/Bullet.gdshader` / `Shader/BulletBurst.gdshader` 里按 UV 算。想换外观调材质上的 uniform，不要另找图贴上去；要换尺寸改根节点 `Sprite2D` 的 `scale`（判定框在 `bullet.tscn` 里是固定的 16×7 矩形）。
 
 **物件行为**
 
@@ -474,6 +494,7 @@ git push origin main
 - 移动平台沿 `travel` 从摆放位置出发往返，`duration` 是单程秒数；`moving` 控制启停（`set_moving()` 供信号联动），暂停时停在当前位置；规则改的是碰撞体在平台里的偏移，不会和平台自身的位移打架。
 - 提示牌靠近自动显示世界内气泡（`PanelContainer` + `Label`），离开隐藏；同时发 `hint_requested(text, sign_node)`，以后接对话框连这个信号。
 - 伤害区只广播 `player_hit_hazard`，死亡表现和复活都由玩家自己处理：`Player` 收到信号切到 DEAD，`PlayerDeadState` 播 Die、喷粒子、震相机并计时，到点调 `Player.respawn()` 回出生点、清速度、相机直接跳回、0.5 秒无敌闪烁。代码和已编译规则都不动。
+- 子弹只做表现：`body_entered` 撞到物理体就生成 `bullet_burst.tscn` 再自毁，**不广播任何事件、不改任何状态**，也**不接** `area_entered`（区域一律穿过）。所以以后要让它打掉东西，应该在 `Bullet.gd` 里加一段明确的判断，别指望物件那边收到通知。子弹由玩家生成在关卡根节点下，换关时跟着关卡一起清掉，不需要另外清理。
 - 单向平台是 `CollisionPolygon2D.one_way_collision = true`，只能从下往上穿过；注意这个属性对 `Area2D` 无效，单向平台必须挂在 `StaticBody2D` 下。
 - 触发区域只发进出信号，不内置游戏逻辑；动画只是表现（`default` 待机、玩家在区域内时播 `active`），关卡逻辑按 `zone` 节点引用去认它。
 

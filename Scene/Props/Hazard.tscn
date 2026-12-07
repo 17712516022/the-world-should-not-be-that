@@ -45,6 +45,7 @@ script = ExtResource("1_hazard")
 
 [node name="HazardSprite2D" type="AnimatedSprite2D" parent="." unique_id=507193315]
 modulate = Color(1, 0.35, 0.35, 1)
+texture_filter = 1
 position = Vector2(0, -48)
 scale = Vector2(3, 3)
 sprite_frames = SubResource("SpriteFrames_0gpvp")

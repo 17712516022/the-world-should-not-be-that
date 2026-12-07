@@ -47,3 +47,8 @@ func wants_jump() -> bool:
 	if is_typing():
 		return false
 	return Input.is_action_just_pressed("Jump")
+
+func wants_shoot() -> bool:
+	if is_typing():
+		return false
+	return Input.is_action_just_pressed("Shoot")
