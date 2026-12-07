@@ -10,11 +10,11 @@
 
 ## 当前进度
 
-概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」）。`Scene/Level/level1~4.tscn` 是四关教学：第一关教 `position`，第二关 `rotation`，第三关 `scale`，第四关 `enabled` + `one_way`（原第五关「综合」已停用，第四关之后直接接 `Level6`）。关卡顺序已经接上：站在出口里按 **E** 进下一关，换关时自动清空代码区。新增了十个物件（开关 / 开关门 / 钥匙 / 压力板 / 压力门 / 移动平台 / 伤害区 / 提示牌 / 单向平台 / 触发区域）和 `enabled`、`one_way` 两个规则属性，`Scene/Level/demo.tscn` 把其中八种摆在一起（两种门都没摆），可直接 `F6` 跑。角色碰到伤害区会先原地播 Die、喷一圈 GPU 粒子并震一下相机，0.5 秒后才回出生点。
+概念阶段。已有**角色控制原型**、**关卡物件**、**子视口**、**IDE 界面原型**四块基础；可编辑的碰撞规则已有第一版（见下方「规则语言」）。`Scene/Level/level1~4.tscn` 是四关教学：第一关教 `position`，第二关 `rotation`，第三关 `scale`，第四关 `enabled` + `one_way`（原第五关「综合」已停用，第四关之后直接接 `Level6`）。关卡顺序已经接上：站在出口里按 **E** 进下一关，换关时自动清空代码区。新增了十一个物件（开关 / 开关门 / 钥匙 / 压力板 / 压力门 / 移动平台 / 伤害区 / 提示牌 / 单向平台 / 激发区域 / 激发门）和 `enabled`、`one_way` 两个规则属性，`Scene/Level/demo.tscn` 把其中八种摆在一起（两种门都没摆），可直接 `F6` 跑。角色碰到伤害区会先原地播 Die、喷一圈 GPU 粒子并震一下相机，0.5 秒后才回出生点。
 
 IDE 侧边栏已经能用：搜索过滤碰撞体、点一下在子视口里高亮、按住拖进代码区插入 `物件.collision.`；点中某个碰撞体时，子视口会把它和它的父节点一起框出来。出口、开关支持 `interact`（E）交互；开关 / 压力板 / 钥匙只广播信号。**开关 → 开关门**这条联动由 autoload `AutoWiring` 自动接上（关卡里不用写脚本），其余联动交给关卡自己的接线脚本（`Scene/Level/demo.tscn` 的 `Scripts/Levels/DemoWiring.gd` 是范例）。
 
-美术上做了一轮替换：占位精灵已经全部换掉，出口 / 伤害区 / 提示牌 / 触发区域改用 `AnimatedSprite2D` 播素材表里的帧。新增 `Scene/BackGround/background.tscn` 当关卡背景（`TileMapLayer`，TileSet 存在 `Theme/background.tres`），`level1` 里挂在 `Parallax2D` 下做 0.7 倍视差；钥匙改用 `Shader/Key.gdshader` 在顶点上按欧拉角翻转。
+美术上做了一轮替换：占位精灵已经全部换掉，出口 / 伤害区 / 提示牌 / 激发区域改用 `AnimatedSprite2D` 播素材表里的帧。新增 `Scene/BackGround/background.tscn` 当关卡背景（`TileMapLayer`，TileSet 存在 `Theme/background.tres`），`level1` 里挂在 `Parallax2D` 下做 0.7 倍视差；钥匙改用 `Shader/Key.gdshader` 在顶点上按欧拉角翻转。
 
 IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油白发丝框 + 暗红标题栏 / 状态栏 + 近黑代码区），配色取自 `Asserts/UI/` 的界面素材包，和关卡美术同一套调色板。点「编译」现在会先播一段过场（`VFX/`）：扫描线扫过代码区，出错时屏幕震动 + 大红叉 + 状态栏连闪，通过时绿色辉光扩散 + 绿勾。文字统一换成两个像素字体（`Theme/font_ui.tres` / `Theme/font_code.tres`），代码区用英文像素字，其余用中文像素字。
 
@@ -53,7 +53,8 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scene/Props/Hazard.tscn` | 伤害区 / 尖刺：`Area2D`，玩家碰到发 `player_hit_hazard`，由玩家自己播死亡表现后回到出生点；精灵是 `Enemies.png` 里的尖刺动画（16x32） |
 | `Scene/Props/HintSign.tscn` | 提示牌：`Area2D`，玩家靠近自动弹出世界内气泡，离开隐藏；文字不写在场景里，填 `hint_id` 从 autoload `Text`（`Data/Text.gd`）取；精灵是 `Enemies.png` 里的告示牌动画 |
 | `Scene/Props/OneWayPlatform.tscn` | 单向平台：`StaticBody2D`，默认 `one_way_collision`，规则可写 `one_way = false` 改成双向；精灵是 `Environment.png` 里 80x80 的木质平台块 |
-| `Scene/Props/TriggerZone.tscn` | 触发区域：`Area2D` 判定区，进出广播 `zone_entered` / `zone_exited`；玩家进来播 `active`、全部离开回到 `default`；精灵是 `Enemies.png` 里的眼睛 |
+| `Scene/Props/TriggerZone.tscn` | 激发区域：`Area2D` 判定区，玩家或别的 `Area2D` 进来就算一次激发，每次激发固定持续 `active_duration`（默认 5 秒）后自动解除，广播 `zone_activated` / `zone_deactivated`；激发期间播 `active`、解除回到 `default`；地面 / 墙 / 平台这类物理体不算激发；精灵是 `Enemies.png` 里的眼睛 |
+| `Scene/Props/TriggerDoor.tscn` | 激发门：激发区的配套物件，`AnimatableBody2D`，默认关着挡路，激发区一激发就沿 `open_offset` 抬起，激发结束（默认 5 秒）再落回来；`duration` / `starts_open` / `zone_name` 在检查器里调；碰撞体跟着门体一起走、全程生效；碰撞体 `modiferable = false`，规则语言拿不到它 |
 | `Asserts/Retro-Lines-16x16/Sliced/` | 从素材表裁出的 16x32 可平铺条带（地面 / 单向 / 移动平台 / 压力板），供 `TextureRect` 平铺 |
 | `Scripts/Props/*.gd` | 物件脚本，统一以 `collision` 暴露碰撞体 |
 | `Scene/CollisionShape.tscn` | 共享的碰撞体场景（`CollisionPolygon2D`），物件里实例化它 |
@@ -69,7 +70,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | 内容 | 说明 |
 | --- | --- |
 | `Scene/bullet.tscn` | 子弹：`Area2D` + `Sprite2D`（`icon.svg` 缩到 32×32，挂 `Bullet.gdshader`）+ `CollisionShape2D`（16×7 的矩形，向右偏 1px 对准弹头）；没有单独画素材，形状全在着色器里 |
-| `Scripts/Bullet.gd` | 沿本地 +X 以 `speed` 直线飞，撞到**物理体**（`body_entered`）就炸开并 `queue_free()`；**区域**（`Area2D` 的出口 / 钥匙 / 开关 / 压力板 / 伤害区 / 提示牌 / 触发区域）直接穿过去，不触发它们；飞满 `lifetime`（默认 1.8 秒）也自己回收；`launch(dir)` 设方向，`_spawn_burst()` 在弹头顶端生成爆开，`Player` 自己跳过（刚出膛时判定框还压在身上） |
+| `Scripts/Bullet.gd` | 沿本地 +X 以 `speed` 直线飞，撞到**物理体**（`body_entered`）就炸开并 `queue_free()`；**区域**（`Area2D` 的出口 / 钥匙 / 开关 / 压力板 / 伤害区 / 提示牌）直接穿过去，不触发它们；只有激发区域会把它算成一次激发（`TriggerZone` 认 `Area2D`），同样不拦它；飞满 `lifetime`（默认 1.8 秒）也自己回收；`launch(dir)` 设方向，`_spawn_burst()` 在弹头顶端生成爆开，`Player` 自己跳过（刚出膛时判定框还压在身上） |
 | `Shader/Bullet.gdshader` | 子弹本体的着色器：UV 算出来的锥形弹身 + 白热芯 + 尾焰 + 外圈辉光，`pulse_speed` / `flicker` 做脉动，颜色和形状都是 uniform，换任意方形贴图效果一样 |
 | `Scene/bullet_burst.tscn` + `Scripts/BulletBurst.gd` | 撞到物理体时的那一记爆开：`Sprite2D` + `BulletBurst.gdshader`，脚本复制一份材质、随机 `seed` / 旋转 / `burst_scale`，把 `progress` 0→1 推 `DURATION`（0.34 秒）后自毁 |
 | `Shader/BulletBurst.gdshader` | 爆开着色器：中心白热一闪 + 冲击环外扩 + 两圈火花（外层长而稀、内层短而密，带随机空档），`progress` 0 刚炸开、1 收干净，越到后面火花从奶白退成暖红 |
@@ -79,7 +80,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 
 | 内容 | 说明 |
 | --- | --- |
-| `Scripts/AutoLoad/EventBus.gd` | 全局信号总线：`player_enter_exit`、`player_interact`、`switch_toggled`、`pressure_plate_changed`、`key_picked`、`player_hit_hazard`、`zone_entered` / `zone_exited`、`hint_requested` |
+| `Scripts/AutoLoad/EventBus.gd` | 全局信号总线：`player_enter_exit`、`player_interact`、`switch_toggled`、`pressure_plate_changed`、`key_picked`、`player_hit_hazard`、`zone_activated` / `zone_deactivated`、`hint_requested` |
 | `Scripts/AutoLoad/AutoWiring.gd` | 自动接线：`switch_toggled` → 开关门 `set_open()`，`pressure_plate_changed` → 压力门 `set_pressed()`；每扇门填了 `switch_name` / `plate_name` 就只认那个开关 / 压力板，留空则取本关离门最近的那个；关卡不用再写接线脚本，配对是信号发出时现算的，换关、动态加删物件都不用重新注册 |
 | `Scripts/AutoLoad/SaveManager.gd` | 关卡存档：只记当前关卡序号 + 场景路径，存 `user://save.cfg`；标题用它决定「继续游戏」出不出现、从哪一关进；`LevelFlow` 每次进关时写档 |
 | `Data/Text.gd` | 全局文本表（autoload `Text`）：所有提示牌文字在 `HINTS`，状态栏 / 交互提示在 `MESSAGES`，都用 `Text.hint(&"key")` / `Text.message(&"key")` 取；改文案只动这一个文件 |
@@ -161,7 +162,7 @@ OneWay_1.collision.one_way = true
 
 ## 关卡
 
-`Scene/Level/level1~4.tscn` 是四关教学，`Level6~29.tscn` 是后续关卡（第 4 关之后直接接第 6 关，`level5` 不在顺序里）；实际顺序写在 `Scripts/LevelFlow.gd` 的 `LEVELS` 数组里，按 1 → 4 → 6 … → 29 共 28 关排列，子视口默认实例化第一关。站在出口判定区里按 **E** 进入下一关；换关时整块子视口面板按 8px 方格溶解掉（四周先碎、往中间收，前沿一格暗红），全黑那一帧换关卡节点，再从中间长回来；换关后代码区清空，状态栏显示「第 N / 总关数 关：关卡名」。关卡名在同一个文件的 `TITLES` 里，**顺序必须和 `LEVELS` 一一对应**（第 N 个就是第 N 关），后面的关卡名就是 `LEVELS` 每行末尾那句注释。
+`Scene/Level/level1~4.tscn` 是四关教学，`Level6~36.tscn` 是后续关卡（第 4 关之后直接接第 6 关，`level5` 不在顺序里）；实际顺序写在 `Scripts/LevelFlow.gd` 的 `LEVELS` 数组里，按 1 → 4 → 6 … → 36 共 35 关排列，子视口默认实例化第一关。站在出口判定区里按 **E** 进入下一关；换关时整块子视口面板按 8px 方格溶解掉（四周先碎、往中间收，前沿一格暗红），全黑那一帧换关卡节点，再从中间长回来；换关后代码区清空，状态栏显示「第 N / 总关数 关：关卡名」。关卡名在同一个文件的 `TITLES` 里，**顺序必须和 `LEVELS` 一一对应**（第 N 个就是第 N 关），后面的关卡名就是 `LEVELS` 每行末尾那句注释。
 
 | 关卡 | 教什么 | 通关写法 |
 | --- | --- | --- |
@@ -185,7 +186,7 @@ OneWay_1.collision.one_way = true
 - **出口**：`Fireworks.png` 里的传送门，64x62 一帧，`AnimatedSprite2D`；`default` 是两帧循环的光，`Fade` 是六帧的消散序列（非循环，脚本暂时没用到）。
 - **开关**：`Environment.png` 里的齿轮图标（`AtlasTexture` 裁 46x46）。
 - **钥匙**：`Environment.png` 里 13x14 的钥匙图，`Sprite2D` 放大 3 倍并叠一个 `ShaderMaterial`（`Shader/Key.gdshader`，`rotate_y = 0.5`）做翻面。
-- **伤害区 / 提示牌 / 触发区域**：`Enemies.png` 里分别是 16x32 的尖刺、16x16 的告示牌、16x16 的眼睛；都用 `AnimatedSprite2D`，`_ready()` 里 `play("default")`（触发区域另有一段 `active`）。
+- **伤害区 / 提示牌 / 激发区域**：`Enemies.png` 里分别是 16x32 的尖刺、16x16 的告示牌、16x16 的眼睛；都用 `AnimatedSprite2D`，`_ready()` 里 `play("default")`（激发区域另有一段 `active`）。
 - **背景**：`Scene/BackGround/background.tscn` 的 `TileMapLayer` 铺 `Environment.png` 的地形和树，TileSet 是 `Theme/background.tres`，图案（Patterns）也存这个 TileSet 里。
 - **死亡粒子**：`Asserts/VFX/death_particle.png`，3x3 的白色十字点阵（透明底），`Player.tscn` 的 `DeathParticles` 节点直接引用；颜色由粒子的 `color_ramp` 乘上去，不另存彩色版本。
 
@@ -297,7 +298,7 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 - 进度只记当前关卡：每次进关（从标题开局、按 E 过关）由 `LevelFlow` 写进存档；标题的 **继续游戏** 直接从那一关开始，**开始游戏** 会把存档覆盖回第一关。
 - 子视口里按 **E**（`interact`）：站在出口判定区域内进入下一关；站在开关判定区内切换开关。
 - 子视口里按 **F**（`Shoot`）：朝当前朝向打一发子弹，子弹往那个方向直线飞，撞到地面 / 墙 / 门这类物理体时炸开并消失，穿过出口、钥匙、开关这些判定区域；没有伤害，也不影响任何物件状态。
-- 钥匙碰到就拾取（不需要按键）；压力板、伤害区、提示牌、触发区域都是自动判定。
+- 钥匙碰到就拾取（不需要按键）；压力板、伤害区、提示牌、激发区域都是自动判定。
 - 碰到伤害区先原地播死亡动画（Die 定格 0.5 秒 + 红闪 + 喷一圈像素碎片 + 相机震屏），再回到关卡出生点；代码和已编译的规则都保留。
 
 ## 标题场景
@@ -404,7 +405,7 @@ Scene/             场景
   test.tscn        游戏本体（IDE + 子视口）
 Scripts/
   AutoLoad/        自动加载：KeysUnit、PlayerDataManager、AudioManager、SaveManager、EventBus、AutoWiring
-  Props/           物件脚本（Ground / Wall / Exit / Switch / SwitchDoor / Key / PressurePlate / PressureDoor / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone）
+  Props/           物件脚本（Ground / Wall / Exit / Switch / SwitchDoor / Key / PressurePlate / PressureDoor / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone / TriggerDoor）
   StateMachine/    玩家状态机
   IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表、窗口收起 / 放回 IDEWindow.gd）
   ViewPort/        子视口脚本（退出按钮、设置 / 暂停菜单、显示碰撞开关、碰撞体高亮、打开 IDE 按钮、背景滚动 ViewportBackground.gd）
@@ -478,8 +479,8 @@ git push origin main
 **精灵**
 
 - 地面 / 压力板用 `TextureRect` 平铺：`stretch_mode = TILE`、`texture_filter = Nearest`、`expand_mode = IGNORE_SIZE`。调宽度改 `offset_right - offset_left`，不要改用 `scale` 拉长（地面自身的 `scale = (3, 1)` 是为了让 16px 地形块对上 48px 的格子，改之前先确认碰撞体尺寸）。
-- 墙 / 开关 / 开关门 / 压力门 / 钥匙 / 移动平台 / 单向平台用 `Sprite2D` + `AtlasTexture` 直接裁 `Asserts/Retro-Lines-16x16/Environment.png`（墙和门用 `With-Background` 版，内部是实心深色；压力门复用开关门的图，靠暖色 `modulate` 区分）；`texture_filter` 保持 Nearest。
-- 出口 / 伤害区 / 提示牌 / 触发区域用 `AnimatedSprite2D`，帧也是 `AtlasTexture` 直接从素材表裁，不单独存 png；`_ready()` 里统一 `play("default")`，要加动画就在 `SpriteFrames` 里新建一段。脚本里的精灵引用用 `%唯一名`（如 `%KeySprite2D`），改名时只改场景里的唯一名。
+- 墙 / 开关 / 开关门 / 压力门 / 激发门 / 钥匙 / 移动平台 / 单向平台用 `Sprite2D` + `AtlasTexture` 直接裁 `Asserts/Retro-Lines-16x16/Environment.png`（墙和门用 `With-Background` 版，内部是实心深色；压力门 / 激发门复用开关门的图，靠暖色 / 粉色 `modulate` 区分）；`texture_filter` 保持 Nearest。
+- 出口 / 伤害区 / 提示牌 / 激发区域用 `AnimatedSprite2D`，帧也是 `AtlasTexture` 直接从素材表裁，不单独存 png；`_ready()` 里统一 `play("default")`，要加动画就在 `SpriteFrames` 里新建一段。脚本里的精灵引用用 `%唯一名`（如 `%KeySprite2D`），改名时只改场景里的唯一名。
 - 背景是独立场景 `Scene/BackGround/background.tscn`，TileSet 存外部资源 `Theme/background.tres`；关卡里要视差就在 `Parallax2D` 下实例化它，`scroll_scale` 越小离得越远。图案（Patterns）存在 TileSet 里，不随关卡走。
 - 着色器 `Shader/Key.gdshader` 的 `rotate_x` / `rotate_y` / `rotate_z` 是 **0~1 的比例**（内部乘 `TAU`），不是角度；`pivot` 是**局部像素坐标**，默认 `(0, 0)` 就是节点原点，要绕贴图中心转得自己填。
 - 子弹 / 爆开这两处**没有美术素材**：`Scene/bullet.tscn` 和 `Scene/bullet_burst.tscn` 都挂 `icon.svg` 当画布（32×32 / 128×128），形状、颜色、发光全部在 `Shader/Bullet.gdshader` / `Shader/BulletBurst.gdshader` 里按 UV 算。想换外观调材质上的 uniform，不要另找图贴上去；要换尺寸改根节点 `Sprite2D` 的 `scale`（判定框在 `bullet.tscn` 里是固定的 16×7 矩形）。
@@ -496,14 +497,15 @@ git push origin main
 - 伤害区只广播 `player_hit_hazard`，死亡表现和复活都由玩家自己处理：`Player` 收到信号切到 DEAD，`PlayerDeadState` 播 Die、喷粒子、震相机并计时，到点调 `Player.respawn()` 回出生点、清速度、相机直接跳回、0.5 秒无敌闪烁。代码和已编译规则都不动。
 - 子弹只做表现：`body_entered` 撞到物理体就生成 `bullet_burst.tscn` 再自毁，**不广播任何事件、不改任何状态**，也**不接** `area_entered`（区域一律穿过）。所以以后要让它打掉东西，应该在 `Bullet.gd` 里加一段明确的判断，别指望物件那边收到通知。子弹由玩家生成在关卡根节点下，换关时跟着关卡一起清掉，不需要另外清理。
 - 单向平台是 `CollisionPolygon2D.one_way_collision = true`，只能从下往上穿过；注意这个属性对 `Area2D` 无效，单向平台必须挂在 `StaticBody2D` 下。
-- 触发区域只发进出信号，不内置游戏逻辑；动画只是表现（`default` 待机、玩家在区域内时播 `active`），关卡逻辑按 `zone` 节点引用去认它。
+- 激发区域只认玩家和 `Area2D`：进判定区就算一次激发，每次固定持续 `active_duration`（默认 5 秒），时间到自动解除，不跟着物体离开走；激发期间再被碰到会重新计时。地面 / 墙 / 平台这类物理体不算（判定区常和地面压在一起，算进来就永远是激发状态）。它只发 `zone_activated` / `zone_deactivated`，不内置游戏逻辑；动画只是表现（`default` 待机、激发期间播 `active`），关卡逻辑按 `zone` 节点引用去认它。
+- 激发门是激发区的配套物件，由 `AutoWiring` 在激发 / 解除时调 `set_open(true / false)`（`zone_name` 填了就只认那个激发区，留空则归本关离门最近的激发区）；开多久由激发区的 `active_duration` 决定，门不另算时间。和另两种门一样全程保留碰撞，只靠位移让出通道。
 
 **事件**
 
 - 出口进入时发 `EventBus.player_enter_exit(body)`，不要在物件里直接找关卡管理器。
 - 站在出口判定区域里按 `interact` 时发 `EventBus.player_interact(body, target)`，`target` 是那个出口节点；只认 `Player`，地面压进判定区不算；`requires_key` 的出口在没钥匙时不会发这条。
-- 开关 / 压力板 / 钥匙 / 伤害区 / 触发区域 / 提示牌都只发各自的事件（见 `EventBus.gd`），不要在物件里互相拿引用。
-- 信号由 autoload 或关卡脚本接线：开关 → 开关门、压力板 → 压力门 由 `Scripts/AutoLoad/AutoWiring.gd` 全局自动接（按 `switch_name` / `plate_name` 或就近配对，关卡里不用写脚本）；其余关系照 `Scene/Level/demo.tscn` 根节点挂的 `Scripts/Levels/DemoWiring.gd` 各写一份，它示范了开关 → 移动平台、压力板 → 单向平台碰撞、触发区域 → 尖刺碰撞。`LevelFlow` 消费 `player_interact` 和 `key_picked`。不要往物件里加联动。
+- 开关 / 压力板 / 钥匙 / 伤害区 / 激发区域 / 提示牌都只发各自的事件（见 `EventBus.gd`），不要在物件里互相拿引用。
+- 信号由 autoload 或关卡脚本接线：开关 → 开关门、压力板 → 压力门、激发区 → 激发门 由 `Scripts/AutoLoad/AutoWiring.gd` 全局自动接（按 `switch_name` / `plate_name` / `zone_name` 或就近配对，关卡里不用写脚本）；其余关系照 `Scene/Level/demo.tscn` 根节点挂的 `Scripts/Levels/DemoWiring.gd` 各写一份，它示范了开关 → 移动平台、压力板 → 单向平台碰撞、激发区 → 尖刺碰撞。`LevelFlow` 消费 `player_interact` 和 `key_picked`。不要往物件里加联动。
 - 新增事件时统一往 `EventBus.gd` 里加信号，物件只负责 `emit`。
 
 **玩家**

@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://j66u1fgtpgew"]
+
+[ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="1_fu6my"]
+[ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_thrc2"]
+[ext_resource type="PackedScene" uid="uid://bqxjgjep8yrho" path="res://Scene/Props/TriggerZone.tscn" id="2_e6fcr"]
+[ext_resource type="PackedScene" uid="uid://bcqd3k7mnrt2e" path="res://Scene/Props/TriggerDoor.tscn" id="3_e6fcr"]
+[ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="3_skb5w"]
+[ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="5_skb5w"]
+[ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="6_2wliy"]
+[ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="7_u0rm3"]
+
+[node name="Level36" type="Node2D" unique_id=1642814907]
+
+[node name="BackGrounds" type="Node2D" parent="." unique_id=1279353210]
+
+[node name="FarBackground" type="Parallax2D" parent="BackGrounds" unique_id=292903468]
+scroll_scale = Vector2(0.4, 0.4)
+
+[node name="FarBackground" parent="BackGrounds/FarBackground" unique_id=1054822284 instance=ExtResource("1_fu6my")]
+modulate = Color(0.33, 0.35, 0.35, 0.6627451)
+position = Vector2(-77, 43)
+
+[node name="Background" type="Parallax2D" parent="BackGrounds" unique_id=198763069]
+scroll_scale = Vector2(0.7, 0.7)
+
+[node name="Background" parent="BackGrounds/Background" unique_id=1175565765 instance=ExtResource("1_fu6my")]
+modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
+
+[node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_thrc2")]
+
+[node name="Sprite2D" parent="Ground" index="0" unique_id=742153218]
+offset_right = 243.66667
+
+[node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
+polygon = PackedVector2Array(-108, 7, -108, -9, 623, -9, 623, 7)
+modiferable = false
+
+[node name="TriggerZone" parent="." unique_id=1657370855 instance=ExtResource("2_e6fcr")]
+position = Vector2(218, 73)
+active_duration = 3.0
+
+[node name="TriggerZoneCollisionShape" parent="TriggerZone" index="1" unique_id=1056982374]
+position = Vector2(3, -37.5)
+modiferable = false
+
+[node name="TriggerDoor" parent="." unique_id=1260479106 instance=ExtResource("3_e6fcr")]
+position = Vector2(451, 77)
+open_offset = Vector2(-143, 0)
+
+[node name="Hazard" parent="TriggerDoor" unique_id=98300350 instance=ExtResource("3_skb5w")]
+position = Vector2(-39, 0)
+
+[node name="HazardCollisionShape" parent="TriggerDoor/Hazard" index="1" unique_id=1314476382]
+scale = Vector2(1, 40)
+
+[node name="PlayerSpawner" parent="." unique_id=653568834 instance=ExtResource("5_skb5w")]
+position = Vector2(90, -48)
+
+[node name="TriggerZone2" parent="." unique_id=272076337 instance=ExtResource("2_e6fcr")]
+position = Vector2(633, -8)
+active_duration = 3.0
+
+[node name="TriggerDoor2" parent="." unique_id=1173292207 instance=ExtResource("3_e6fcr")]
+position = Vector2(60, 334)
+open_offset = Vector2(600, 0)
+
+[node name="Key" parent="." unique_id=860438862 instance=ExtResource("6_2wliy")]
+position = Vector2(815, 59)
+
+[node name="KeyCollisionShape" parent="Key" index="1" unique_id=1836678467]
+position = Vector2(-184, -21)
+modiferable = false
+
+[node name="TriggerDoor3" parent="." unique_id=963008445 instance=ExtResource("3_e6fcr")]
+position = Vector2(1204, 335)
+open_offset = Vector2(-200, 0)
+
+[node name="TriggerZone3" parent="TriggerDoor3" unique_id=1179648362 instance=ExtResource("2_e6fcr")]
+position = Vector2(1, -176)
+
+[node name="Ground2" parent="." unique_id=2089157603 instance=ExtResource("1_thrc2")]
+position = Vector2(1264, 168)
+
+[node name="GroundCollisionShape" parent="Ground2" index="1" unique_id=1883833289]
+modiferable = false
+
+[node name="Exit" parent="." unique_id=801075533 instance=ExtResource("7_u0rm3")]
+position = Vector2(1442, 119)
+requires_key = true
+
+[node name="Hazard" parent="." unique_id=527245200 instance=ExtResource("3_skb5w")]
+position = Vector2(18, 418)
+
+[node name="HazardCollisionShape" parent="Hazard" index="1" unique_id=1314476382]
+position = Vector2(720, -6)
+scale = Vector2(100, 1)
+modiferable = false
+
+[editable path="Ground"]
+[editable path="TriggerZone"]
+[editable path="TriggerDoor/Hazard"]
+[editable path="Key"]
+[editable path="Ground2"]
+[editable path="Hazard"]

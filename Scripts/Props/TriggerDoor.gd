@@ -1,0 +1,60 @@
+class_name TriggerDoor
+extends AnimatableBody2D
+
+## 激发门：TriggerZone 的配套物件。默认关着挡路，激发区被激发时向上抬起让路，
+## 激发结束（TriggerZone.active_duration，默认 5 秒）后再落回来。
+##
+## 不用给关卡写接线脚本：AutoWiring（autoload）在激发区状态变化时找到这扇门并调用 set_open。
+##   - zone_name 填了激发区的节点名：只认那一个激发区
+##   - zone_name 留空：归本关离门最近的那个激发区
+## 想手动接也行，直接调 set_open() / toggle()。
+##
+## 碰撞体是实例化进来的 Scene/CollisionShape.tscn，统一以 collision 暴露。
+## 门只由激发区控制，碰撞体默认 modiferable = false：玩家写的规则里既搜不到它，
+## 也改不了它的位置 / 开关。
+##
+## 抬起 / 落下时碰撞体跟着门体一起走，全程保持生效 —— 门抬到哪就挡到哪，
+## 通道是靠门让开的位移空出来的，不去开关碰撞。
+
+## 碰撞体，外部通过 door.collision 访问
+@onready var collision : CollisionShape = %TriggerDoorCollisionShape
+
+## 打开时相对关着的位置的位移，默认向上一个门高
+@export var open_offset : Vector2 = Vector2(0.0, -176.0)
+## 开 / 关用时（秒）
+@export var duration : float = 0.35
+## 进关卡时就是开着的；关卡里正常摆的门口保持 false
+@export var starts_open : bool = false
+## 自动接线用：填激发区的节点名（比如 TriggerZone_1）就只认它；留空则归本关离门最近的激发区
+@export var zone_name : StringName = &""
+
+## 当前是否打开，外部只读
+var is_open : bool = false
+
+var _closed_position : Vector2 = Vector2.ZERO
+## 0 是关到底，1 是全开
+var _progress : float = 0.0
+
+func _ready() -> void:
+	_closed_position = position
+	# 位移走物理帧，站在门上 / 门边的角色才会被正确推开或带着走
+	sync_to_physics = true
+	_progress = 1.0 if starts_open else 0.0
+	is_open = starts_open
+	position = _closed_position + open_offset * _progress
+
+## 激发区的状态，AutoWiring 直接传进来：激发就开，解除就关
+func set_open(value : bool) -> void:
+	is_open = value
+
+## 方便手动调用
+func toggle() -> void:
+	set_open(not is_open)
+
+func _physics_process(delta : float) -> void:
+	var target : float = 1.0 if is_open else 0.0
+	if is_equal_approx(_progress, target):
+		return
+
+	_progress = move_toward(_progress, target, delta / maxf(duration, 0.001))
+	position = _closed_position + open_offset * _progress

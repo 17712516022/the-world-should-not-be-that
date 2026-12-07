@@ -32,9 +32,10 @@ signal key_picked(key_node: Node2D)
 ## 玩家碰到伤害区。复活由 Player 自己处理，伤害区不直接改玩家状态。
 signal player_hit_hazard(body: Node2D, hazard: Node2D)
 
-## 有物体进入 / 离开触发区域。zone 是 TriggerZone 自己，body 是进出的物体。
-signal zone_entered(zone: Node2D, body: Node2D)
-signal zone_exited(zone: Node2D, body: Node2D)
+## 激发区域开始 / 结束一次激发。zone 是 TriggerZone 自己。
+## 只有玩家和 Area2D 能激发，每次激发固定持续 TriggerZone.active_duration（默认 5 秒）。
+signal zone_activated(zone: Node2D)
+signal zone_deactivated(zone: Node2D)
 
 ## 提示牌被靠近，要求显示一段文字。提示牌自己也会画世界内气泡，这个信号留给以后的对话框。
 signal hint_requested(text: String, sign_node: Node2D)

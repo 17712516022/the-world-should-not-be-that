@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://bcqd3k7mnrt2e"]
+
+[ext_resource type="Script" uid="uid://b1xsdqgk7vnm2" path="res://Scripts/Props/TriggerDoor.gd" id="1_door"]
+[ext_resource type="Texture2D" uid="uid://7bsn57brtwxw" path="res://Asserts/Retro-Lines-16x16/With-Background/Environment.png" id="2_env"]
+[ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="3_shape"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_door"]
+atlas = ExtResource("2_env")
+region = Rect2(0, 624, 80, 80)
+
+[node name="TriggerDoor" type="AnimatableBody2D" unique_id=1260479106]
+script = ExtResource("1_door")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=297352860]
+modulate = Color(1, 0.55, 0.85, 1)
+texture_filter = 1
+position = Vector2(0, -88)
+scale = Vector2(1.5, 2.2)
+texture = SubResource("AtlasTexture_door")
+
+[node name="TriggerDoorCollisionShape" parent="." unique_id=1055132968 instance=ExtResource("3_shape")]
+unique_name_in_owner = true
+position = Vector2(0, -88)
+polygon = PackedVector2Array(-58, -86, 58, -86, 58, 86, -58, 86)
+fill_color = Color(0.9019608, 0.4, 0.7490196, 0.3019608)
+outline_color = Color(0.8509804, 0.2, 0.6, 0.39215687)

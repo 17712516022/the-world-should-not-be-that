@@ -5,7 +5,7 @@ extends Node2D
 ##
 ## 开关     -> 移动平台启停
 ## 压力板   -> 单向平台的碰撞开关
-## 触发区域 -> 尖刺的碰撞开关
+## 激发区域 -> 尖刺的碰撞开关（激发后 5 秒内关掉）
 
 @onready var _switch_1: Switch = $Switch_1
 @onready var _plate_1: PressurePlate = $PressurePlate_1
@@ -18,8 +18,8 @@ extends Node2D
 func _ready() -> void:
 	EventBus.switch_toggled.connect(_on_switch_toggled)
 	EventBus.pressure_plate_changed.connect(_on_pressure_plate_changed)
-	EventBus.zone_entered.connect(_on_zone_entered)
-	EventBus.zone_exited.connect(_on_zone_exited)
+	EventBus.zone_activated.connect(_on_zone_activated)
+	EventBus.zone_deactivated.connect(_on_zone_deactivated)
 
 
 func _on_switch_toggled(is_on: bool, switch_node: Node2D) -> void:
@@ -35,13 +35,13 @@ func _on_pressure_plate_changed(pressed: bool, plate: Node2D, _body: Node2D) -> 
 	_one_way_1.collision.set_enabled_deferred(not pressed)
 
 
-func _on_zone_entered(zone: Node2D, body: Node2D) -> void:
-	if zone != _zone_1 or not body is Player:
+func _on_zone_activated(zone: Node2D) -> void:
+	if zone != _zone_1:
 		return
 	_hazard_1.collision.set_enabled_deferred(false)
 
 
-func _on_zone_exited(zone: Node2D, body: Node2D) -> void:
-	if zone != _zone_1 or not body is Player:
+func _on_zone_deactivated(zone: Node2D) -> void:
+	if zone != _zone_1:
 		return
 	_hazard_1.collision.set_enabled_deferred(true)

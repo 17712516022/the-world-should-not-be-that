@@ -53,13 +53,14 @@ animations = [{
 }]
 
 [node name="TriggerZone" type="Area2D" unique_id=1657370855]
+texture_filter = 1
+scale = Vector2(2, 2)
 script = ExtResource("1_zone")
 
 [node name="TriggerZoneSprite2D" type="AnimatedSprite2D" parent="." unique_id=310042480]
 position = Vector2(0, -16)
 scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_0gpvp")
-animation = &"default"
 
 [node name="TriggerZoneCollisionShape" parent="." unique_id=1056982374 instance=ExtResource("3_shape")]
 unique_name_in_owner = true

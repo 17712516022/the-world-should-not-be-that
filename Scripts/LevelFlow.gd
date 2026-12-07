@@ -37,6 +37,13 @@ const LEVELS: Array[String] = [
 	"res://Scene/Level/Level28.tscn",#飞起来
 	"res://Scene/Level/Level29.tscn",#这关真的没有问题吗？
 	
+	"res://Scene/Level/Level30.tscn",#激发区
+	"res://Scene/Level/Level31.tscn",#5秒
+	"res://Scene/Level/Level32.tscn",#下沉地面
+	"res://Scene/Level/Level33.tscn",#虚幻
+	"res://Scene/Level/Level34.tscn",#shoot
+	"res://Scene/Level/Level35.tscn",#有提示
+	"res://Scene/Level/Level36.tscn",#似敌似友
 	
 ]
 
@@ -71,6 +78,13 @@ const TITLES: Array[String] = [
 	"滑翔机",
 	"飞起来",
 	"这关真的没有问题吗？",
+	"激发区",
+	"5秒",
+	"下沉地面",
+	"虚幻",
+	"shoot",
+	"有提示",
+	"似敌似友",
 ]
 
 const LEVEL_ROOT := "level"
