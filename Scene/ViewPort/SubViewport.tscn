@@ -13,6 +13,14 @@
 [ext_resource type="Script" uid="uid://cgrdk0covtt3t" path="res://VFX/CollisionPeekVFX.gd" id="13_peek_vfx"]
 [ext_resource type="Shader" uid="uid://caxg6hbjdk0sf" path="res://Shader/CRT.gdshader" id="14_crt"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0smbb"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 10
+border_width_top = 10
+border_width_right = 10
+border_width_bottom = 10
+border_blend = true
+
 [sub_resource type="ShaderMaterial" id="Mat_crt"]
 shader = ExtResource("14_crt")
 shader_parameter/source_size = Vector2(816, 427)
@@ -53,6 +61,7 @@ grow_horizontal = 0
 grow_vertical = 2
 theme = ExtResource("12_vp_theme")
 theme_type_variation = &"VpFrame"
+theme_override_styles/panel = SubResource("StyleBoxFlat_0smbb")
 
 [node name="ViewportFrame" type="SubViewportContainer" parent="." unique_id=1616096787]
 material = SubResource("Mat_crt")
@@ -61,7 +70,7 @@ stretch = true
 
 [node name="SubViewport" type="SubViewport" parent="ViewportFrame" unique_id=602586689 groups=["level"]]
 handle_input_locally = false
-size = Vector2i(816, 427)
+size = Vector2i(804, 415)
 render_target_update_mode = 4
 script = ExtResource("5_flow")
 

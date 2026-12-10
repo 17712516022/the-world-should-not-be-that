@@ -30,9 +30,9 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 
 地面换了材质：`Shader/Ground.gdshader` 给那条 16px 高的地形条带做出厚度（上沿亮边往下渐隐、下沿压暗 + 1px 暗红描边），碰撞体不动，纯表现。IDE 右沿的分隔条也能左右拖了，拖完的分栏在收起 / 放回后保持（见「IDE 界面」）。
 
-标题菜单加了**关卡选择**：左边一列把 36 关按「编号 + 关卡名」排下来（可上下滚），右边一块预览面板实时渲染鼠标停住的那一关，鼠标不在任何一行上就挂一个大问号，换关时先撒一层雪花再露出来（`Scripts/Title/LevelSelect.gd`）。菜单和面板的底板 / 按钮不再用代码画的色块，改成从 `Asserts/UI/1Bit_UI_pack_byBatuhan/` 里切出来的贴图（`Theme/onebit_ui_panels.tres`，见下方「素材 UI 主题」）。
+标题菜单加了**关卡选择**：左边一列把 36 关按「编号 + 关卡名」排下来（可上下滚），右边一块显像管实时渲染鼠标停住的那一关，鼠标不在任何一行上就显示一个 340px 的大问号——问号也画在显像管里，和关卡吃同一套 CRT。预览平时不重画，只在换关 / 尺寸变化时画一帧，画完把画面抓成贴图缓存起来，来回悬停同一关就只是换一张图；场景也按关号自己留一份，不然 `ResourceLoader` 会把没人引用的 `PackedScene` 丢掉、每次悬停都重新解析（`Scripts/Title/LevelSelect.gd`）。换关时先撒一层雪花再露出来。菜单和面板的底板 / 按钮不再用代码画的色块，改成从 `Asserts/UI/1Bit_UI_pack_byBatuhan/` 里切出来的贴图（`Theme/onebit_ui_panels.tres`，见下方「素材 UI 主题」）。
 
-子视口那块画面套了一层老旧电视的味：`Shader/CRT.gdshader` 把画面往中间鼓起来（鱼眼）再叠两层栅格算出摩尔纹，扫描线 / 色差 / 光晕 / 暗角都压得很轻，不影响拿肉眼量碰撞体。
+子视口那块画面套了一层老旧电视的味：`Shader/CRT.gdshader` 把画面往中间鼓起来（鱼眼）再叠两层栅格算出摩尔纹，扫描线 / 色差 / 光晕 / 暗角都压得很轻，不影响拿肉眼量碰撞体。关卡选择面板的预览也挂了同一个材质，所以选关时看到的就是进关后的样子。
 
 **角色**
 
@@ -312,7 +312,7 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 - **片元里的 `COLOR` 已经乘过贴图了**。在这个引擎版本上实测，`texture(TEXTURE, UV) * COLOR` 等于把画面平方一遍（0.59 会掉到 0.07，中间调整片压暗）。要拿 `modulate` 就在 `vertex()` 里存进 `varying`，片元里只乘那一个。`Shader/Ground.gdshader` 目前还是 `texture(TEXTURE, UV) * COLOR` 的写法，地面颜色实际上被平方过。
 - **圆角矩形 SDF 少了最后那个 `min` 会整屏压暗一半**。`length(max(q, 0.0)) - corner_px` 在盒子内部恒等于 `-corner_px`，`corner_px = 0` 时就恒为 0；完整式子是 `length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - corner_px`。
 
-`source_size` 必须等于 `SubViewport.size`（现在 816×427），色差、光晕、摩尔纹的像素尺度都按它算。标题页右侧那块预览（`Scene/Title/Title.tscn` 的 `Preview/ViewportFrame`）没有挂这个材质；要让预览也是同一块屏幕，给那个容器挂同一个材质、把 `source_size` 改成 `Vector2(794, 720)`。
+`source_size` 必须等于 `SubViewport.size`（游戏画面是 816×427），色差、光晕、摩尔纹的像素尺度都按它算。关卡选择面板的预览也挂了同一个材质（`Scene/Title/level_select.tscn` 的 `Mat_crt`，`source_size` 720×500），由 `LevelSelect._push_crt_source_size()` 按子视口实际尺寸推，窗口缩放不会错位——所以选关时看到的就是进关后的样子。标题页右侧那块预览（`Scene/Title/Title.tscn` 的 `Preview/ViewportFrame`）还没挂，要挂就给它同一个材质、`source_size` 改成 `Vector2(794, 720)`。
 
 调参方向：更旧就推 `fisheye`（0.9~1.2）、`moire_strength`（0.5）、`vignette`（0.55）；嫌晃眼就把 `moire_split` 归零去彩边，或把 `moire_pitch` 提到 4~6 让花纹更粗。
 
@@ -343,22 +343,41 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 
 ## 关卡选择面板
 
-`Scene/Title/level_select.tscn` + `Scripts/Title/LevelSelect.gd`。整块 1280×724 的面板分左右两栏（`Body` 是 `HBoxContainer`，间距 24）：左列 `Scroll`（`ScrollContainer`，宽 440）里一关一行，右列 512×288 的预览面板。
+`Scene/Title/level_select.tscn` + `Scripts/Title/LevelSelect.gd`。整块 1280×724 的面板分左右两栏（`Body` 是 `HBoxContainer`，间距 24）：左列 `Scroll`（`ScrollContainer`，宽 440）里一关一行，右边是一块显像管。
 
 **左列**每一行是 `Button` + 两个 `Label`（`%02d` 编号靠右对齐成窄列、关卡名 `clip_text`），行高 34；`LevelRow` 变体给底色，选中那行由代码把两个字一起换成暗红。`ScrollContainer` 只开纵向滚动，行数上来之后靠 `ensure_control_visible()` 跟随——键盘走位和带存档打开时都调它，否则选中的行会跑到可视区外面。
 
-**右列预览**不是截图，是真的把那一关实例化进 `SubViewport`（480×264）里渲染：
+**右列是显像管**（`PreviewStack`，子视口 720×500），从上到下三层：
+
+| 节点 | 作用 |
+| --- | --- |
+| `PreviewFrame`（`SubViewportContainer`） | 真东西：把那一关实例化进 `PreviewViewport` 渲染 |
+| `PreviewShot`（`TextureRect`） | 上一次渲染好的画面，命中缓存时直接贴图 |
+| `PreviewSnow`（`ColorRect`） | 换台的雪花，压在最上面 |
+
+`PreviewFrame` 和 `PreviewShot` 挂同一个 `Mat_crt` 材质（`Shader/CRT.gdshader`），所以实时渲染和缓存贴图是同一块屏幕、同一套鱼眼和摩尔纹；`source_size` 由 `_push_crt_source_size()` 按子视口实际尺寸推。
+
+**渲染**：把那一关实例化进 `SubViewport`，而且只在需要时画一帧。
 
 - 实例化之后先扫一遍关卡：记下 `PlayerSpawner` 和所有 `Exit` 的坐标，然后**把出生点节点摘掉**——`PlayerSpawner._ready()` 会立刻生成玩家（带相机、输入、状态机），预览里只要一张静态画面。
 - 同时把所有 `Parallax2D.scroll_scale` 归零。视差是按镜头偏移摆的，预览镜头站着不动，让它跟着算只会把背景推到和游戏里不一样的位置。
+- 整棵子树 `process_mode = PROCESS_MODE_DISABLED`：预览里没有玩家在动，出口精灵、开关门、移动平台、背景滚动纹样这些脚本一帧都不用跑。
 - 取景用「出生点 ↔ 出口」的包围盒，两端各留 `PREVIEW_PAD = 140`，`zoom = min(宽比, 高比)`，相机放包围盒中心；`SubViewport.size_changed` 时重新套一次，窗口缩放不会跑偏。
+- `PreviewViewport.render_target_update_mode` 平时是 `UPDATE_DISABLED`：镜头是死的、关卡也不动，画面本来就是一张静帧，每帧重画等于每帧把整关（两层约 1.6 万格背景 + 全部图块）再画一遍。换关 / 尺寸变化时由 `_request_preview_frame()` 先落回 `DISABLED` 再拨到 `ONCE`，只画这一帧（实测每帧绘制调用 724 → 90）。
 - 换关用 `remove_child` + `free()`，不用 `queue_free`——后者会让上一关在下一帧还画一遍。
 
-**鼠标与问号**：行上 `mouse_entered` 记 `_hover` 并请求预览，`mouse_exited` 只在「它仍然是当前那一行」时才清（移到相邻行时新的 `entered` 可能先到）。`_hover == -1` 就把预览框藏掉、显示 `PreviewQuestion` 那个 180px 的大问号。请求中间压了 `PREVIEW_DELAY = 0.08` 秒的防抖，配合一个自增 token 丢弃过期请求——鼠标顺着一列扫下来时只有停住的那一行才会真去读场景。
+**两级缓存**，把「换关」的卡顿削掉大半：
+
+- `_scenes`：`load()` 出来的 `PackedScene` 自己按关号留一份。`ResourceLoader` 的缓存只要没人引用就会把场景丢掉，不自己存的话每次悬停都要重新解析那 255KB（实测 16~38ms）。
+- `_shots`：画完一帧后 `await RenderingServer.frame_post_draw` → `preview_viewport.get_texture().get_image()` 抓成 `ImageTexture` 存起来，下次悬停同一关直接换贴图，不实例化也不渲染。最多留 12 张（一张 720×500 约 1.4MB），窗口尺寸变了整批作废。实测：`贴图 → 贴图` 换关约 0.1ms，`实时 → 贴图` 约 12ms，`首次进入某一关` 约 20~40ms（第一次读场景还要多付一次解析）。
+
+**鼠标与问号**：行上 `mouse_entered` 记 `_hover` 并请求预览，`mouse_exited` 只在「它仍然是当前那一行」时才清（移到相邻行时新的 `entered` 可能先到）。`_hover == -1` 时把问号显示出来。请求中间压了 `PREVIEW_DELAY = 0.12` 秒的防抖，配合一个自增 token 丢弃过期请求——鼠标顺着一列扫下来时只有停住的那一行才会真去读场景。
+
+**问号也在这块屏幕里**：`PreviewQuestion` 不是浮在面板上的 Label，而是挂在 `PreviewViewport` 的 `QuestionLayer`（`CanvasLayer`，`layer = -1`，不吃相机缩放）上，底下垫一块深藏青 `Backdrop`。这样问号和关卡走同一张贴图、同一套 CRT（给 Label 直接挂这个着色器是不行的：Label 的 `TEXTURE` 是字体图集，采样出来会是乱字）。字号 340；从关卡切回问号、或从问号切进关卡，都要 `_request_preview_frame()` 重画一帧，否则屏幕里还留着上一关的画面。
 
 **雪花过渡**：`PreviewStack` 最上面压着一层 `PreviewSnow`（`ColorRect` + `VFX/snow_fx.gdshader`，默认隐藏）。换关的顺序是**先把新关卡换好、再撒雪花**：`modulate.a` 拉满 → 停 `SNOW_HOLD = 0.05` 秒 → 在 `SNOW_CLEAR = 0.22` 秒里淡到 0，雪花散开时新画面已经在下面，不需要真的做交叉淡化。第一次从问号进入关卡仍然用淡入（`PREVIEW_FADE`）；面板收起会立刻把雪花收掉，不会残留一层噪点。
 
-雪花着色器的噪点按像素切格子（`cell_px = 2`），帧号用 `floor(TIME * rate)`（24 次/秒）量化，所以是一格一格跳的电视雪花而不是平滑抖动；另外掺了同列拖影、整行随机发亮（横向撕裂）和一条慢慢滚过的亮带。`resolution` 由脚本按 `PreviewSnow.size` 写进去，窗口缩放后格子大小才对。
+雪花着色器是「UV 切格子 + 每格三通道随机 + `static` 混合」：`grid_size = 110` 决定一格多大，`static = 0.5` 决定噪点吃掉多少底色（底色取自 `PreviewSnow.color`，和 `Backdrop` 是同一个深藏青）。帧号 `floor(TIME * 24)` 换成种子加进坐标里，噪点就是一格一格跳的电视雪花；不能像常见写法那样把 `TIME * 0.00001` 直接加进坐标——坐标乘出来已经到 1e10 量级，这么小的偏移在 float 里会被吃掉，噪点会冻成一张图。
 
 ## 操作
 

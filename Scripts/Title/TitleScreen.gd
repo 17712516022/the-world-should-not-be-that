@@ -47,6 +47,8 @@ const CODE_LINES : Array[String] = [
 @onready var scan : ColorRect = %Scan
 @onready var flash : ColorRect = %Flash
 @onready var fade : ColorRect = %Fade
+## 右边那块「实时预览」子视口：选关面板打开时它整块被盖住，要先把渲染停掉
+@onready var header_preview : SubViewport = $Preview/ViewportFrame/SubViewport
 
 var _full_code := ""
 var _shown := 0
@@ -286,6 +288,9 @@ func _activate(index : int) -> void:
 
 ## 「关卡选择」：面板里的格子按 LevelFlow.LEVELS 的顺序铺，默认停在存档那一关
 func _open_level_select() -> void:
+	# 面板几乎盖满整个右边，底下的实时预览还照常每帧重画一整屏（滚动纹样 + 走路动画），
+	# 纯属白烧一个 794×720 的渲染；面板开着的时候先把它停掉，收起时再放开
+	_set_header_preview_active(false)
 	level_select.open(SaveManager.level_index)
 
 
@@ -297,9 +302,18 @@ func _on_level_picked(index : int) -> void:
 	_enter_game()
 
 
-## 面板收起：什么都不用做，主菜单的选中状态没被动过
+## 面板收起：主菜单的选中状态没被动过，只是把标题的实时预览放回去
 func _on_level_select_closed() -> void:
-	pass
+	_set_header_preview_active(true)
+
+
+## 打开 / 收起选关面板时开关右边那块实时预览。
+## 那块视口是 UPDATE_ALWAYS：被选关面板的遮罩盖住也照样每帧重画，面板开着时没有意义。
+func _set_header_preview_active(active : bool) -> void:
+	if not is_instance_valid(header_preview):
+		return
+	header_preview.render_target_update_mode = (
+			SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED)
 
 
 func _unhandled_input(event : InputEvent) -> void:
@@ -380,6 +394,9 @@ func _enter_game() -> void:
 	if _starting:
 		return
 	_starting = true
+	# 从选关面板直接开局时，面板只是被隐藏、不会发 closed 信号；这里兜一次，
+	# 免得标题的实时预览一直停在「不重画」上（下面的过场还要用它当背景）
+	_set_header_preview_active(true)
 	for button in _menu_buttons:
 		button.disabled = true
 	cursor.modulate.a = 0.0

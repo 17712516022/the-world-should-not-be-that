@@ -17,8 +17,9 @@ const COLOR_TEXT := Color(0.921569, 0.929412, 0.913725, 1.0)
 const COLOR_TEXT_MUTED := Color(0.62, 0.65, 0.61, 1.0)
 const COLOR_TEXT_SELECTED := Color(0.458824, 0.141176, 0.219608, 1.0)
 
-## 悬停多久之后才真去加载关卡：鼠标顺着列表往下扫时不要连着读完 36 个场景
-const PREVIEW_DELAY := 0.08
+## 悬停多久之后才真去加载关卡：鼠标顺着列表往下扫时不要连着读完 36 个场景。
+## 第一次看某一关要现场解析 255KB（30ms 上下），停稳了再付这笔钱，扫过去就当没看见。
+const PREVIEW_DELAY := 0.12
 ## 预览框住出生点和出口之后，两端各留多少余量（关卡像素）
 const PREVIEW_PAD := 140.0
 ## 第一次显示预览时淡入的时长（之后再换关就用雪花盖住，不再淡入）
@@ -34,6 +35,8 @@ const SNOW_CLEAR := 0.22
 @onready var preview_frame : SubViewportContainer = %PreviewFrame
 @onready var preview_viewport : SubViewport = %PreviewViewport
 @onready var preview_camera : Camera2D = %PreviewCamera
+## 已经渲染过、现在直接贴图复用的那一层（和 PreviewFrame 互斥）
+@onready var preview_shot : TextureRect = %PreviewShot
 @onready var preview_question : Label = %PreviewQuestion
 @onready var preview_snow : ColorRect = %PreviewSnow
 
@@ -58,6 +61,16 @@ var _preview_anchors : Array[Vector2] = []
 var _preview_token : int = 0
 ## 雪花过渡的 tween（换得太快时先掐掉上一段）
 var _snow_tween : Tween
+## 已经读进内存的关卡场景（下标 → PackedScene）。
+## load() 的结果只要没人引用，ResourceLoader 就会把它从缓存里丢掉，
+## 所以反复悬停同一关时会一遍遍重新解析那 255KB（实测 16~38ms），这里自己留着。
+var _scenes : Dictionary = {}
+## 已经渲染好的预览画面（下标 → ImageTexture）。换回看过的关卡时直接贴图：
+## 不用再实例化整关、也不用来回 free（那两笔加起来就是 50ms 上下的掉帧）。
+## 一张 720×500 的贴图约 1.4MB，所以只留最近用到的几张。
+var _shots : Dictionary = {}
+## 最多留几张预览贴图
+const SHOT_CACHE_LIMIT := 12
 
 
 func _ready() -> void:
@@ -69,8 +82,14 @@ func _ready() -> void:
 
 	back.pressed.connect(close)
 	back.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	# 预览框平时不重画：镜头是死的、预览里也没有玩家在动，画面本来就是一张静止的图。
+	# 每帧重画等于每帧把整关（两层约 1.6 万格背景 + 全部图块）再画一遍，纯属白烧；
+	# 只在换关 / 视口尺寸变了时用 _request_preview_frame() 要一帧。
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	# 预览框被拉伸（窗口缩放、面板重新排版）时按新的长宽比重新取景
 	preview_viewport.size_changed.connect(_reframe_preview)
+	# CRT 的像素尺度和子视口对齐（色差、摩尔纹间距、圆角都按它算）
+	_push_crt_source_size()
 
 	_refresh()
 	_apply_preview(-1)
@@ -300,45 +319,87 @@ func _request_preview(index : int) -> void:
 ## 真正换掉预览里的关卡。index 为 -1 时清空并挂回问号
 func _apply_preview(index : int) -> void:
 	# 已经在显示这一关就不用重来（重来会重新读场景、重新取景，白费一次加载）
-	if index >= 0 and index == _preview_index and is_instance_valid(_preview_level):
+	if index >= 0 and index == _preview_index and (is_instance_valid(_preview_level) or preview_shot.visible):
 		return
 
 	# 换之前画面里有没有东西：有就走雪花，第一次（问号 → 关卡）才用淡入。
 	# 雪花还在散的时候又换，也按「有画面」处理，等于接着换一次台
 	var replaced := (_preview_index >= 0 and is_instance_valid(_preview_level)) or preview_snow.visible
 
-	_clear_preview()
-	_preview_index = index
-
 	if index < 0 or index >= _levels.size():
+		_clear_preview()
+		_preview_index = -1
 		_preview_anchors.clear()
 		_show_question(true)
 		if replaced and visible:
 			_play_snow()
 		return
 
-	var packed := load(_levels[index]) as PackedScene
-	if packed == null:
-		push_warning("LevelSelect：加载关卡失败 %s" % _levels[index])
-		_preview_index = -1
+	# 这一关之前渲染过：直接贴那张图，不实例化、也不重画
+	var shot := _shots.get(index) as Texture2D
+	if shot != null:
+		_clear_preview()
+		_preview_index = index
 		_preview_anchors.clear()
-		_show_question(true)
+		_show_shot(shot)
+		if replaced and visible:
+			_play_snow()
+		else:
+			_fade_in_preview()
 		return
+
+	# 这一关的场景还没在内存里：sync 读一次，然后自己留着（见 _scenes 的注释）。
+	# 读完就一直在，来回悬停只有第一次要付这 30ms 上下的解析钱
+	var packed := _scenes.get(index) as PackedScene
+	if packed == null:
+		packed = load(_levels[index]) as PackedScene
+		if packed == null:
+			push_warning("LevelSelect：加载关卡失败 %s" % _levels[index])
+			_preview_index = -1
+			_preview_anchors.clear()
+			_show_question(true)
+			return
+		_scenes[index] = packed
+
+	_clear_preview()
+	_preview_index = index
 
 	var level := packed.instantiate()
 	# 出生点一进树就会生成玩家（带相机、带输入、带状态机），预览里只要静态画面，先摘掉
 	_preview_anchors = _prepare_preview(level)
+	# 预览里只是一张静止的截图：关卡自己的脚本和动画（出口精灵、开关门、移动平台、
+	# 背景滚动纹样…）一帧都不用跑。加进树之前就关掉处理，整棵子树会继承这个设置
+	level.process_mode = Node.PROCESS_MODE_DISABLED
 	preview_viewport.add_child(level)
 	_preview_level = level
 
 	_frame_preview()
 	_show_question(false)
+	_request_preview_frame()
+	# 这一帧画完就把画面抓下来存着，下次再到这一关就直接贴图
+	_cache_preview_shot(index)
 
 	# 换台：雪花先盖住这一帧，新关卡在下面悄悄换好，雪花散开时就完成了切换
 	if replaced and visible:
 		_play_snow()
 	else:
 		_fade_in_preview()
+
+
+## 等预览画完，把画面抓成贴图缓存起来。
+## get_image() 是一次 GPU→CPU 回读，几毫秒，每关只付一次。
+func _cache_preview_shot(index : int) -> void:
+	await RenderingServer.frame_post_draw
+	# 等这一帧的工夫里可能已经换关了 / 面板关掉了，那就别抓（会存成别人的画面）
+	if not is_instance_valid(self) or _preview_index != index or not is_instance_valid(_preview_level):
+		return
+	var image := preview_viewport.get_texture().get_image()
+	if image == null or image.is_empty():
+		return
+	_shots[index] = ImageTexture.create_from_image(image)
+	# 只留最近用到的几张，按插入顺序丢最老的
+	while _shots.size() > SHOT_CACHE_LIMIT:
+		_shots.erase(_shots.keys()[0])
 
 
 func _clear_preview() -> void:
@@ -350,18 +411,36 @@ func _clear_preview() -> void:
 	_preview_level = null
 
 
-## 问号和预览画面互斥：没有鼠标停在格子上时只留那个大问号
+## 问号 / 实时画面 / 缓存的贴图三者互斥。
+## 问号现在也画在预览子视口里（挂在 QuestionLayer 上，不吃相机缩放），
+## 这样它和关卡走同一张贴图、同一套 CRT；所以「没有关卡」时不是把画面藏掉，
+## 而是让视口显示一张「暗底 + 问号」的屏幕。
 func _show_question(on : bool) -> void:
 	preview_question.visible = on
-	preview_frame.visible = not on
-	if on:
-		preview_frame.modulate.a = 1.0
+	preview_frame.visible = true
+	preview_shot.visible = false
+	preview_frame.modulate.a = 1.0
+	preview_shot.modulate.a = 1.0
+	# 视口平时只在内容变化时画一帧；切到问号 / 切回关卡都要请它重画，
+	# 否则屏幕里还留着上一关的画面
+	_request_preview_frame()
+
+
+## 贴一张之前渲染好的预览图（不实例化关卡，也不重画）
+func _show_shot(shot : Texture2D) -> void:
+	preview_shot.texture = shot
+	preview_shot.modulate.a = 1.0
+	preview_shot.visible = true
+	preview_frame.visible = false
+	preview_question.visible = false
 
 
 func _fade_in_preview() -> void:
 	preview_frame.modulate.a = 0.0
+	preview_shot.modulate.a = 0.0
 	var tween := create_tween()
 	tween.tween_property(preview_frame, "modulate:a", 1.0, PREVIEW_FADE)
+	tween.parallel().tween_property(preview_shot, "modulate:a", 1.0, PREVIEW_FADE)
 
 
 ## 换台雪花：立刻盖满 → 停一小会（这段时间画面已经换好） → 散开露出新关卡。
@@ -369,13 +448,12 @@ func _fade_in_preview() -> void:
 func _play_snow() -> void:
 	# 雪花和问号同时存在时，雪花盖在最上面，这里只负责让它可见
 	preview_frame.modulate.a = 1.0
+	preview_shot.modulate.a = 1.0
 
 	if _snow_tween != null and _snow_tween.is_valid():
 		_snow_tween.kill()
 	preview_snow.visible = true
 	preview_snow.modulate.a = 1.0
-	# 矩形尺寸可能刚变过（窗口缩放），顺手同步给着色器，格子大小才是对的
-	_push_snow_resolution()
 
 	_snow_tween = create_tween()
 	_snow_tween.tween_interval(SNOW_HOLD)
@@ -388,14 +466,6 @@ func _hide_snow() -> void:
 	if _snow_tween != null and _snow_tween.is_valid():
 		_snow_tween.kill()
 	preview_snow.visible = false
-
-
-## 雪花的噪点按像素切格子，矩形变了要把尺寸写进材质
-func _push_snow_resolution() -> void:
-	var material := preview_snow.material as ShaderMaterial
-	if material == null:
-		return
-	material.set_shader_parameter("resolution", preview_snow.size)
 
 
 ## 扫一遍关卡，把它改成适合当缩略图的样子：
@@ -460,8 +530,31 @@ func _frame_preview() -> void:
 
 
 func _reframe_preview() -> void:
+	# 预览框尺寸变了：之前抓的贴图是旧长宽比，全部作废，下次悬停重新渲染
+	_shots.clear()
+	_push_crt_source_size()
 	if _preview_index >= 0 and is_instance_valid(_preview_level):
 		_frame_preview()
-	_push_snow_resolution()
+		# 长宽比变了，之前那张画面作废，按新取景再画一帧
+		_request_preview_frame()
+
+
+## CRT 着色器按 source_size 算像素（色差偏移、摩尔纹间距、圆角半径），
+## 子视口被 SubViewportContainer 拉伸时会变，所以要跟着推。
+## 实时画面（PreviewFrame）和缓存的贴图（PreviewShot）共用同一个材质，推一次就够。
+func _push_crt_source_size() -> void:
+	var material := preview_frame.material as ShaderMaterial
+	if material == null:
+		return
+	material.set_shader_parameter("source_size", Vector2(preview_viewport.size))
+
+
+## 请预览视口重画一帧，画完就回到「不重画」的状态。
+## 先把模式落回 DISABLED 再拨到 ONCE：万一当前已经是 ONCE，直接再写一次不一定能重新触发。
+func _request_preview_frame() -> void:
+	if not is_instance_valid(preview_viewport):
+		return
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	preview_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 #endregion

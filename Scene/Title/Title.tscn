@@ -8,6 +8,7 @@
 [ext_resource type="Theme" uid="uid://b3lsdv2m066m6" path="res://Theme/ide_panels.tres" id="6_ide_panels"]
 [ext_resource type="Texture2D" uid="uid://btqerf4m5uhpi" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Square lined dark medium B 4.png" id="7_grid_code"]
 [ext_resource type="Texture2D" uid="uid://r5o485e5j6xf" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Square lined dark A 1.png" id="8_grid_side"]
+[ext_resource type="Texture2D" uid="uid://ba08nv1vslgw1" path="res://Asserts/UI/1Bit_UI_pack_byBatuhan/1-bit_UI_byBatuhanK.png" id="8_t02fb"]
 [ext_resource type="Texture2D" uid="uid://7bsn57brtwxw" path="res://Asserts/Retro-Lines-16x16/With-Background/Environment.png" id="9_env"]
 [ext_resource type="Texture2D" uid="uid://b1dqrlhc12rmo" path="res://Asserts/Retro-Lines-16x16/Player.png" id="10_player"]
 [ext_resource type="Texture2D" uid="uid://uitae8hwxcy6" path="res://Asserts/Retro-Lines-16x16/Fireworks.png" id="11_fireworks"]
@@ -22,6 +23,17 @@ default_font = ExtResource("4_font_ui")
 default_font_size = 12
 
 [sub_resource type="StyleBoxEmpty" id="SB_empty"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_l26g6"]
+atlas = ExtResource("8_t02fb")
+region = Rect2(271, 119, 174, 83)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_t2wc6"]
+texture = SubResource("AtlasTexture_l26g6")
+texture_margin_left = 20.0
+texture_margin_top = 20.0
+texture_margin_right = 20.0
+texture_margin_bottom = 20.0
 
 [sub_resource type="AtlasTexture" id="Atlas_ground"]
 atlas = ExtResource("9_env")
@@ -618,6 +630,7 @@ anchor_bottom = 1.0
 offset_left = 486.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_t2wc6")
 
 [node name="ViewportFrame" type="SubViewportContainer" parent="Preview" unique_id=595092621]
 layout_mode = 2
@@ -626,7 +639,7 @@ stretch = true
 
 [node name="SubViewport" type="SubViewport" parent="Preview/ViewportFrame" unique_id=63901610]
 handle_input_locally = false
-size = Vector2i(794, 720)
+size = Vector2i(754, 680)
 render_target_update_mode = 4
 
 [node name="BackdropLayer" type="CanvasLayer" parent="Preview/ViewportFrame/SubViewport" unique_id=1408376666]
@@ -766,4 +779,5 @@ color = Color(0.019608, 0.023529, 0.039216, 1)
 
 [node name="LevelSelect" parent="." unique_id=1406285724 instance=ExtResource("16_1kyvd")]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1

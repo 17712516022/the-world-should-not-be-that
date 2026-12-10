@@ -51,12 +51,12 @@ const LEVELS: Array[String] = [
 ## 状态栏显示的关卡名，顺序必须和 LEVELS 一一对应（第 N 个就是第 N 关）。
 ## 教学关的描述沿用原来的写法，后面的关卡名就是 LEVELS 里每行末尾那句注释。
 const TITLES: Array[String] = [
-	"position：把碰撞体挪回该在的位置",
-	"rotation：把转错方向的碰撞体转回来",
-	"scale：把太短的碰撞体拉到两边",
-	"enabled / one_way：开关碰撞体与单向平台",
+	"position",
+	"rotation",
+	"scale",
+	"单向平台",
 	"离家出走",
-	"队友别卡我视野",
+	"队友别卡我",
 	"有几个真的？",
 	"空气墙？",
 	"如履薄冰",
@@ -114,7 +114,6 @@ func _ready() -> void:
 		if from_title:
 			_save_progress()
 		_announce.call_deferred()
-
 
 ## 当前实例化的关卡排在第几号；场景里摆的不是这些关卡（比如 demo）就返回 -1，本脚本不管它
 func _current_index() -> int:

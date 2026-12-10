@@ -3,16 +3,64 @@
 [ext_resource type="Script" uid="uid://yv5w5oo0inko" path="res://Scripts/IDE/CodeEditor.gd" id="1_ide"]
 [ext_resource type="Script" uid="uid://dg63yhmhhufn8" path="res://Scripts/IDE/CompileButton.gd" id="2_compile"]
 [ext_resource type="Script" uid="uid://d0slebyfsq3ve" path="res://Scripts/IDE/CollisionList.gd" id="3_collisions"]
-[ext_resource type="FontVariation" path="res://Theme/font_ui.tres" id="4_font_ui"]
-[ext_resource type="FontVariation" path="res://Theme/font_code.tres" id="5_font_code"]
-[ext_resource type="Theme" path="res://Theme/ide_panels.tres" id="6_ide_panels"]
+[ext_resource type="FontVariation" uid="uid://csmi2qktcpsmm" path="res://Theme/font_ui.tres" id="4_font_ui"]
+[ext_resource type="FontVariation" uid="uid://dx4svo6rg5mql" path="res://Theme/font_code.tres" id="5_font_code"]
+[ext_resource type="Theme" uid="uid://b3lsdv2m066m6" path="res://Theme/ide_panels.tres" id="6_ide_panels"]
 [ext_resource type="Texture2D" uid="uid://btqerf4m5uhpi" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Square lined dark medium B 4.png" id="7_grid_code"]
 [ext_resource type="Texture2D" uid="uid://r5o485e5j6xf" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Square lined dark A 1.png" id="8_grid_side"]
-[ext_resource type="Script" path="res://Scripts/IDE/IDEWindow.gd" id="9_window"]
+[ext_resource type="Script" uid="uid://drdlft3yw7of8" path="res://Scripts/IDE/IDEWindow.gd" id="9_window"]
 
 [sub_resource type="Theme" id="Theme"]
 default_font = ExtResource("4_font_ui")
 default_font_size = 12
+
+[sub_resource type="StyleBoxFlat" id="SB_button_normal"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+bg_color = Color(0.031373, 0.035294, 0.058824, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.921569, 0.929412, 0.913725, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_button_pressed"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+bg_color = Color(0.458824, 0.141176, 0.219608, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.921569, 0.929412, 0.913725, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_button_hover"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+bg_color = Color(0.921569, 0.929412, 0.913725, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.921569, 0.929412, 0.913725, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_button_disabled"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+bg_color = Color(0.031373, 0.035294, 0.058824, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.317647, 0.345098, 0.317647, 1)
 
 [sub_resource type="StyleBoxEmpty" id="SB_empty"]
 
@@ -40,54 +88,6 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.921569, 0.929412, 0.913725, 1)
 
-[sub_resource type="StyleBoxFlat" id="SB_button_normal"]
-content_margin_left = 12.0
-content_margin_top = 3.0
-content_margin_right = 12.0
-content_margin_bottom = 3.0
-bg_color = Color(0.031373, 0.035294, 0.058824, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.921569, 0.929412, 0.913725, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_button_hover"]
-content_margin_left = 12.0
-content_margin_top = 3.0
-content_margin_right = 12.0
-content_margin_bottom = 3.0
-bg_color = Color(0.921569, 0.929412, 0.913725, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.921569, 0.929412, 0.913725, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_button_pressed"]
-content_margin_left = 12.0
-content_margin_top = 3.0
-content_margin_right = 12.0
-content_margin_bottom = 3.0
-bg_color = Color(0.458824, 0.141176, 0.219608, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.921569, 0.929412, 0.913725, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_button_disabled"]
-content_margin_left = 12.0
-content_margin_top = 3.0
-content_margin_right = 12.0
-content_margin_bottom = 3.0
-bg_color = Color(0.031373, 0.035294, 0.058824, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.317647, 0.345098, 0.317647, 1)
-
 [node name="IDE" type="Control" unique_id=1452669334]
 layout_mode = 3
 anchors_preset = 15
@@ -108,7 +108,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.019608, 0.023529, 0.039216, 1)
 
-[node name="Frame" type="PanelContainer" parent="."]
+[node name="Frame" type="PanelContainer" parent="." unique_id=1439783310]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -122,7 +122,6 @@ grow_vertical = 2
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeFrame"
 
-
 [node name="Layout" type="VBoxContainer" parent="Frame" unique_id=1265847421]
 layout_mode = 2
 theme_override_constants/separation = 0
@@ -132,7 +131,6 @@ custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeTitleBar"
-
 
 [node name="Margin" type="MarginContainer" parent="Frame/Layout/TitleBar" unique_id=1532602914]
 layout_mode = 2
@@ -150,7 +148,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 color = Color(0.921569, 0.929412, 0.913725, 1)
 
-[node name="Core" type="ColorRect" parent="Frame/Layout/TitleBar/Margin/Row/Logo"]
+[node name="Core" type="ColorRect" parent="Frame/Layout/TitleBar/Margin/Row/Logo" unique_id=564289167]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -173,7 +171,7 @@ theme_override_font_sizes/font_size = 12
 text = "这个世界不应该是这样的"
 vertical_alignment = 1
 
-[node name="FileTag" type="Label" parent="Frame/Layout/TitleBar/Margin/Row"]
+[node name="FileTag" type="Label" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=929125847]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.760784, 0.780392, 0.74902, 1)
 theme_override_fonts/font = ExtResource("4_font_ui")
@@ -185,15 +183,14 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="WinMin" type="PanelContainer" parent="Frame/Layout/TitleBar/Margin/Row"]
+[node name="WinMin" type="PanelContainer" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=968876780]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 2
 size_flags_vertical = 4
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeWinButton"
 
-
-[node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinMin"]
+[node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinMin" unique_id=1200866326]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.760784, 0.780392, 0.74902, 1)
 theme_override_font_sizes/font_size = 12
@@ -201,15 +198,14 @@ text = "-"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="WinMax" type="PanelContainer" parent="Frame/Layout/TitleBar/Margin/Row"]
+[node name="WinMax" type="PanelContainer" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=485857850]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 2
 size_flags_vertical = 4
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeWinButton"
 
-
-[node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinMax"]
+[node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinMax" unique_id=1157741992]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.760784, 0.780392, 0.74902, 1)
 theme_override_font_sizes/font_size = 12
@@ -217,18 +213,16 @@ text = "□"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="WinClose" type="PanelContainer" parent="Frame/Layout/TitleBar/Margin/Row"]
+[node name="WinClose" type="PanelContainer" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=951161944]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 2
 size_flags_vertical = 4
-mouse_filter = 0
-mouse_default_cursor_shape = 2
 tooltip_text = "关闭 IDE：整块画面让给子视口（左上角「打开 IDE」放回来）"
+mouse_default_cursor_shape = 2
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeWinClose"
 
-
-[node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinClose"]
+[node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinClose" unique_id=805158032]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.458824, 0.141176, 0.219608, 1)
 theme_override_font_sizes/font_size = 12
@@ -236,63 +230,57 @@ text = "×"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MenuBar" type="PanelContainer" parent="Frame/Layout"]
+[node name="MenuBar" type="PanelContainer" parent="Frame/Layout" unique_id=273397609]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeMenuBar"
 
-
-[node name="Margin" type="MarginContainer" parent="Frame/Layout/MenuBar"]
+[node name="Margin" type="MarginContainer" parent="Frame/Layout/MenuBar" unique_id=337485238]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_right = 8
 
-[node name="Row" type="HBoxContainer" parent="Frame/Layout/MenuBar/Margin"]
+[node name="Row" type="HBoxContainer" parent="Frame/Layout/MenuBar/Margin" unique_id=2087533227]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="MenuFile" type="Label" parent="Frame/Layout/MenuBar/Margin/Row"]
+[node name="MenuFile" type="Label" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=1611973672]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.54902, 0.576471, 0.541176, 1)
 theme_override_font_sizes/font_size = 12
 text = "文件"
 vertical_alignment = 1
 
-[node name="MenuEdit" type="Label" parent="Frame/Layout/MenuBar/Margin/Row"]
+[node name="MenuEdit" type="Label" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=1173676138]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.54902, 0.576471, 0.541176, 1)
 theme_override_font_sizes/font_size = 12
 text = "编辑"
 vertical_alignment = 1
 
-[node name="MenuRun" type="Label" parent="Frame/Layout/MenuBar/Margin/Row"]
+[node name="MenuRun" type="Label" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=1080043613]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.54902, 0.576471, 0.541176, 1)
 theme_override_font_sizes/font_size = 12
 text = "运行"
 vertical_alignment = 1
 
-[node name="MenuView" type="Label" parent="Frame/Layout/MenuBar/Margin/Row"]
+[node name="MenuView" type="Label" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=1507991448]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.54902, 0.576471, 0.541176, 1)
 theme_override_font_sizes/font_size = 12
 text = "视图"
 vertical_alignment = 1
 
-[node name="MenuHelp" type="Label" parent="Frame/Layout/MenuBar/Margin/Row"]
+[node name="MenuHelp" type="Label" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=34897710]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.54902, 0.576471, 0.541176, 1)
 theme_override_font_sizes/font_size = 12
 text = "帮助"
 vertical_alignment = 1
 
-[node name="Spacer" type="Control" parent="Frame/Layout/MenuBar/Margin/Row"]
+[node name="Spacer" type="Control" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=594475957]
 layout_mode = 2
 size_flags_horizontal = 3
 
@@ -302,14 +290,14 @@ layout_mode = 2
 size_flags_vertical = 4
 tooltip_text = "编译：先检查错误，通过后把规则应用到碰撞体"
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_hover_color = Color(0.047059, 0.054902, 0.090196, 1)
 theme_override_colors/font_pressed_color = Color(0.921569, 0.929412, 0.913725, 1)
+theme_override_colors/font_hover_color = Color(0.047059, 0.054902, 0.090196, 1)
 theme_override_colors/font_disabled_color = Color(0.317647, 0.345098, 0.317647, 1)
 theme_override_fonts/font = ExtResource("4_font_ui")
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("SB_button_normal")
-theme_override_styles/hover = SubResource("SB_button_hover")
 theme_override_styles/pressed = SubResource("SB_button_pressed")
+theme_override_styles/hover = SubResource("SB_button_hover")
 theme_override_styles/disabled = SubResource("SB_button_disabled")
 theme_override_styles/focus = SubResource("SB_empty")
 text = "编译"
@@ -325,52 +313,42 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 0
 
-[node name="TabStrip" type="PanelContainer" parent="Frame/Layout/Body/MainArea"]
+[node name="TabStrip" type="PanelContainer" parent="Frame/Layout/Body/MainArea" unique_id=202806118]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeTabBar"
 
-
-[node name="Margin" type="MarginContainer" parent="Frame/Layout/Body/MainArea/TabStrip"]
+[node name="Margin" type="MarginContainer" parent="Frame/Layout/Body/MainArea/TabStrip" unique_id=1109826999]
 layout_mode = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 8
 
-[node name="Row" type="HBoxContainer" parent="Frame/Layout/Body/MainArea/TabStrip/Margin"]
+[node name="Row" type="HBoxContainer" parent="Frame/Layout/Body/MainArea/TabStrip/Margin" unique_id=1657695200]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="TabPlayer" type="PanelContainer" parent="Frame/Layout/Body/MainArea/TabStrip/Margin/Row"]
+[node name="TabPlayer" type="PanelContainer" parent="Frame/Layout/Body/MainArea/TabStrip/Margin/Row" unique_id=1894521075]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_vertical = 4
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeTabActive"
 
-
-[node name="Label" type="Label" parent="Frame/Layout/Body/MainArea/TabStrip/Margin/Row/TabPlayer"]
+[node name="Label" type="Label" parent="Frame/Layout/Body/MainArea/TabStrip/Margin/Row/TabPlayer" unique_id=1145526521]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.458824, 0.141176, 0.219608, 1)
 theme_override_fonts/font = ExtResource("4_font_ui")
 theme_override_font_sizes/font_size = 12
-text = "Player.gd"
+text = "Game.bh"
 vertical_alignment = 1
 
-[node name="TabData" type="Label" parent="Frame/Layout/Body/MainArea/TabStrip/Margin/Row"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.54902, 0.576471, 0.541176, 1)
-theme_override_fonts/font = ExtResource("4_font_ui")
-theme_override_font_sizes/font_size = 12
-text = "PlayerData.gd"
-vertical_alignment = 1
-
-[node name="Spacer" type="Control" parent="Frame/Layout/Body/MainArea/TabStrip/Margin/Row"]
+[node name="Spacer" type="Control" parent="Frame/Layout/Body/MainArea/TabStrip/Margin/Row" unique_id=2002261418]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Mode" type="Label" parent="Frame/Layout/Body/MainArea/TabStrip/Margin/Row"]
+[node name="Mode" type="Label" parent="Frame/Layout/Body/MainArea/TabStrip/Margin/Row" unique_id=825064011]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.419608, 0.443137, 0.415686, 1)
 theme_override_fonts/font = ExtResource("4_font_ui")
@@ -384,15 +362,14 @@ size_flags_vertical = 3
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeCodeArea"
 
-
-[node name="Grid" type="TextureRect" parent="Frame/Layout/Body/MainArea/CodeArea"]
+[node name="Grid" type="TextureRect" parent="Frame/Layout/Body/MainArea/CodeArea" unique_id=40066670]
+modulate = Color(0.28, 0.36, 0.54, 0.85)
 texture_repeat = 2
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("7_grid_code")
 expand_mode = 1
 stretch_mode = 1
-modulate = Color(0.28, 0.36, 0.54, 0.85)
 
 [node name="Margin" type="MarginContainer" parent="Frame/Layout/Body/MainArea/CodeArea" unique_id=586912148]
 layout_mode = 2
@@ -408,12 +385,12 @@ theme_override_colors/selection_color = Color(0.458824, 0.141176, 0.219608, 0.72
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
 theme_override_colors/font_placeholder_color = Color(0.317647, 0.345098, 0.317647, 1)
 theme_override_colors/current_line_color = Color(0.921569, 0.929412, 0.913725, 0.05)
-theme_override_colors/line_number_color = Color(0.301961, 0.32549, 0.301961, 1)
 theme_override_constants/line_spacing = 4
 theme_override_fonts/font = ExtResource("5_font_code")
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("SB_empty")
 theme_override_styles/focus = SubResource("SB_empty")
+theme_override_colors/line_number_color = Color(0.301961, 0.32549, 0.301961, 1)
 placeholder_text = "物件.collision.属性 = 表达式    # 例：Wall_1.collision.position_y += 10"
 scroll_smooth = true
 highlight_current_line = true
@@ -428,15 +405,14 @@ layout_mode = 2
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeSidebar"
 
-
-[node name="Weave" type="TextureRect" parent="Frame/Layout/Body/Sidebar"]
+[node name="Weave" type="TextureRect" parent="Frame/Layout/Body/Sidebar" unique_id=1877140444]
+modulate = Color(0.375, 0.479167, 0.6875, 1)
 texture_repeat = 2
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("8_grid_side")
 expand_mode = 1
 stretch_mode = 1
-modulate = Color(0.375, 0.479167, 0.6875, 1)
 
 [node name="SidebarLayout" type="VBoxContainer" parent="Frame/Layout/Body/Sidebar" unique_id=1527296641]
 layout_mode = 2
@@ -460,7 +436,7 @@ theme_override_font_sizes/font_size = 12
 text = "所有碰撞体"
 vertical_alignment = 1
 
-[node name="HeaderTag" type="Label" parent="Frame/Layout/Body/Sidebar/SidebarLayout/HeaderMargin/HeaderRow"]
+[node name="HeaderTag" type="Label" parent="Frame/Layout/Body/Sidebar/SidebarLayout/HeaderMargin/HeaderRow" unique_id=56817412]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.419608, 0.443137, 0.415686, 1)
 theme_override_fonts/font = ExtResource("4_font_ui")
@@ -518,24 +494,11 @@ theme_override_font_sizes/font_size = 12
 text = "- 碰撞体"
 vertical_alignment = 1
 
-[node name="FooterMargin" type="MarginContainer" parent="Frame/Layout/Body/Sidebar/SidebarLayout"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 8
-
-[node name="Footer" type="Label" parent="Frame/Layout/Body/Sidebar/SidebarLayout/FooterMargin"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.419608, 0.443137, 0.415686, 1)
-theme_override_font_sizes/font_size = 12
-text = "点击高亮 ・ 拖到代码区插入"
-
 [node name="StatusBar" type="PanelContainer" parent="Frame/Layout" unique_id=296812523]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeStatusBar"
-
 
 [node name="Margin" type="MarginContainer" parent="Frame/Layout/StatusBar" unique_id=3724986]
 layout_mode = 2
@@ -555,7 +518,7 @@ text = "Ln 1, Col 1"
 vertical_alignment = 1
 clip_text = true
 
-[node name="Mode" type="Label" parent="Frame/Layout/StatusBar/Margin/Row"]
+[node name="Mode" type="Label" parent="Frame/Layout/StatusBar/Margin/Row" unique_id=1365737722]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.847059, 0.858824, 0.835294, 0.7)
 theme_override_fonts/font = ExtResource("4_font_ui")
@@ -563,7 +526,7 @@ theme_override_font_sizes/font_size = 12
 text = "UTF-8"
 vertical_alignment = 1
 
-[node name="SplitHandle" type="Control" parent="."]
+[node name="SplitHandle" type="Control" parent="." unique_id=1122325827]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
@@ -573,10 +536,9 @@ offset_left = -6.0
 offset_right = 2.0
 grow_horizontal = 0
 grow_vertical = 2
-mouse_filter = 0
 tooltip_text = "左右拖动：调整 IDE 与游戏画面的宽度"
 
-[node name="Bar" type="ColorRect" parent="SplitHandle"]
+[node name="Bar" type="ColorRect" parent="SplitHandle" unique_id=2034141109]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -590,4 +552,3 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.317647, 0.345098, 0.317647, 1)
-
