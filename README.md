@@ -30,6 +30,10 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 
 地面换了材质：`Shader/Ground.gdshader` 给那条 16px 高的地形条带做出厚度（上沿亮边往下渐隐、下沿压暗 + 1px 暗红描边），碰撞体不动，纯表现。IDE 右沿的分隔条也能左右拖了，拖完的分栏在收起 / 放回后保持（见「IDE 界面」）。
 
+标题菜单加了**关卡选择**：左边一列把 36 关按「编号 + 关卡名」排下来（可上下滚），右边一块预览面板实时渲染鼠标停住的那一关，鼠标不在任何一行上就挂一个大问号，换关时先撒一层雪花再露出来（`Scripts/Title/LevelSelect.gd`）。菜单和面板的底板 / 按钮不再用代码画的色块，改成从 `Asserts/UI/1Bit_UI_pack_byBatuhan/` 里切出来的贴图（`Theme/onebit_ui_panels.tres`，见下方「素材 UI 主题」）。
+
+子视口那块画面套了一层老旧电视的味：`Shader/CRT.gdshader` 把画面往中间鼓起来（鱼眼）再叠两层栅格算出摩尔纹，扫描线 / 色差 / 光晕 / 暗角都压得很轻，不影响拿肉眼量碰撞体。
+
 **角色**
 
 | 内容 | 说明 |
@@ -136,7 +140,8 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | 内容 | 说明 |
 | --- | --- |
 | `Scene/Title/Title.tscn` | 标题场景：左边 IDE 风格代码区 + 命令栏，右边子视口预览（背景 / 地面 / 传送门 / 奔跑角色 / 标题叠层），顶层扫描线与绿光 VFX |
-| `Scripts/Title/TitleScreen.gd` | 标题逻辑：开场逐字打出标题规则、菜单键盘 / 鼠标选择（继续游戏 / 开始游戏 / 退出）、开始过场（扫描线 + 绿光 + 黑场）与退出 |
+| `Scripts/Title/TitleScreen.gd` | 标题逻辑：开场逐字打出标题规则、菜单键盘 / 鼠标选择（继续游戏 / 开始游戏 / 关卡选择 / 退出）、开始过场（扫描线 + 绿光 + 黑场）与退出；关卡选择开着时把键盘输入整段转给 `LevelSelect` |
+| `Scripts/Title/LevelSelect.gd` | 标题的关卡选择面板：左列按 `LevelFlow.LEVELS` 的顺序一行一关（编号 + 关卡名，`ScrollContainer` 上下滚，键盘走位时自动跟随），右列预览面板把鼠标停住的那一关实例化进 `SubViewport` 真实渲染，鼠标不在列表上时挂一个大问号；换关先撒雪花再散开；行只建节点，样式全走 `Theme/onebit_ui_panels.tres` 的 `LevelRow` 变体 |
 | `Scripts/Title/TitleOverlay.gd` | 右侧标题叠层：奶油白标题 + 暗红碰撞残影 + 绿色偏移碰撞框；点开始后把偏移收回 0 |
 | `Scripts/Title/TitleRunner.gd` | 预览里的奔跑角色：不做物理，跑到画面右侧外再从左回环 |
 
@@ -291,9 +296,74 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 
 `VpFrame` 的 4px 内边距会把子视口从 824×435 缩到 816×427（`SubViewportContainer` 按容器尺寸重设 `SubViewport`），换来一圈和 IDE 窗框同宽的边框；不想要边框就把 `SB_vp_frame` 的 `content_margin` 改成 0，描边会整个被画面盖住。
 
+## 子视口画面：鱼眼 + 摩尔纹
+
+`Shader/CRT.gdshader` 给子视口那张渲染图套一层老旧电视的观感，材质挂在 `Scene/ViewPort/SubViewport.tscn` 的 `ViewportFrame`（`SubViewportContainer`）上。容器本来就是拿子视口的贴图画一块矩形，所以 `TEXTURE` 正好是那张渲染图、`UV` 是这块矩形的 0~1——整套效果只落在游戏画面上。同级的 HUD（刻度尺、退出 / 设置、显示碰撞）、失活压暗、换关溶解、暂停菜单都是主视口里的兄弟节点，在容器外面画，不会被一起掰弯。
+
+两件事为主：
+
+- **鱼眼**：`r' = r · (1 + k·r²) / (1 + k)`，半径用方框度量 `max(|x|, |y|)`。半径 1 处系数正好是 1，所以四边中点和四个角都钉在原位，画面一点都不外溢；半径 0.5 处采样点被拉回中心，那一圈就放大了——鼓包是这么来的。默认 `fisheye = 0.55` 时 48px 等距竖线实测变成「边缘 29px、中间 73px」，中心约 1.5 倍放大、边缘约 0.6 倍挤压。想要真正的圆筒鱼眼就把 `fisheye` 推到 1 以上，代价是四角漏黑（这时把 `corner_px` 一起加大）。
+- **摩尔纹**：两层栅格相乘。第一层 3px 竖线，第二层 3.105px、斜 0.14 弧度，两者相乘时各自的高频被抵消，只剩差频的拍频——屏幕上就是一大片慢慢爬的菱形花纹，周期约 69px。三个通道的坐标各错开 0.8px，花纹会泛出彩色，像拍屏拍出来的彩条。
+
+其余显像管痕迹都压得很轻：扫描线 `scanline_strength = 0.10`（行数按半分辨率 427/2）、色差 0.7px、亮部光晕、缓慢下走的滚动亮带、整体闪烁 0.015、磷光底噪 0.025、暗角 0.45、四角圆角玻璃罩 8px。
+
+两个写在注释里也值得记一笔的坑：
+
+- **片元里的 `COLOR` 已经乘过贴图了**。在这个引擎版本上实测，`texture(TEXTURE, UV) * COLOR` 等于把画面平方一遍（0.59 会掉到 0.07，中间调整片压暗）。要拿 `modulate` 就在 `vertex()` 里存进 `varying`，片元里只乘那一个。`Shader/Ground.gdshader` 目前还是 `texture(TEXTURE, UV) * COLOR` 的写法，地面颜色实际上被平方过。
+- **圆角矩形 SDF 少了最后那个 `min` 会整屏压暗一半**。`length(max(q, 0.0)) - corner_px` 在盒子内部恒等于 `-corner_px`，`corner_px = 0` 时就恒为 0；完整式子是 `length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - corner_px`。
+
+`source_size` 必须等于 `SubViewport.size`（现在 816×427），色差、光晕、摩尔纹的像素尺度都按它算。标题页右侧那块预览（`Scene/Title/Title.tscn` 的 `Preview/ViewportFrame`）没有挂这个材质；要让预览也是同一块屏幕，给那个容器挂同一个材质、把 `source_size` 改成 `Vector2(794, 720)`。
+
+调参方向：更旧就推 `fisheye`（0.9~1.2）、`moire_strength`（0.5）、`vignette`（0.55）；嫌晃眼就把 `moire_split` 归零去彩边，或把 `moire_pitch` 提到 4~6 让花纹更粗。
+
+## 素材 UI 主题（标题 / 关卡选择）
+
+标题菜单和关卡选择面板的外观全部来自 **1-bit UI pack**（`Asserts/UI/1Bit_UI_pack_byBatuhan/`）。那张 469×259 的 `1-bit_UI_byBatuhanK.png` 是一整张 mockup，里面没有现成的 9-slice 控件，所以先把要用的部件**按像素切出来**存到 `Sliced/`，再在 `Theme/onebit_ui_panels.tres` 里按 9-slice 拼回去：
+
+| 切出来的图 | 来源区域 | 在主题里干什么 |
+| --- | --- | --- |
+| `frame_empty.png`（106×8） | (90,171) | 1px 奶油白圆角细框、内部透空 → 面板底板、按钮 / 列表行的**常态** |
+| `frame_hatch.png`（106×8） | (90,183) | 同一副框，内部换成斜纹 → **悬停**、禁用 |
+| `frame_solid.png`（106×8） | (90,159) | 同一副框，内部填实奶油白 → **按下 / 选中**（字翻成暗红） |
+| `checker_bar.png`（52×8） | (21,92) | 白边 + 2px 棋盘格 → `CellButton`（返回按钮）的**按下态**；关卡列表的选中改用 `frame_solid`（棋盘底配暗红字看不清） |
+| `divider_dots.png`（80×6） | (90,196) | 斜点带 → `HSeparator` 分隔线 |
+| `icon_list.png`（20×20） | (214,83) | 圆形徽标 → 面板标题前那一颗 |
+
+三张 `frame_*` 是同一副 106×8 的框换了三种内部填充，所以按钮的常态 / 悬停 / 选中在形状上完全一致，只有内部纹理在变——这是这套素材自己的语言，不是拼出来的。
+
+按钮变体按用途分开：`MenuButton` 给标题菜单，`CellButton` 给返回按钮这类单个按钮，`LevelRow` 给关卡列表的每一行（常态 `frame_empty`、悬停 `frame_hatch`、选中 `frame_solid`）。列表的选中必须是实心底，`CellButton` 那套用的棋盘格压暗红字会花掉，所以单独给了一档。
+
+滚动条也要单独配：主题里没有 `VScrollBar` 时会退回引擎默认的灰色圆角胶囊，和 1-bit 界面放一起像是忘了换皮。`onebit_ui_panels.tres` 里现在有 `SB_scroll_track`（深藏青底 + 1px 灰绿左描边）、`SB_scroll_grab`（暗红）、`grabber_highlight`（奶油白）、`grabber_pressed`（薄荷绿），滑块靠 3px 的 `content_margin` 撑到 6px 宽。
+
+9-slice 参数：`texture_margin` 左右各 4（圆角在两端）、上下各 1（1px 边），中间区域横向拉伸；`checker_bar` 四边各 1 且 `axis_stretch` 两个方向都是 TILE，让 2px 棋盘格按原尺寸重复。贴图是本来的像素尺寸，项目 `default_texture_filter = 0`（nearest），所以放大后边缘是硬的。
+
+选中态不是另画一层，而是按钮自己的**按下状态**：列表行和菜单项都设 `toggle_mode`，代码只调 `set_pressed_no_signal(i == 当前项)`。所以 `LevelSelect.gd` 和 `TitleScreen.gd` 里没有任何 `StyleBoxFlat` / `add_theme_stylebox_override`，也没有代码画的图标（原来那个 7×7 三角是逐像素 `set_pixel` 生成的，已经删掉）。列表行里还塞了两个 `Label`（编号、关卡名），按钮不是容器，所以那两个标签的 `mouse_filter` 全部设成 `IGNORE`，鼠标事件才落得到按钮上；选中时由代码把两个字一起换成暗红。
+
+想调深浅就改 `Theme/onebit_ui_panels.tres` 里对应 StyleBox 的 `modulate_color`（目前只有禁用态压暗，其余 1:1 用素材原色）。想换部件就重新切一张存进 `Sliced/` 再改 `ext_resource`；素材里没切的还有整张面板外框 `(8,8)`、进度条 `(21,92)`、以及另外 18 个 20×20 圆形徽标，坐标都能用上面那张表推出来。
+
+## 关卡选择面板
+
+`Scene/Title/level_select.tscn` + `Scripts/Title/LevelSelect.gd`。整块 1280×724 的面板分左右两栏（`Body` 是 `HBoxContainer`，间距 24）：左列 `Scroll`（`ScrollContainer`，宽 440）里一关一行，右列 512×288 的预览面板。
+
+**左列**每一行是 `Button` + 两个 `Label`（`%02d` 编号靠右对齐成窄列、关卡名 `clip_text`），行高 34；`LevelRow` 变体给底色，选中那行由代码把两个字一起换成暗红。`ScrollContainer` 只开纵向滚动，行数上来之后靠 `ensure_control_visible()` 跟随——键盘走位和带存档打开时都调它，否则选中的行会跑到可视区外面。
+
+**右列预览**不是截图，是真的把那一关实例化进 `SubViewport`（480×264）里渲染：
+
+- 实例化之后先扫一遍关卡：记下 `PlayerSpawner` 和所有 `Exit` 的坐标，然后**把出生点节点摘掉**——`PlayerSpawner._ready()` 会立刻生成玩家（带相机、输入、状态机），预览里只要一张静态画面。
+- 同时把所有 `Parallax2D.scroll_scale` 归零。视差是按镜头偏移摆的，预览镜头站着不动，让它跟着算只会把背景推到和游戏里不一样的位置。
+- 取景用「出生点 ↔ 出口」的包围盒，两端各留 `PREVIEW_PAD = 140`，`zoom = min(宽比, 高比)`，相机放包围盒中心；`SubViewport.size_changed` 时重新套一次，窗口缩放不会跑偏。
+- 换关用 `remove_child` + `free()`，不用 `queue_free`——后者会让上一关在下一帧还画一遍。
+
+**鼠标与问号**：行上 `mouse_entered` 记 `_hover` 并请求预览，`mouse_exited` 只在「它仍然是当前那一行」时才清（移到相邻行时新的 `entered` 可能先到）。`_hover == -1` 就把预览框藏掉、显示 `PreviewQuestion` 那个 180px 的大问号。请求中间压了 `PREVIEW_DELAY = 0.08` 秒的防抖，配合一个自增 token 丢弃过期请求——鼠标顺着一列扫下来时只有停住的那一行才会真去读场景。
+
+**雪花过渡**：`PreviewStack` 最上面压着一层 `PreviewSnow`（`ColorRect` + `VFX/snow_fx.gdshader`，默认隐藏）。换关的顺序是**先把新关卡换好、再撒雪花**：`modulate.a` 拉满 → 停 `SNOW_HOLD = 0.05` 秒 → 在 `SNOW_CLEAR = 0.22` 秒里淡到 0，雪花散开时新画面已经在下面，不需要真的做交叉淡化。第一次从问号进入关卡仍然用淡入（`PREVIEW_FADE`）；面板收起会立刻把雪花收掉，不会残留一层噪点。
+
+雪花着色器的噪点按像素切格子（`cell_px = 2`），帧号用 `floor(TIME * rate)`（24 次/秒）量化，所以是一格一格跳的电视雪花而不是平滑抖动；另外掺了同列拖影、整行随机发亮（横向撕裂）和一条慢慢滚过的亮带。`resolution` 由脚本按 `PreviewSnow.size` 写进去，窗口缩放后格子大小才对。
+
 ## 操作
 
-- 启动先进标题场景：上下键（或 W / S）选择「继续游戏 / 开始游戏 / 退出」（没有存档时没有第一项），Enter / 空格确认，鼠标悬停即选中；开场打字时按任意键跳过。
+- 启动先进标题场景：上下键（或 W / S）选择「继续游戏 / 开始游戏 / 关卡选择 / 退出」（没有存档时没有第一项），Enter / 空格确认，鼠标悬停即选中；开场打字时按任意键跳过。
+- 选「关卡选择」弹出一列关卡（36 关，一行一个「编号 + 关卡名」，可上下滚），方向键（或 WASD）沿列表走、Enter 进入、Esc / 返回收起；鼠标停在哪一行，右边预览面板就渲染哪一关，鼠标移开列表就挂回一个大问号；进哪一关就从那一关开始，存档会被覆盖成那一关。
 - 选「开始游戏」后走完扫描线 + 绿光过场进入游戏本体；进入关卡默认激活子视口，A/D/Shift/空格直接控制角色，IDE 压暗并显示「未激活」的三个方块；想写规则点代码区或「退出」把焦点交给编辑器。
 - IDE 菜单栏的 **编译**：先扫一遍代码区，再查错 → 应用规则 → 焦点交给子视口，A/D/Shift/空格开始控制角色。出错时弹大红叉并震屏，通过时绿色辉光 + 绿勾。
 - 子视口左上角的 **退出**：焦点回到代码编辑器，继续写规则。
@@ -310,7 +380,8 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 
 `Scene/Title/Title.tscn` 是现在的启动场景，按 `test.tscn` 的左右分栏复刻玩法构图：
 
-- 左边是 IDE 风格的代码区，开局逐字把标题写成规则（`World.collision.enabled = false`、`Title.collision.position_x += 8` ……），底栏命令：**继续游戏**（仅在有存档时出现，默认选中）/ **开始游戏** / **退出**。上下键（或 W / S）选择，Enter / 空格确认，鼠标悬停即选中。
+- 左边是 IDE 风格的代码区，开局逐字把标题写成规则（`World.collision.enabled = false`、`Title.collision.position_x += 8` ……），底栏命令：**继续游戏**（仅在有存档时出现，默认选中）/ **开始游戏** / **关卡选择** / **退出**。上下键（或 W / S）选择，Enter / 空格确认，鼠标悬停即选中。菜单项的常态 / 悬停 / 选中全是素材主题里的贴图，选中就是把按钮按下去（见上面「素材 UI 主题」）。
+- **关卡选择**打开一列关卡（`Scripts/Title/LevelSelect.gd`）：左列一行一关，编号 + 关卡名，可上下滚，默认停在存档那一关；方向键（或 WASD）沿列表走、Enter 进入、Esc / 返回收起；鼠标悬停同样会选中，右边预览面板把那一关真实渲染出来，鼠标不在列表上就挂一个大问号。关卡名和顺序直接读 `Scripts/LevelFlow.gd` 的 `LEVELS` / `TITLES`，不在别处再抄一份；选中的关当成一局新进度，进关时覆盖存档。换预览时先撒一层雪花再露出来。面板与列表行的外观同样来自 `Theme/onebit_ui_panels.tres`（1-bit 素材切片），脚本里不构造任何样式。
 - 右边是真正的 `SubViewport`：`title_background` 铺底，地面 + 传送门 + 一直往右跑的角色；标题大字由 `Scripts/Title/TitleOverlay.gd` 自绘，奶油白是渲染，暗红残影 + 绿色框是碰撞，差 `+8, -6`，缓慢呼吸。
 - 点开始：绿框先收回 0，扫描线扫过整屏，绿色辉光扩散，黑场后切到游戏本体（`Scene/test.tscn`）。「继续游戏」和「开始游戏」共用这段过场，只是先告诉 `SaveManager` 从存档那关进还是从第一关进。
 - 代码区是只读的 `CodeEdit`（自带行号和一个小着色器），光标是单独一块 `ColorRect`，不抢焦点，所以上下键始终归菜单。
@@ -320,8 +391,8 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 
 - `Scripts/AutoLoad/SaveManager.gd` 是 autoload，只存一项进度：玩家当前在第几关（关卡序号 + 关卡场景路径）。
 - 文件是 `user://save.cfg`（Windows：`%APPDATA%\Godot\app_userdata\这个世界不应该是这样的\save.cfg`），格式是 `ConfigFile`，只有一个 `[progress]` 段。
-- 写入时机：`LevelFlow` 每次进关都写一遍——标题点「开始游戏」进第 1 关、点「继续游戏」进存档关、按 E 过关都落档。
-- 「开始游戏」把存档覆盖成第 1 关；「继续游戏」从存档那一关开始。读档时优先按存档里的场景路径找回同一关，路径不在关卡表里才退回序号，所以中途调整 `LevelFlow.LEVELS` 的顺序不会把进度带偏。
+- 写入时机：`LevelFlow` 每次进关都写一遍——标题点「开始游戏」进第 1 关、点「继续游戏」进存档关、从「关卡选择」进任意一关、按 E 过关都落档。
+- 「开始游戏」把存档覆盖成第 1 关；「关卡选择」覆盖成选中那一关（都算开一局新进度）；「继续游戏」从存档那一关开始。读档时优先按存档里的场景路径找回同一关，路径不在关卡表里才退回序号，所以中途调整 `LevelFlow.LEVELS` 的顺序不会把进度带偏。
 - 直接 `F6` 跑 `Scene/test.tscn`（没经过标题）不读档、也不改写存档，方便调试。
 
 ## 运行
@@ -394,16 +465,16 @@ Asserts/           美术素材
   VFX/                死亡粒子贴图（3x3 十字点阵）
   Font/               两个像素字体（中文 12px、英文 8px）
   UI/                 界面素材包（1-bit UI pack、Retro Windows GUI），目前只取配色参考
-Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转；Bullet.gdshader / BulletBurst.gdshader：子弹本体与撞墙爆开；Ground.gdshader：地面材质的厚度表现）
-VFX/               表现层（CompileVFX.gd 编译过场 + 扫描线 / 结果辉光两个 canvas_item 着色器；LevelDissolveVFX.gd 换关溶解 + dissolve_fx.gdshader 方块溶解着色器；CollisionPeekVFX.gd 探针按下时的闪光 + collision_peek_fx.gdshader；DeathBurst.gd 死亡粒子；IDEDormantVFX.gd IDE 未激活时的方块波浪罩；ViewportDormantVFX.gd 子视口失活闪暗）
-Theme/             共用资源（background.tres：背景 TileSet；ide_panels.tres：IDE 全部面板的主题；viewport_panels.tres：子视口底板 / HUD / 暂停菜单的主题；Icons/：子视口开关的 12×12 勾选框图标；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题；default_bus_layout.tres：音频总线布局 Master / Music / SFX）
+Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转；Bullet.gdshader / BulletBurst.gdshader：子弹本体与撞墙爆开；Ground.gdshader：地面材质的厚度表现；CRT.gdshader：子视口画面的鱼眼 + 摩尔纹）
+VFX/               表现层（CompileVFX.gd 编译过场 + 扫描线 / 结果辉光两个 canvas_item 着色器；LevelDissolveVFX.gd 换关溶解 + dissolve_fx.gdshader 方块溶解着色器；CollisionPeekVFX.gd 探针按下时的闪光 + collision_peek_fx.gdshader；snow_fx.gdshader 关卡预览换台的雪花；DeathBurst.gd 死亡粒子；IDEDormantVFX.gd IDE 未激活时的方块波浪罩；ViewportDormantVFX.gd 子视口失活闪暗）
+Theme/             共用资源（background.tres：背景 TileSet；ide_panels.tres：IDE 全部面板的主题；viewport_panels.tres：子视口底板 / HUD / 暂停菜单的主题；onebit_ui_panels.tres：标题菜单 / 关卡选择面板的主题（MenuButton / CellButton / LevelRow + VScrollBar），贴图切自 Asserts/UI/1Bit_UI_pack_byBatuhan；Icons/：子视口开关的 12×12 勾选框图标；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题；default_bus_layout.tres：音频总线布局 Master / Music / SFX）
 Scene/             场景
   BackGround/      背景：viewport_background.tscn（各关铺满面板的滚动纹样）、title_background.tscn（标题用的旧版横移纹样）、background.tscn（TileMapLayer 装饰层）、front_ground.tscn（前景）
   Props/           地面 / 墙壁 / 出口 + 十个新物件
   Level/           关卡（level1~4.tscn 四关教学 + Level6~37.tscn 后续关卡，顺序见 Scripts/LevelFlow.gd；level5.tscn 已停用，level0.tscn 旧关，demo.tscn 物件演示关）
   ViewPort/        子视口场景（SubViewportContainer + SubViewport）
   IDE/             IDE 界面场景
-  Title/           标题场景（左右分屏 + 预览角色 + 开始过场）
+  Title/           标题场景（左右分屏 + 预览角色 + 开始过场；level_select.tscn 是关卡选择面板：关卡列表 + 预览 + 雪花换台）
   Player.tscn      玩家
   PlayerSpawner.tscn   玩家生成器（关卡里手摆了 Player 就复用，否则在标记位置生成）
   CollisionShape.tscn  共享碰撞体场景
@@ -420,7 +491,7 @@ Scripts/
   LevelFlow.gd     关卡顺序（出口交互换下一关，换关中间播方块溶解，换关后清空代码区）
   Bullet.gd        子弹（直线飞行、撞物理体爆开消失、区域穿过、超时回收）
   BulletBurst.gd   爆开效果（推 BulletBurst.gdshader 的 progress，播完自毁）
-  Title/           标题脚本（TitleScreen / TitleOverlay / TitleRunner）
+  Title/           标题脚本（TitleScreen / TitleOverlay / TitleRunner / LevelSelect）
 Data/
   Text.gd          全局文本表（autoload Text）：提示牌文字 + 状态栏提示，改文案只动这里
   Player.gd        玩家控制
@@ -471,7 +542,7 @@ git push origin main
 | 编辑器与系统 | `.vscode/`、`.vs/`、`.idea/`、`.codebuddy/`、`*.user`、`*.suo`、`.DS_Store`、`Thumbs.db`、`desktop.ini`、`*.lnk` | 个人环境文件 |
 | Office / WPS 临时锁文件 | `~$*`、`.fuse_hidden*` | 打开 `Docs/` 里的 `.docx` 时生成的锁文件 |
 | 第三方工程与源文件 | `*.unitypackage`、`*.unity`、`*.psd`、`*.blend1` | 素材包自带的引擎工程文件和分层源文件，Godot 用不上 |
-| 临时调试场景 / 脚本 | `Scene/_*_test.tscn`、`Scripts/_*_test.gd`、根目录 `/_*.gd` `/_*.tscn` `/_*.gdshader` | 手工验证功能时随手建、验完就删的；`/` 开头只匹配根目录，不会误伤正式目录里以 `_` 开头的文件 |
+| 临时调试场景 / 脚本 | `Scene/_*_test.tscn`、`Scripts/_*_test.gd`、根目录 `/_*.gd` `/_*.tscn` `/_*.gdshader` `/_*.png`（连 `.uid` / `.import`） | 手工验证功能时随手建、验完就删的；`/` 开头只匹配根目录，不会误伤正式目录里以 `_` 开头的文件 |
 
 **必须提交、不要加进忽略列表**：`*.gd.uid` / `*.gdshader.uid`（Godot 4.4+ 靠它保持资源引用稳定，删了引用会断）、`*.import`（记录每张图的导入参数）、`*.tscn` / `*.tres`、`Shader/` `Theme/` `VFX/`（是源码和资源，不是导出产物）、`Audio/`（音频素材：音效 wav 和 `BGM/` 下的 mp3，运行必需）、`Docs/`、`.editorconfig` / `.gitattributes`（跨机器的编码与换行约定；文本统一 LF，png / 字体 / docx / wav 标成 `binary`）。
 
@@ -493,6 +564,7 @@ git push origin main
 - 出口 / 伤害区 / 提示牌 / 激发区域用 `AnimatedSprite2D`，帧也是 `AtlasTexture` 直接从素材表裁，不单独存 png；`_ready()` 里统一 `play("default")`，要加动画就在 `SpriteFrames` 里新建一段。脚本里的精灵引用用 `%唯一名`（如 `%KeySprite2D`），改名时只改场景里的唯一名。
 - 背景是独立场景 `Scene/BackGround/background.tscn`，TileSet 存外部资源 `Theme/background.tres`；关卡里要视差就在 `Parallax2D` 下实例化它，`scroll_scale` 越小离得越远。图案（Patterns）存在 TileSet 里，不随关卡走。
 - 着色器 `Shader/Key.gdshader` 的 `rotate_x` / `rotate_y` / `rotate_z` 是 **0~1 的比例**（内部乘 `TAU`），不是角度；`pivot` 是**局部像素坐标**，默认 `(0, 0)` 就是节点原点，要绕贴图中心转得自己填。
+- 写 `canvas_item` 着色器时别写 `texture(TEXTURE, UV) * COLOR`：片元阶段的 `COLOR` 进来时已经乘过贴图，再乘一次等于把画面平方一遍（中间调会被压得很暗）。要拿 `modulate` 就在 `vertex()` 里存进 `varying`，片元里只乘那一个。`Shader/CRT.gdshader` / `VFX/snow_fx.gdshader` 都是这个写法；`Shader/Ground.gdshader` 还是旧写法，地面颜色实际上被平方过。
 - 子弹 / 爆开这两处**没有美术素材**：`Scene/bullet.tscn` 和 `Scene/bullet_burst.tscn` 都挂 `icon.svg` 当画布（32×32 / 128×128），形状、颜色、发光全部在 `Shader/Bullet.gdshader` / `Shader/BulletBurst.gdshader` 里按 UV 算。想换外观调材质上的 uniform，不要另找图贴上去；要换尺寸改根节点 `Sprite2D` 的 `scale`（判定框在 `bullet.tscn` 里是固定的 16×7 矩形）。
 
 **物件行为**

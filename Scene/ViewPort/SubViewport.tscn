@@ -11,6 +11,34 @@
 [ext_resource type="Script" uid="uid://07crf0kgpki5" path="res://Scripts/ViewPort/PauseMenu.gd" id="11_pause"]
 [ext_resource type="Theme" uid="uid://dexdl3cue0jts" path="res://Theme/viewport_panels.tres" id="12_vp_theme"]
 [ext_resource type="Script" uid="uid://cgrdk0covtt3t" path="res://VFX/CollisionPeekVFX.gd" id="13_peek_vfx"]
+[ext_resource type="Shader" uid="uid://caxg6hbjdk0sf" path="res://Shader/CRT.gdshader" id="14_crt"]
+
+[sub_resource type="ShaderMaterial" id="Mat_crt"]
+shader = ExtResource("14_crt")
+shader_parameter/source_size = Vector2(816, 427)
+shader_parameter/fisheye = 0.10000000475
+shader_parameter/fisheye_zoom = 1.02
+shader_parameter/corner_px = 10.0
+shader_parameter/edge_soft = 0.003
+shader_parameter/moire_pitch = 3.0
+shader_parameter/moire_beat = 0.035
+shader_parameter/moire_angle = 0.14
+shader_parameter/moire_strength = 0.3
+shader_parameter/moire_drift = 0.35
+shader_parameter/moire_split = 0.8
+shader_parameter/scanline_count = 213.0
+shader_parameter/scanline_strength = 0.2
+shader_parameter/chromatic = 0.6
+shader_parameter/glow = 0.35
+shader_parameter/glow_threshold = 0.5
+shader_parameter/roll_strength = 0.05
+shader_parameter/roll_speed = 0.08
+shader_parameter/flicker = 0.02
+shader_parameter/grain = 0.03
+shader_parameter/vignette = 0.38
+shader_parameter/brightness = 1.05
+shader_parameter/lift = 0.015
+shader_parameter/tint = Color(1, 1, 1, 1)
 
 [node name="ViewportBackdrop" type="PanelContainer" unique_id=663588276 groups=["viewport_panel"]]
 anchors_preset = 6
@@ -27,6 +55,7 @@ theme = ExtResource("12_vp_theme")
 theme_type_variation = &"VpFrame"
 
 [node name="ViewportFrame" type="SubViewportContainer" parent="." unique_id=1616096787]
+material = SubResource("Mat_crt")
 layout_mode = 2
 stretch = true
 
@@ -36,7 +65,7 @@ size = Vector2i(816, 427)
 render_target_update_mode = 4
 script = ExtResource("5_flow")
 
-[node name="CollisionPeekVFX" type="ColorRect" parent="."]
+[node name="CollisionPeekVFX" type="ColorRect" parent="." unique_id=1957198388]
 layout_mode = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)

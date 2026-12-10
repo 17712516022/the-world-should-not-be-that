@@ -14,33 +14,14 @@
 [ext_resource type="PackedScene" path="res://Scene/BackGround/title_background.tscn" id="12_viewport_bg"]
 [ext_resource type="Shader" uid="uid://damlvqwk1e4il" path="res://VFX/scan_fx.gdshader" id="13_scan"]
 [ext_resource type="Shader" uid="uid://yj4mfyjcjd0j" path="res://VFX/flash_fx.gdshader" id="14_flash"]
+[ext_resource type="PackedScene" uid="uid://cbgc4snk87p3w" path="res://Scene/Title/level_select.tscn" id="16_1kyvd"]
+[ext_resource type="Theme" uid="uid://c7kpgjgnn7haj" path="res://Theme/onebit_ui_panels.tres" id="16_ui_panels"]
 
 [sub_resource type="Theme" id="Theme_root"]
 default_font = ExtResource("4_font_ui")
 default_font_size = 12
 
 [sub_resource type="StyleBoxEmpty" id="SB_empty"]
-
-[sub_resource type="StyleBoxFlat" id="SB_menu_normal"]
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-bg_color = Color(0, 0, 0, 0)
-
-[sub_resource type="StyleBoxFlat" id="SB_menu_pressed"]
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-bg_color = Color(0.458824, 0.141176, 0.219608, 1)
-
-[sub_resource type="StyleBoxFlat" id="SB_menu_selected"]
-content_margin_left = 14.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-bg_color = Color(0.921569, 0.929412, 0.913725, 1)
 
 [sub_resource type="AtlasTexture" id="Atlas_ground"]
 atlas = ExtResource("9_env")
@@ -525,6 +506,7 @@ theme_override_constants/margin_right = 12
 
 [node name="Menu" type="VBoxContainer" parent="IDE/Frame/Layout/Body/Sidebar/SidebarLayout/MenuMargin" unique_id=898176649]
 layout_mode = 2
+theme = ExtResource("16_ui_panels")
 theme_override_constants/separation = 2
 
 [node name="MenuContinue" type="Button" parent="IDE/Frame/Layout/Body/Sidebar/SidebarLayout/MenuMargin/Menu" unique_id=282780094]
@@ -533,18 +515,7 @@ custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_focus_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_pressed_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_hover_color = Color(0.458824, 0.141176, 0.219608, 1)
-theme_override_colors/font_disabled_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_fonts/font = ExtResource("4_font_ui")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("SB_menu_normal")
-theme_override_styles/pressed = SubResource("SB_menu_pressed")
-theme_override_styles/hover = SubResource("SB_menu_selected")
-theme_override_styles/disabled = SubResource("SB_menu_normal")
-theme_override_styles/focus = SubResource("SB_empty")
+theme_type_variation = &"MenuButton"
 text = "继续游戏"
 alignment = 0
 
@@ -554,19 +525,18 @@ custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_focus_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_pressed_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_hover_color = Color(0.458824, 0.141176, 0.219608, 1)
-theme_override_colors/font_disabled_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_fonts/font = ExtResource("4_font_ui")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("SB_menu_normal")
-theme_override_styles/pressed = SubResource("SB_menu_pressed")
-theme_override_styles/hover = SubResource("SB_menu_selected")
-theme_override_styles/disabled = SubResource("SB_menu_normal")
-theme_override_styles/focus = SubResource("SB_empty")
+theme_type_variation = &"MenuButton"
 text = "开始游戏"
+alignment = 0
+
+[node name="MenuLevels" type="Button" parent="IDE/Frame/Layout/Body/Sidebar/SidebarLayout/MenuMargin/Menu" unique_id=1902113377]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"MenuButton"
+text = "关卡选择"
 alignment = 0
 
 [node name="MenuQuit" type="Button" parent="IDE/Frame/Layout/Body/Sidebar/SidebarLayout/MenuMargin/Menu" unique_id=582835076]
@@ -575,18 +545,7 @@ custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_focus_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_pressed_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_colors/font_hover_color = Color(0.458824, 0.141176, 0.219608, 1)
-theme_override_colors/font_disabled_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_fonts/font = ExtResource("4_font_ui")
-theme_override_font_sizes/font_size = 24
-theme_override_styles/normal = SubResource("SB_menu_normal")
-theme_override_styles/pressed = SubResource("SB_menu_pressed")
-theme_override_styles/hover = SubResource("SB_menu_selected")
-theme_override_styles/disabled = SubResource("SB_menu_normal")
-theme_override_styles/focus = SubResource("SB_empty")
+theme_type_variation = &"MenuButton"
 text = "退出"
 alignment = 0
 
@@ -804,3 +763,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.019608, 0.023529, 0.039216, 1)
+
+[node name="LevelSelect" parent="." unique_id=1406285724 instance=ExtResource("16_1kyvd")]
+unique_name_in_owner = true
+layout_mode = 1

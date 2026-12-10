@@ -1,0 +1,190 @@
+[gd_scene format=3 uid="uid://cbgc4snk87p3w"]
+
+[ext_resource type="Theme" uid="uid://c7kpgjgnn7haj" path="res://Theme/onebit_ui_panels.tres" id="1_ik333"]
+[ext_resource type="Script" uid="uid://cyaxqlmgjb55g" path="res://Scripts/Title/LevelSelect.gd" id="2_568ki"]
+[ext_resource type="Texture2D" uid="uid://dk2vji8birps3" path="res://Asserts/UI/1Bit_UI_pack_byBatuhan/Sliced/icon_list.png" id="3_3jqur"]
+[ext_resource type="Shader" path="res://VFX/snow_fx.gdshader" id="4_snow"]
+
+[sub_resource type="ShaderMaterial" id="Mat_snow"]
+shader = ExtResource("4_snow")
+shader_parameter/resolution = Vector2(480, 264)
+
+[node name="LevelSelect" type="Control" unique_id=1406285724]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_ik333")
+script = ExtResource("2_568ki")
+
+[node name="Shade" type="ColorRect" parent="." unique_id=391865874]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0117647, 0.0156863, 0.027451, 0.88)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=894559299]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=751567952]
+custom_minimum_size = Vector2(1280, 724)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel" unique_id=1866237966]
+layout_mode = 2
+
+[node name="Layout" type="VBoxContainer" parent="Center/Panel/Margin" unique_id=364665355]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Center/Panel/Margin/Layout" unique_id=1155888548]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="Center/Panel/Margin/Layout/Header" unique_id=1588562251]
+texture_filter = 1
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_3jqur")
+stretch_mode = 3
+
+[node name="Title" type="Label" parent="Center/Panel/Margin/Layout/Header" unique_id=1008783256]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "关卡选择"
+
+[node name="Spacer" type="Control" parent="Center/Panel/Margin/Layout/Header" unique_id=1239408144]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Hairline" type="HSeparator" parent="Center/Panel/Margin/Layout" unique_id=710421385]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Body" type="HBoxContainer" parent="Center/Panel/Margin/Layout" unique_id=1908191335]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+alignment = 1
+mouse_filter = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Center/Panel/Margin/Layout/Body" unique_id=919376595]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(440, 0)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 2
+
+[node name="List" type="VBoxContainer" parent="Center/Panel/Margin/Layout/Body/Scroll" unique_id=919376596]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="PreviewPanel" type="PanelContainer" parent="Center/Panel/Margin/Layout/Body" unique_id=1908191336]
+custom_minimum_size = Vector2(512, 288)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="PreviewStack" type="Control" parent="Center/Panel/Margin/Layout/Body/PreviewPanel" unique_id=1908191337]
+custom_minimum_size = Vector2(480, 264)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PreviewFrame" type="SubViewportContainer" parent="Center/Panel/Margin/Layout/Body/PreviewPanel/PreviewStack" unique_id=1908191338]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="PreviewViewport" type="SubViewport" parent="Center/Panel/Margin/Layout/Body/PreviewPanel/PreviewStack/PreviewFrame" unique_id=1908191339]
+unique_name_in_owner = true
+handle_input_locally = false
+size = Vector2i(480, 264)
+render_target_update_mode = 2
+
+[node name="PreviewCamera" type="Camera2D" parent="Center/Panel/Margin/Layout/Body/PreviewPanel/PreviewStack/PreviewFrame/PreviewViewport" unique_id=1908191340]
+unique_name_in_owner = true
+
+[node name="PreviewQuestion" type="Label" parent="Center/Panel/Margin/Layout/Body/PreviewPanel/PreviewStack" unique_id=1908191341]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.419608, 0.45098, 0.419608, 1)
+theme_override_font_sizes/font_size = 180
+text = "?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PreviewSnow" type="ColorRect" parent="Center/Panel/Margin/Layout/Body/PreviewPanel/PreviewStack" unique_id=1908191342]
+unique_name_in_owner = true
+visible = false
+material = SubResource("Mat_snow")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Hint" type="Label" parent="Center/Panel/Margin/Layout" unique_id=857569389]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 24
+text = "第 1 / 1 关"
+vertical_alignment = 1
+clip_text = true
+
+[node name="Footer" type="HBoxContainer" parent="Center/Panel/Margin/Layout" unique_id=1908191334]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Back" type="Button" parent="Center/Panel/Margin/Layout/Footer" unique_id=416618361]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"CellButton"
+theme_override_font_sizes/font_size = 24
+text = "返回"
+
+[node name="FooterSpacer" type="Control" parent="Center/Panel/Margin/Layout/Footer" unique_id=623923180]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Keys" type="Label" parent="Center/Panel/Margin/Layout/Footer" unique_id=623923181]
+layout_mode = 2
+theme_type_variation = &"MutedLabel"
+theme_override_font_sizes/font_size = 20
+text = "方向键 选择   Enter 进入   Esc 返回"
+vertical_alignment = 1

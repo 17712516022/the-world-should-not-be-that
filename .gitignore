@@ -102,6 +102,9 @@ Scripts/_*_test.gd.uid
 /_*.tscn.uid
 /_*.gdshader
 /_*.gdshader.uid
+# 验证时截图出来的对照图（_crt_preview.png 这类）以及 Godot 给它生成的导入文件
+/_*.png
+/_*.png.import
 
 # ================================================================
 # 以下内容必须提交，不要加进忽略列表：

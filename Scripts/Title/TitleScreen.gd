@@ -15,7 +15,6 @@ const BOOT_DELAY := 0.18
 const TITLE_REVEAL_AT := 0.55
 
 const COLOR_CREAM := Color(0.921569, 0.929412, 0.913725, 1.0)
-const COLOR_RED := Color(0.458824, 0.141176, 0.219608, 1.0)
 const COLOR_MINT := Color(0.478431, 0.831373, 0.494118, 1.0)
 
 const CODE_LINES : Array[String] = [
@@ -28,16 +27,9 @@ const CODE_LINES : Array[String] = [
 	"Exit.collision.scale_x = 2",
 ]
 
-## 菜单左边的 7x7 实心三角（像素字体里没有好用的 ▶）
-const ARROW_ROWS : Array[String] = [
-	"#......",
-	"###....",
-	"#####..",
-	"#######",
-	"#####..",
-	"###....",
-	"#......",
-]
+## 菜单的选中态交给素材主题（Theme/onebit_ui_panels.tres 的 MenuButton 变体）：
+## 常态是 1px 细框，悬停是斜纹填充，选中是实心奶油白 —— 三张都是从 1-bit 素材包里切的，
+## 不再用代码画箭头图标。
 
 @onready var code : CodeEdit = %Code
 @onready var cursor : ColorRect = %Cursor
@@ -48,7 +40,9 @@ const ARROW_ROWS : Array[String] = [
 @onready var win_close : PanelContainer = %WinClose
 @onready var menu_continue : Button = %MenuContinue
 @onready var menu_start : Button = %MenuStart
+@onready var menu_levels : Button = %MenuLevels
 @onready var menu_quit : Button = %MenuQuit
+@onready var level_select : LevelSelect = %LevelSelect
 @onready var overlay = %Overlay
 @onready var scan : ColorRect = %Scan
 @onready var flash : ColorRect = %Flash
@@ -66,9 +60,6 @@ var _title_shown := false
 var _starting := false
 var _menu_index := 0
 var _menu_buttons : Array[Button] = []
-var _normal_style : StyleBox
-var _selected_style : StyleBox
-var _arrow : ImageTexture
 
 
 ## 只给标题这几行服务的小着色器：对象 / 属性 / 运算符 / 数字 / 注释
@@ -140,7 +131,6 @@ func _ready() -> void:
 	code.text = ""
 	_setup_highlighter()
 
-	_arrow = _make_arrow()
 	# 有存档才有「继续游戏」：没存档时连按钮一起藏掉，上下键只在剩下的项里绕
 	_menu_buttons.clear()
 	if SaveManager.has_save():
@@ -148,14 +138,13 @@ func _ready() -> void:
 	else:
 		menu_continue.visible = false
 	_menu_buttons.append(menu_start)
+	_menu_buttons.append(menu_levels)
 	_menu_buttons.append(menu_quit)
-	_normal_style = menu_start.get_theme_stylebox("normal")
-	_selected_style = menu_start.get_theme_stylebox("hover")
 
 	for i in _menu_buttons.size():
 		var button := _menu_buttons[i]
-		button.icon = _arrow
-		button.add_theme_constant_override("h_separation", 8)
+		# 选中态用按钮自己的按下状态表示，样式全部来自素材主题
+		button.toggle_mode = true
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.mouse_entered.connect(_select.bind(i))
 		button.pressed.connect(_activate.bind(i))
@@ -163,6 +152,10 @@ func _ready() -> void:
 
 	win_close.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	win_close.gui_input.connect(_on_close_input)
+
+	# 关卡选择面板：点一格就开局，Esc / 返回收起
+	level_select.level_picked.connect(_on_level_picked)
+	level_select.closed.connect(_on_level_select_closed)
 
 	# 开场：代码区先黑着，底栏和右边大字都藏着
 	sidebar.modulate.a = 0.0
@@ -283,10 +276,30 @@ func _activate(index : int) -> void:
 	var button := _menu_buttons[index]
 	if button == menu_continue:
 		_continue_game()
+	elif button == menu_levels:
+		_open_level_select()
 	elif button == menu_quit:
 		_quit()
 	else:
 		_start_game()
+
+
+## 「关卡选择」：面板里的格子按 LevelFlow.LEVELS 的顺序铺，默认停在存档那一关
+func _open_level_select() -> void:
+	level_select.open(SaveManager.level_index)
+
+
+## 选中某一关：当成一局新进度从这一关开始（进关时 LevelFlow 会覆盖存档）
+func _on_level_picked(index : int) -> void:
+	if _starting:
+		return
+	SaveManager.begin_level(index)
+	_enter_game()
+
+
+## 面板收起：什么都不用做，主菜单的选中状态没被动过
+func _on_level_select_closed() -> void:
+	pass
 
 
 func _unhandled_input(event : InputEvent) -> void:
@@ -305,6 +318,12 @@ func _unhandled_input(event : InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
+	# 关卡选择开着的时候，方向键 / Enter / Esc 都交给面板，主菜单不动
+	if level_select.visible:
+		if level_select.handle_input(event):
+			get_viewport().set_input_as_handled()
+		return
+
 	if key.is_action_pressed("ui_up") or key.physical_keycode == KEY_W:
 		_select(_menu_index - 1)
 		get_viewport().set_input_as_handled()
@@ -316,28 +335,11 @@ func _unhandled_input(event : InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## 选中态：只切换按钮的按下状态，外观（奶油白底 + 描点边、红字）由主题的
+## MenuButton 变体给出，这里不碰样式和颜色
 func _refresh_menu() -> void:
 	for i in _menu_buttons.size():
-		var button := _menu_buttons[i]
-		var selected := i == _menu_index
-		button.add_theme_stylebox_override("normal", _selected_style if selected else _normal_style)
-		button.add_theme_color_override("font_color", COLOR_RED if selected else COLOR_CREAM)
-		button.add_theme_color_override("icon_normal_color", COLOR_RED if selected else Color(0, 0, 0, 0))
-		button.add_theme_color_override("icon_hover_color", COLOR_RED)
-		button.add_theme_color_override("icon_pressed_color", COLOR_CREAM)
-
-
-func _make_arrow() -> ImageTexture:
-	var height := ARROW_ROWS.size()
-	var width := ARROW_ROWS[0].length()
-	var image := Image.create_empty(width, height, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0, 0, 0, 0))
-	for y in height:
-		var row : String = ARROW_ROWS[y]
-		for x in width:
-			if row[x] == "#":
-				image.set_pixel(x, y, Color.WHITE)
-	return ImageTexture.create_from_image(image)
+		_menu_buttons[i].set_pressed_no_signal(i == _menu_index)
 
 #endregion
 

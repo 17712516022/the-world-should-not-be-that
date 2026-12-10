@@ -74,6 +74,15 @@ func begin_continue() -> void:
 	_pending_path = level_path
 
 
+## 标题「关卡选择」：从指定的某一关开始（索引按 LevelFlow.LEVELS 的顺序）。
+## 进关时 LevelFlow 会把存档覆盖成这一关，和「开始游戏」一样算一局新进度。
+func begin_level(index: int) -> void:
+	if index < 0:
+		return
+	_pending_index = index
+	_pending_path = ""
+
+
 ## 游戏场景读走起点并清空，避免以后换场景又按旧值跳关。
 ## 返回 { "index": int, "path": String }，index 为 -1 表示没有指定起点。
 func consume_pending_start() -> Dictionary:
