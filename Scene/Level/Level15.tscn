@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://bjp02y56ddoxk"]
+[gd_scene format=4 uid="uid://bjp02y56ddoxk"]
 
 [ext_resource type="PackedScene" uid="uid://bcjl30fhlj36b" path="res://Scene/Props/SwitchDoor.tscn" id="1_c3yre"]
 [ext_resource type="PackedScene" uid="uid://bdqppkkbl867u" path="res://Scene/Props/Switch.tscn" id="2_rm88r"]
@@ -6,9 +6,75 @@
 [ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="4_lw23e"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="5_lw23e"]
 [ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="6_8umiw"]
+[ext_resource type="Shader" uid="uid://de8nwsa0j05td" path="res://Shader/Ground.gdshader" id="6_sbe2e"]
 [ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="7_5cibt"]
+[ext_resource type="PackedScene" uid="uid://cdy8rm5nvnban" path="res://Scene/BackGround/tree_and_flower.tscn" id="11_vo5sl"]
 [ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="12_bg"]
 [ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_q0lau"]
+resource_local_to_scene = true
+shader = ExtResource("6_sbe2e")
+shader_parameter/uv_scale = 1440.0
+shader_parameter/uv_offset = 416.0
+shader_parameter/height_px = 16.0
+shader_parameter/top_color = Color(1, 0.4745, 0.0941, 1)
+shader_parameter/top_px = 1.0
+shader_parameter/fade_px = 8.0
+shader_parameter/fade_strength = 0.55
+shader_parameter/shadow_color = Color(0.0196, 0.0196, 0.0235, 1)
+shader_parameter/shadow_px = 5.0
+shader_parameter/shadow_strength = 0.8
+shader_parameter/outline_color = Color(0.4588, 0.1412, 0.2196, 1)
+shader_parameter/outline_px = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bulu2"]
+resource_local_to_scene = true
+shader = ExtResource("6_sbe2e")
+shader_parameter/uv_scale = 1440.0
+shader_parameter/uv_offset = 416.0
+shader_parameter/height_px = 16.0
+shader_parameter/top_color = Color(1, 0.4745, 0.0941, 1)
+shader_parameter/top_px = 1.0
+shader_parameter/fade_px = 8.0
+shader_parameter/fade_strength = 0.55
+shader_parameter/shadow_color = Color(0.0196, 0.0196, 0.0235, 1)
+shader_parameter/shadow_px = 5.0
+shader_parameter/shadow_strength = 0.8
+shader_parameter/outline_color = Color(0.4588, 0.1412, 0.2196, 1)
+shader_parameter/outline_px = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6hcdy"]
+resource_local_to_scene = true
+shader = ExtResource("6_sbe2e")
+shader_parameter/uv_scale = 1440.0
+shader_parameter/uv_offset = 416.0
+shader_parameter/height_px = 16.0
+shader_parameter/top_color = Color(1, 0.4745, 0.0941, 1)
+shader_parameter/top_px = 1.0
+shader_parameter/fade_px = 8.0
+shader_parameter/fade_strength = 0.55
+shader_parameter/shadow_color = Color(0.0196, 0.0196, 0.0235, 1)
+shader_parameter/shadow_px = 5.0
+shader_parameter/shadow_strength = 0.8
+shader_parameter/outline_color = Color(0.4588, 0.1412, 0.2196, 1)
+shader_parameter/outline_px = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0b1o3"]
+resource_local_to_scene = true
+shader = ExtResource("6_sbe2e")
+shader_parameter/uv_scale = 1440.0
+shader_parameter/uv_offset = 416.0
+shader_parameter/height_px = 16.0
+shader_parameter/top_color = Color(1, 0.4745, 0.0941, 1)
+shader_parameter/top_px = 1.0
+shader_parameter/fade_px = 8.0
+shader_parameter/fade_strength = 0.55
+shader_parameter/shadow_color = Color(0.0196, 0.0196, 0.0235, 1)
+shader_parameter/shadow_px = 5.0
+shader_parameter/shadow_strength = 0.8
+shader_parameter/outline_color = Color(0.4588, 0.1412, 0.2196, 1)
+shader_parameter/outline_px = 1.0
 
 [node name="Level15" type="Node2D" unique_id=682127101]
 
@@ -39,6 +105,7 @@ position = Vector2(212, -8)
 [node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("3_p5dpy")]
 
 [node name="Sprite2D" parent="Ground" index="0" unique_id=742153218]
+material = SubResource("ShaderMaterial_q0lau")
 offset_right = 103.66667
 
 [node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
@@ -49,6 +116,7 @@ polygon = PackedVector2Array(385, 32, 385, 47, 74.09999, 48.5, 74.09999, 32.5)
 position = Vector2(0, 186)
 
 [node name="Sprite2D" parent="Ground3" index="0" unique_id=742153218]
+material = SubResource("ShaderMaterial_bulu2")
 offset_right = 103.66667
 
 [node name="GroundCollisionShape" parent="Ground3" index="1" unique_id=1883833289]
@@ -60,6 +128,7 @@ polygon = PackedVector2Array(385, 32, 385, 47, 74.09999, 48.5, 74.09999, 32.5)
 position = Vector2(811, 0)
 
 [node name="Sprite2D" parent="Ground2" index="0" unique_id=742153218]
+material = SubResource("ShaderMaterial_6hcdy")
 offset_right = 103.66667
 
 [node name="GroundCollisionShape" parent="Ground2" index="1" unique_id=1883833289]
@@ -71,6 +140,7 @@ modiferable = false
 position = Vector2(811, 187)
 
 [node name="Sprite2D" parent="Ground4" index="0" unique_id=742153218]
+material = SubResource("ShaderMaterial_0b1o3")
 offset_right = 69.33334
 
 [node name="GroundCollisionShape" parent="Ground4" index="1" unique_id=1883833289]
@@ -96,6 +166,10 @@ position = Vector2(19, 421)
 position = Vector2(505, -7)
 scale = Vector2(50, 1)
 modiferable = false
+
+[node name="TreeAndFlower" parent="." unique_id=1662219859 instance=ExtResource("11_vo5sl")]
+position = Vector2(-55, -8)
+tile_map_data = PackedByteArray("AAAKAP//AAAuABUAAAAGAP7/AAAlABQAAAAGAP//AAAlABUAAAAHAP7/AAAmABQAAAAHAP//AAAmABUAAAAIAP//AAAVAAIAAAACAP//AAAXAAEAAAAFAP//AAAXAAAAAAADAP//AAAUAAsAAAAEAP//AAAVAAsAAAAdAP//AAAUAAEAAAAbAP7/AAAeABQAAAAbAP//AAAeABUAAAAcAP7/AAAfABQAAAAcAP//AAAfABUAAAAiAP//AAAYAAEAAAAhAP//AAAZAAAAAAAeAP//AAAZAAIAAAAjAP3/AAADAAYAAAAjAP7/AAADAAcAAAAjAP//AAADAAgAAAAkAP3/AAAEAAYAAAAkAP7/AAAEAAcAAAAkAP//AAAEAAgAAAAlAP3/AAAFAAYAAAAlAP7/AAAFAAcAAAAlAP//AAAFAAgAAAAbAAMAAAADAAYAAAAbAAQAAAADAAcAAAAbAAUAAAADAAgAAAAcAAMAAAAEAAYAAAAcAAQAAAAEAAcAAAAcAAUAAAAEAAgAAAAdAAMAAAAFAAYAAAAdAAQAAAAFAAcAAAAdAAUAAAAFAAgAAAAEAAMAAAAGAAYAAAAEAAQAAAAGAAcAAAAEAAUAAAAGAAgAAAAFAAMAAAAHAAYAAAAFAAQAAAAHAAcAAAAFAAUAAAAHAAgAAAAGAAMAAAAIAAYAAAAGAAQAAAAIAAcAAAAGAAUAAAAIAAgAAAA=")
 
 [editable path="SwitchDoor"]
 [editable path="Switch"]

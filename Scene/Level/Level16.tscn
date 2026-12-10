@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://o7j0ctei1e26"]
+[gd_scene format=4 uid="uid://o7j0ctei1e26"]
 
 [ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="1_txas1"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="2_iyyye"]
@@ -8,19 +8,38 @@
 [ext_resource type="PackedScene" uid="uid://bdqppkkbl867u" path="res://Scene/Props/Switch.tscn" id="6_mwytk"]
 [ext_resource type="PackedScene" uid="uid://bcjl30fhlj36b" path="res://Scene/Props/SwitchDoor.tscn" id="7_62n75"]
 [ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="8_mwytk"]
+[ext_resource type="Shader" uid="uid://de8nwsa0j05td" path="res://Shader/Ground.gdshader" id="10_jbfeq"]
 [ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="12_bg"]
+[ext_resource type="PackedScene" uid="uid://cdy8rm5nvnban" path="res://Scene/BackGround/tree_and_flower.tscn" id="12_vi5pc"]
 [ext_resource type="PackedScene" uid="uid://bce0txb5vk07y" path="res://Scene/BackGround/viewport_background.tscn" id="20_vbg"]
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tuy33"]
+resource_local_to_scene = true
+shader = ExtResource("10_jbfeq")
+shader_parameter/uv_scale = 1440.0
+shader_parameter/uv_offset = 416.0
+shader_parameter/height_px = 16.0
+shader_parameter/top_color = Color(1, 0.4745, 0.0941, 1)
+shader_parameter/top_px = 1.0
+shader_parameter/fade_px = 8.0
+shader_parameter/fade_strength = 0.55
+shader_parameter/shadow_color = Color(0.0196, 0.0196, 0.0235, 1)
+shader_parameter/shadow_px = 5.0
+shader_parameter/shadow_strength = 0.8
+shader_parameter/outline_color = Color(0.4588, 0.1412, 0.2196, 1)
+shader_parameter/outline_px = 1.0
+
 [node name="Level16" type="Node2D" unique_id=1623042703]
-[node name="ScreenBackground" type="CanvasLayer" parent="."]
+
+[node name="ScreenBackground" type="CanvasLayer" parent="." unique_id=1656984106]
 layer = -10
 
-[node name="ViewportBackground" parent="ScreenBackground" instance=ExtResource("20_vbg")]
+[node name="ViewportBackground" parent="ScreenBackground" unique_id=2042710142 instance=ExtResource("20_vbg")]
 
-[node name="FarBackground" type="Parallax2D" parent="."]
+[node name="FarBackground" type="Parallax2D" parent="." unique_id=1341547172]
 scroll_scale = Vector2(0.4, 0.4)
 
-[node name="FarBackground" parent="FarBackground" instance=ExtResource("12_bg")]
+[node name="FarBackground" parent="FarBackground" unique_id=1839311344 instance=ExtResource("12_bg")]
 modulate = Color(0.33, 0.35, 0.35, 0.6627451)
 position = Vector2(-77, 43)
 
@@ -70,9 +89,10 @@ position = Vector2(340, 217)
 position = Vector2(470, 0)
 
 [node name="Ground3" parent="." unique_id=1339868381 instance=ExtResource("4_c50gt")]
-position = Vector2(144, 290)
+position = Vector2(144, 288)
 
 [node name="Sprite2D" parent="Ground3" index="0" unique_id=742153218]
+material = SubResource("ShaderMaterial_tuy33")
 offset_right = 135.0
 
 [node name="GroundCollisionShape" parent="Ground3" index="1" unique_id=1883833289]
@@ -88,6 +108,10 @@ position = Vector2(374, 804)
 position = Vector2(0, -238)
 scale = Vector2(60, 1)
 modiferable = false
+
+[node name="TreeAndFlower" parent="." unique_id=1662219859 instance=ExtResource("12_vi5pc")]
+position = Vector2(454, -8)
+tile_map_data = PackedByteArray("AAD0////AAAWAAoAAAD1////AAAXAAoAAADy////AAAYAAAAAAD2//3/AAAJAAYAAAD2//7/AAAJAAcAAAD2////AAAJAAgAAAD3//3/AAAKAAYAAAD3//7/AAAKAAcAAAD3////AAAKAAgAAAD4//3/AAALAAYAAAD4//7/AAALAAcAAAD4////AAALAAgAAADz////AAAWAAIAAAACAP//AAAXAAEAAAAFAP//AAAXAAAAAAADAP//AAAUAAsAAAAEAP//AAAVAAsAAAD4/wgAAAAWAAoAAAD5/wgAAAAXAAoAAAD+/wgAAAAWAAEAAAAAAAgAAAAVAAEAAAD7/wgAAAASAAMAAAACAAgAAAAdAAAAAAA=")
 
 [editable path="Hazard"]
 [editable path="Hazard2"]

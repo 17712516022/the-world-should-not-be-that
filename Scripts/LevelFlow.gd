@@ -44,6 +44,7 @@ const LEVELS: Array[String] = [
 	"res://Scene/Level/Level34.tscn",#shoot
 	"res://Scene/Level/Level35.tscn",#有提示
 	"res://Scene/Level/Level36.tscn",#似敌似友
+	"res://Scene/Level/Level37.tscn",#结束了
 	
 ]
 
@@ -85,6 +86,7 @@ const TITLES: Array[String] = [
 	"shoot",
 	"有提示",
 	"似敌似友",
+	"结束了",
 ]
 
 const LEVEL_ROOT := "level"
@@ -253,11 +255,12 @@ func _dissolve() -> LevelDissolveVFX:
 	return get_tree().get_first_node_in_group(DISSOLVE_GROUP) as LevelDissolveVFX
 
 
-## 进入关卡默认只看渲染画面：模式归零，已经画着碰撞体的节点跟着重画
-## （换关时调用点在全黑那一帧，旧关卡的碰撞体是在遮罩底下消失的）
+## 进入关卡时把碰撞显示清干净：探针收掉并补满每关的次数、IDE 的选中也取消。
+## 已经画着碰撞体的节点跟着重画（换关时调用点在全黑那一帧，旧关卡的碰撞体是在遮罩底下消失的）
 func _reset_collision_display() -> void:
-	EventBus.collision_display_visible = false
-	EventBus.collision_display_changed.emit(false)
+	EventBus.reset_peek()
+	# 选中是上一关的节点，换关后必然失效；侧边栏重新点一次就从新的关卡里选
+	EventBus.set_inspect_target(null)
 
 
 ## 换关后清空代码区、把按键交还给子视口，并在状态栏提示第几关

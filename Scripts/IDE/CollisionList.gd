@@ -154,7 +154,8 @@ func select_name(name: String) -> void:
 	highlight(name)
 
 
-## 在子视口里框出这个碰撞体和它所属的父节点；节点已经不在了就什么也不做
+## 在子视口里框出这个碰撞体和它所属的父节点；节点已经不在了就什么也不做。
+## 同时把它登记成 EventBus 的「IDE 选中」，那个碰撞体因此一直显示，不消耗探针次数。
 func highlight(name: String) -> void:
 	var collider: Node = _colliders.get(name)
 	if collider == null or not is_instance_valid(collider):
@@ -162,6 +163,7 @@ func highlight(name: String) -> void:
 	var overlay := _ensure_highlight()
 	if overlay != null:
 		overlay.show_collider(collider)
+	EventBus.set_inspect_target(collider)
 
 
 ## 高亮节点挂在 level 组（子视口）下面，第一次点的时候建，关卡换了会自动重建
@@ -202,6 +204,11 @@ func refresh() -> void:
 
 	_add_label("- 碰撞体（%d）" % names.size(), COLOR_HEADER)
 
+	# 选中过的对象已经不在这一关里了（换关 / 删了物件）：把选中一起清掉
+	if _selected_name != "" and not _colliders.has(_selected_name):
+		_selected_name = ""
+		EventBus.set_inspect_target(null)
+
 	if names.is_empty():
 		var hint := "（没有匹配的碰撞体）" if not needle.is_empty() else "（场景里还没有碰撞体）"
 		_add_label(INDENT + hint, COLOR_EMPTY)
@@ -209,6 +216,10 @@ func refresh() -> void:
 
 	for name in names:
 		_add_collision_row(name)
+
+	# 列表重建后把选中接回去：高亮层挂在关卡下面，换关时会跟着旧关卡一起没掉
+	if _selected_name != "":
+		highlight(_selected_name)
 
 
 ## 和自动补齐、编译器用的是同一套规则：level 组子树里“带碰撞体子节点的物件”，

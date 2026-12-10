@@ -1,8 +1,9 @@
-[gd_scene format=3 uid="uid://c0pryktfkumon"]
+[gd_scene format=4 uid="uid://c0pryktfkumon"]
 
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_gselw"]
 [ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="1_ovngv"]
 [ext_resource type="PackedScene" uid="uid://bqxjgjep8yrho" path="res://Scene/Props/TriggerZone.tscn" id="2_kis5w"]
+[ext_resource type="Shader" uid="uid://de8nwsa0j05td" path="res://Shader/Ground.gdshader" id="3_0ssmj"]
 [ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="3_imqew"]
 [ext_resource type="PackedScene" uid="uid://bcqd3k7mnrt2e" path="res://Scene/Props/TriggerDoor.tscn" id="4_imqew"]
 [ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="5_sq04f"]
@@ -10,6 +11,23 @@
 [ext_resource type="PackedScene" uid="uid://c0devp872tg15" path="res://Scene/Props/Key.tscn" id="7_bneox"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="8_ovngv"]
 [ext_resource type="PackedScene" uid="uid://bcaq7axqjp3rm" path="res://Scene/Props/OneWayPlatform.tscn" id="9_waiu0"]
+[ext_resource type="PackedScene" uid="uid://cdy8rm5nvnban" path="res://Scene/BackGround/tree_and_flower.tscn" id="12_1ywt1"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yfg6n"]
+resource_local_to_scene = true
+shader = ExtResource("3_0ssmj")
+shader_parameter/uv_scale = 1440.0
+shader_parameter/uv_offset = 416.0
+shader_parameter/height_px = 16.0
+shader_parameter/top_color = Color(1, 0.4745, 0.0941, 1)
+shader_parameter/top_px = 1.0
+shader_parameter/fade_px = 8.0
+shader_parameter/fade_strength = 0.55
+shader_parameter/shadow_color = Color(0.0196, 0.0196, 0.0235, 1)
+shader_parameter/shadow_px = 5.0
+shader_parameter/shadow_strength = 0.8
+shader_parameter/outline_color = Color(0.4588, 0.1412, 0.2196, 1)
+shader_parameter/outline_px = 1.0
 
 [node name="Level31" type="Node2D" unique_id=778982585]
 
@@ -31,6 +49,7 @@ modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 [node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_gselw")]
 
 [node name="Sprite2D" parent="Ground" index="0" unique_id=742153218]
+material = SubResource("ShaderMaterial_yfg6n")
 offset_right = 681.3334
 
 [node name="GroundCollisionShape" parent="Ground" index="1" unique_id=1883833289]
@@ -86,6 +105,10 @@ position = Vector2(11, 296)
 position = Vector2(1426, -14)
 scale = Vector2(100, 1)
 modiferable = false
+
+[node name="TreeAndFlower" parent="." unique_id=1662219859 instance=ExtResource("12_1ywt1")]
+position = Vector2(448, -8)
+tile_map_data = PackedByteArray("AAD5////AAAtABUAAAAKAP//AAAuABUAAAAGAP7/AAAlABQAAAAGAP//AAAlABUAAAAHAP7/AAAmABQAAAAHAP//AAAmABUAAAARAP7/AAAbABQAAAARAP//AAAbABUAAAASAP7/AAAcABQAAAASAP//AAAcABUAAADy////AAAYAAAAAAAOAP//AAAaAAAAAAALAP3/AAAGAAYAAAALAP7/AAAGAAcAAAALAP//AAAGAAgAAAAMAP3/AAAHAAYAAAAMAP7/AAAHAAcAAAAMAP//AAAHAAgAAAANAP3/AAAIAAYAAAANAP7/AAAIAAcAAAANAP//AAAIAAgAAADz////AAAWAAIAAAAIAP//AAAVAAIAAAD8////AAAWAAEAAAACAP//AAAXAAEAAAAFAP//AAAXAAAAAAADAP//AAAUAAsAAAAEAP//AAAVAAsAAAD/////AAAtABUAAAAVAP//AAAWAAEAAAAYAP//AAAUAAsAAAAZAP//AAAVAAsAAAAcAP//AAAYAAoAAAAdAP//AAAZAAoAAAAgAP//AAAoABUAAAAhAP//AAApABUAAAAfAP//AAAVAAIAAAAjAP//AAAZAAIAAAAbAP//AAAdAAAAAAAoAP//AAAdAAAAAAAsAP7/AAAVABQAAAAsAP//AAAVABUAAAAlAP3/AAAJAAkAAAAlAP7/AAAJAAoAAAAlAP//AAAJAAsAAAAmAP3/AAAKAAkAAAAmAP7/AAAKAAoAAAAmAP//AAAKAAsAAAAnAP3/AAALAAkAAAAnAP7/AAALAAoAAAAnAP//AAALAAsAAAAxAP//AAAVAAEAAAAtAP//AAAuABUAAAA=")
 
 [editable path="Ground"]
 [editable path="TriggerZone"]

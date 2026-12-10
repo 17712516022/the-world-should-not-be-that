@@ -26,6 +26,10 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 
 关卡里按 **F** 能打子弹：子弹没有素材，形状全在 `Shader/Bullet.gdshader` 里按 UV 算（锥形弹身 + 白热芯 + 尾焰），沿当前朝向直线飞；撞到地面 / 墙 / 门这类物理体时在弹头顶端爆开（`Shader/BulletBurst.gdshader`：中心白热 + 冲击环 + 两圈火花）并消失，穿过出口 / 钥匙 / 开关这些判定区域时不生效也不消失。发射和命中各有一声音效（`Sound.Shoot` / `Sound.BulletHit`）。
 
+「显示碰撞」从免费开关改成了限次的**探针**：每关 3 次、每次 4 秒，点下去整屏闪一下（`VFX/collision_peek_fx.gdshader` 的加色叠加），碰撞体从过曝的亮绿慢慢消失，首尾各一声音效。想看某个具体物件时不消耗次数——在 IDE 侧边栏点中它，那一个就一直显示着。理由和细节见下方「碰撞显示」。
+
+地面换了材质：`Shader/Ground.gdshader` 给那条 16px 高的地形条带做出厚度（上沿亮边往下渐隐、下沿压暗 + 1px 暗红描边），碰撞体不动，纯表现。IDE 右沿的分隔条也能左右拖了，拖完的分栏在收起 / 放回后保持（见「IDE 界面」）。
+
 **角色**
 
 | 内容 | 说明 |
@@ -84,7 +88,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scripts/AutoLoad/AutoWiring.gd` | 自动接线：`switch_toggled` → 开关门 `set_open()`，`pressure_plate_changed` → 压力门 `set_pressed()`；每扇门填了 `switch_name` / `plate_name` 就只认那个开关 / 压力板，留空则取本关离门最近的那个；关卡不用再写接线脚本，配对是信号发出时现算的，换关、动态加删物件都不用重新注册 |
 | `Scripts/AutoLoad/SaveManager.gd` | 关卡存档：只记当前关卡序号 + 场景路径，存 `user://save.cfg`；标题用它决定「继续游戏」出不出现、从哪一关进；`LevelFlow` 每次进关时写档 |
 | `Data/Text.gd` | 全局文本表（autoload `Text`）：所有提示牌文字在 `HINTS`，状态栏 / 交互提示在 `MESSAGES`，都用 `Text.hint(&"key")` / `Text.message(&"key")` 取；改文案只动这一个文件 |
-| `Scripts/CollisionShape.gd` | 碰撞多边形的填充 / 描边绘制（视口关掉「显示碰撞」时跳过）；`enabled` 属性（底层 `disabled` 取反）供规则语言开关碰撞 |
+| `Scripts/CollisionShape.gd` | 碰撞多边形的填充 / 描边绘制（探针没亮、又不是 IDE 里选中的那个时跳过，判断统一走 `EventBus.is_collision_shown()`）；`enabled` 属性（底层 `disabled` 取反）供规则语言开关碰撞 |
 | `Scene/test.tscn` | 游戏本体：左侧 IDE、右侧子视口；标题的「开始游戏」进来后从第一关开始 |
 
 **视口**
@@ -97,10 +101,10 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | `Scene/BackGround/background.tscn` | 远景装饰层（`TileMapLayer`，图案来自 `Theme/background.tres`）：关卡里作为 `Parallax2D` 的子节点实例化两次——`FarBackground`（`scroll_scale = 0.4`，`modulate` 压到 0.33/0.35/0.35 更暗，子节点 `position` 偏移 `(-77, 43)` 错开图案，排在近景之前所以先画）和 `Background`（`scroll_scale = 0.7`，0.58 灰度） |
 | 用到背景的地方 | 每个关卡场景里一个 `ScreenBackground`（`CanvasLayer`，`layer = -10`）+ `viewport_background.tscn` 实例，换关时跟着关卡一起换；其上是两层 `background.tscn` 视差层（远 0.4 / 近 0.7）。标题的预览子视口用的是 `title_background.tscn` |
 | `Scene/Player.tscn` 的 `Camera2D` | 挂在玩家下面，`position_smoothing` 跟随 |
-| `Scripts/ViewPort/CollisionHighlight.gd` | 高亮覆盖层：侧边栏点中碰撞体时，在子视口里框出它（6px 近黑底衬 + 3px 黄色亮线，关抗锯齿）和它的父节点（青色 2px）；亮线有呼吸、轮廓上有跑动的小方点；父节点的 `Sprite2D` / `Polygon2D` / `TextureRect` 都算可见范围 |
-| `Scripts/ViewPort/CollisionToggle.gd` | 子视口左上角「显示碰撞」开关：默认关闭，勾上才画绿色碰撞体；`EventBus.collision_display_changed` 改值时按钮用 `set_pressed_no_signal` 跟上，不放提示音 |
+| `Scripts/ViewPort/CollisionHighlight.gd` | 高亮覆盖层：侧边栏点中碰撞体时，在子视口里框出它（6px 近黑底衬 + 3px 黄色亮线，关抗锯齿）和它的父节点（青色 2px）；亮线有呼吸、轮廓上有跑动的小方点；父节点的 `Sprite2D` / `Polygon2D` / `TextureRect` 都算可见范围。跟着 `EventBus.inspect_target` 走，不看探针：选中的那个不限次数 |
+| `Scripts/ViewPort/CollisionToggle.gd` | 子视口左上角「显示碰撞 ×N」按钮，同时是限次的**探针**：点一下用掉一次，本关所有碰撞体亮 4 秒后自己熄灭，每关 3 次、进关补满；次数用完按钮变灰。状态在 `EventBus` 里（`use_peek()` / `reset_peek()` / `peek_charges`），按钮只负责触发和跟随，探针熄灭时用 `set_pressed_no_signal` 回弹，不放提示音 |
 | `Scripts/ViewPort/Ruler.gd` | 上沿 / 左沿的世界坐标刻度尺：跟着相机滚，数字就是该刻度对应的世界 x / y，用来量碰撞体大概偏了多少 |
-| `Scripts/LevelFlow.gd` | 关卡顺序：站在出口里按 E 换下一关，换关时先用方块溶解盖住子视口面板，全黑那一帧替换 `level` 节点，再从中间长回来并清空代码区；`restart_level()` 供暂停菜单的「重启关卡」用，同一段过场把当前关换成新实例；进入关卡时把焦点交给子视口（`gui_release_focus`），并把「显示碰撞」按回默认的关 |
+| `Scripts/LevelFlow.gd` | 关卡顺序：站在出口里按 E 换下一关，换关时先用方块溶解盖住子视口面板，全黑那一帧替换 `level` 节点，再从中间长回来并清空代码区；`restart_level()` 供暂停菜单的「重启关卡」用，同一段过场把当前关换成新实例；进入关卡时把焦点交给子视口（`gui_release_focus`），并把探针收掉、次数补满、取消 IDE 的选中 |
 | `Scene/test.tscn` | 游戏本体：`Control` 根铺满窗口，左侧 IDE、右侧子视口，两块等高对齐（启动场景现在是 `Scene/Title/Title.tscn`） |
 
 **IDE 界面**
@@ -108,7 +112,7 @@ IDE 界面刚做过一轮视觉重做：整块换成 1-bit 终端窗口（奶油
 | 内容 | 说明 |
 | --- | --- |
 | `Scene/IDE/IDE.tscn` | IDE 界面：标题栏 / 菜单栏（含「编译」按钮）/ 文件标签条 / 代码区 / 底部碰撞体栏 / 状态栏 |
-| `Scripts/IDE/IDEWindow.gd` | IDE 窗口本体：标题栏的 `×` 收起 IDE（CRT 关机：纵向压成一条亮线再熄掉），子视口同时铺满整块画面；放回时反过来从一条线亮起来，并按场景里摆好的分栏还原 |
+| `Scripts/IDE/IDEWindow.gd` | IDE 窗口本体：标题栏的 `×` 收起 IDE（CRT 关机：纵向压成一条亮线再熄掉），子视口同时铺满整块画面；放回时反过来从一条线亮起来，并按场景里摆好的分栏还原。右沿的分隔条可以左右拖（最小 IDE 340 / 子视口 320）：IDE 宽度跟着走，子视口左边让开同样的距离，收起再放回也还是拖完的宽度 |
 | `Scripts/IDE/CodeEditor.gd` | 代码编辑器：只认 `物件.collision.属性 = 表达式` 这一种语句，负责着色、补齐、输入过滤、自动取焦、行列回写状态栏 |
 | `Scripts/IDE/CodeCompiler.gd` | 规则编译器：词法、表达式解析、编译期求值 |
 | `Scripts/IDE/CodeRunner.gd` | 在场景里找碰撞体（`<物件名>.collision`），编译后把结果写回节点属性 |
@@ -162,7 +166,7 @@ OneWay_1.collision.one_way = true
 
 ## 关卡
 
-`Scene/Level/level1~4.tscn` 是四关教学，`Level6~36.tscn` 是后续关卡（第 4 关之后直接接第 6 关，`level5` 不在顺序里）；实际顺序写在 `Scripts/LevelFlow.gd` 的 `LEVELS` 数组里，按 1 → 4 → 6 … → 36 共 35 关排列，子视口默认实例化第一关。站在出口判定区里按 **E** 进入下一关；换关时整块子视口面板按 8px 方格溶解掉（四周先碎、往中间收，前沿一格暗红），全黑那一帧换关卡节点，再从中间长回来；换关后代码区清空，状态栏显示「第 N / 总关数 关：关卡名」。关卡名在同一个文件的 `TITLES` 里，**顺序必须和 `LEVELS` 一一对应**（第 N 个就是第 N 关），后面的关卡名就是 `LEVELS` 每行末尾那句注释。
+`Scene/Level/level1~4.tscn` 是四关教学，`Level6~37.tscn` 是后续关卡（第 4 关之后直接接第 6 关，`level5` 不在顺序里）；实际顺序写在 `Scripts/LevelFlow.gd` 的 `LEVELS` 数组里，按 1 → 4 → 6 … → 37 共 36 关排列，子视口默认实例化第一关。站在出口判定区里按 **E** 进入下一关；换关时整块子视口面板按 8px 方格溶解掉（四周先碎、往中间收，前沿一格暗红），全黑那一帧换关卡节点，再从中间长回来；换关后代码区清空，状态栏显示「第 N / 总关数 关：关卡名」。关卡名在同一个文件的 `TITLES` 里，**顺序必须和 `LEVELS` 一一对应**（第 N 个就是第 N 关），后面的关卡名就是 `LEVELS` 每行末尾那句注释。
 
 | 关卡 | 教什么 | 通关写法 |
 | --- | --- | --- |
@@ -293,7 +297,8 @@ IDE 里 11 个 `PanelContainer` 的底板全部来自 `Theme/ide_panels.tres`，
 - 选「开始游戏」后走完扫描线 + 绿光过场进入游戏本体；进入关卡默认激活子视口，A/D/Shift/空格直接控制角色，IDE 压暗并显示「未激活」的三个方块；想写规则点代码区或「退出」把焦点交给编辑器。
 - IDE 菜单栏的 **编译**：先扫一遍代码区，再查错 → 应用规则 → 焦点交给子视口，A/D/Shift/空格开始控制角色。出错时弹大红叉并震屏，通过时绿色辉光 + 绿勾。
 - 子视口左上角的 **退出**：焦点回到代码编辑器，继续写规则。
-- 子视口左上角的 **显示碰撞**：默认关闭，只看渲染画面；勾上才画绿色碰撞体，只改绘制，碰撞照常生效。每次进入关卡（含换关）都会按回默认的关，按钮跟着自己复位。
+- 子视口左上角的 **显示碰撞 ×N**（探针）：默认什么都不显示，只看渲染画面。点一下用掉一次，整块画面先**闪一下**（`VFX/CollisionPeekVFX.gd` 铺一层加色叠加，0.18 秒就淡透，配一声音效），本关所有碰撞体同时亮出来、**从过曝的亮绿在 4 秒里慢慢消失**，末尾再响一声「断电」；每关 **3 次**，进关 / 重启关卡时补满，用完了按钮变灰。只改绘制，碰撞照常生效（这条限制是为了不让「看穿碰撞」变成免费的官方外挂——这游戏的核心是画面和碰撞不一致）。
+- 在 IDE 左侧点中某个碰撞体：那一个**一直**显示着框和绿色填充，**不消耗探针次数**，也不受 4 秒限制、不跟着闪——这是「看清你正在改的东西」。换关会自动取消选中。
 - 子视口右上角的 **设置**：暂停整棵场景树（角色、物理、关卡的 Tween 都停），弹出面板：**返回游戏**、**重启关卡**、**回到标题**，以及总音量 / 音乐 / 音效三条滑条。**重启关卡**用同一段溶解过场把关卡换成同一关的新实例（角色回出生点、碰撞体恢复初始值、代码区清空），关卡序号和存档都不变。滑条例外直接改 `AudioManager` 的对应总线，BGM 不归场景树管，拖动就能当场听见；回标题前会先解除暂停。
 - 进度只记当前关卡：每次进关（从标题开局、按 E 过关）由 `LevelFlow` 写进存档；标题的 **继续游戏** 直接从那一关开始，**开始游戏** 会把存档覆盖回第一关。
 - 子视口里按 **E**（`interact`）：站在出口判定区域内进入下一关；站在开关判定区内切换开关。
@@ -353,19 +358,21 @@ godot --path . res://Scene/IDE/IDE.tscn
 
 ## 导出
 
-`export_presets.cfg` 现在只有一份 `Windows Desktop` 预设：`embed_pck` 打包成单文件，导出到 `build/这个世界不应该是这样的.exe`（同目录还会生成 `xxx.console.exe`）。渲染方法是 `gl_compatibility`。导出产物整体在 `build/`，已被 `.gitignore` 挡掉，不入库。
+`export_presets.cfg` 现在只有一份 `Web` 预设：**单线程**（`variant/thread_support = false`，服务器不用配 COOP / COEP 头）+ `gl_compatibility`，导出到 `build/index.html`。产物整体在 `build/`，已被 `.gitignore` 挡掉（连同根目录的 `build.zip`），不入库。
 
-1. `编辑器 → 管理导出模板` 下载模板（.NET 版编辑器和普通版模板不通用，要和打开项目的那个版本对齐）；
-2. `项目 → 导出`，选中 `Windows Desktop`，直接导出即可。
+1. `编辑器 → 管理导出模板` 下载模板（要和打开项目的那个版本对齐）；
+2. `项目 → 导出`，选中 `Web`，导出即可。
 
-要再出 Web 版就在导出窗口里**新增**一个 `Web` 预设（别覆盖掉 Windows 那份），注意两项：勾掉线程支持（单线程，服务器不用配 COOP/COEP 头）、导出路径填 `build/web/index.html`。Web 产物**不能双击打开**，必须经 HTTP 访问：
+Web 产物**不能双击打开**，必须经 HTTP 访问：
 
 ```bash
-cd build/web
+cd build
 python -m http.server 8000   # 然后访问 http://localhost:8000/index.html
 ```
 
-发布到 itch.io 时把 `build/web/` 下的文件打成 zip，`index.html` 要在压缩包的根目录。Web 版的存档写在浏览器 IndexedDB 里（`user://save.cfg`），换浏览器或清缓存会丢；音频要等第一次点击 / 按键后才会响。桌面版的存档在 `%APPDATA%\Godot\app_userdata\<项目名>\save.cfg`。
+发布到 itch.io 时把 `build/` 下的文件打成 zip，**`index.html` 要在压缩包的根目录**（不能多套一层文件夹）。Web 版的存档写在浏览器 IndexedDB 里（`user://save.cfg`），换浏览器或清缓存会丢；音频要等第一次点击 / 按键后才会响。
+
+想做桌面版就在导出窗口里**新增**一个 `Windows Desktop` 预设（别覆盖 Web 那份），勾上 `embed_pck` 打包成单文件，导出到 `build/这个世界不应该是这样的.exe`。桌面版的存档在 `%APPDATA%\Godot\app_userdata\<项目名>\save.cfg`。
 
 ## 音频
 
@@ -387,13 +394,13 @@ Asserts/           美术素材
   VFX/                死亡粒子贴图（3x3 十字点阵）
   Font/               两个像素字体（中文 12px、英文 8px）
   UI/                 界面素材包（1-bit UI pack、Retro Windows GUI），目前只取配色参考
-Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转；Bullet.gdshader / BulletBurst.gdshader：子弹本体与撞墙爆开）
-VFX/               表现层（CompileVFX.gd 编译过场 + 扫描线 / 结果辉光两个 canvas_item 着色器；LevelDissolveVFX.gd 换关溶解 + dissolve_fx.gdshader 方块溶解着色器；DeathBurst.gd 死亡粒子；IDEDormantVFX.gd IDE 未激活时的方块波浪罩；ViewportDormantVFX.gd 子视口失活闪暗）
+Shader/            着色器（Key.gdshader：钥匙的三轴顶点旋转；Bullet.gdshader / BulletBurst.gdshader：子弹本体与撞墙爆开；Ground.gdshader：地面材质的厚度表现）
+VFX/               表现层（CompileVFX.gd 编译过场 + 扫描线 / 结果辉光两个 canvas_item 着色器；LevelDissolveVFX.gd 换关溶解 + dissolve_fx.gdshader 方块溶解着色器；CollisionPeekVFX.gd 探针按下时的闪光 + collision_peek_fx.gdshader；DeathBurst.gd 死亡粒子；IDEDormantVFX.gd IDE 未激活时的方块波浪罩；ViewportDormantVFX.gd 子视口失活闪暗）
 Theme/             共用资源（background.tres：背景 TileSet；ide_panels.tres：IDE 全部面板的主题；viewport_panels.tres：子视口底板 / HUD / 暂停菜单的主题；Icons/：子视口开关的 12×12 勾选框图标；font_ui.tres / font_code.tres：两个字体；project_theme.tres：项目默认主题；default_bus_layout.tres：音频总线布局 Master / Music / SFX）
 Scene/             场景
   BackGround/      背景：viewport_background.tscn（各关铺满面板的滚动纹样）、title_background.tscn（标题用的旧版横移纹样）、background.tscn（TileMapLayer 装饰层）、front_ground.tscn（前景）
   Props/           地面 / 墙壁 / 出口 + 十个新物件
-  Level/           关卡（level1~4.tscn 四关教学 + Level6~29.tscn 后续关卡，顺序见 Scripts/LevelFlow.gd；level5.tscn 已停用，level0.tscn 旧关，demo.tscn 物件演示关）
+  Level/           关卡（level1~4.tscn 四关教学 + Level6~37.tscn 后续关卡，顺序见 Scripts/LevelFlow.gd；level5.tscn 已停用，level0.tscn 旧关，demo.tscn 物件演示关）
   ViewPort/        子视口场景（SubViewportContainer + SubViewport）
   IDE/             IDE 界面场景
   Title/           标题场景（左右分屏 + 预览角色 + 开始过场）
@@ -408,7 +415,7 @@ Scripts/
   Props/           物件脚本（Ground / Wall / Exit / Switch / SwitchDoor / Key / PressurePlate / PressureDoor / MovingPlatform / Hazard / HintSign / OneWayPlatform / TriggerZone / TriggerDoor）
   StateMachine/    玩家状态机
   IDE/             IDE 脚本（编辑器、编译器、执行器、编译按钮、碰撞体列表、窗口收起 / 放回 IDEWindow.gd）
-  ViewPort/        子视口脚本（退出按钮、设置 / 暂停菜单、显示碰撞开关、碰撞体高亮、打开 IDE 按钮、背景滚动 ViewportBackground.gd）
+  ViewPort/        子视口脚本（退出按钮、设置 / 暂停菜单、显示碰撞探针、碰撞体高亮、打开 IDE 按钮、背景滚动 ViewportBackground.gd）
   Levels/          关卡脚本（DemoWiring.gd 接线范例、PlayerSpawner.gd 玩家生成器）
   LevelFlow.gd     关卡顺序（出口交互换下一关，换关中间播方块溶解，换关后清空代码区）
   Bullet.gd        子弹（直线飞行、撞物理体爆开消失、区域穿过、超时回收）
@@ -425,12 +432,12 @@ project.godot      工程配置（输入映射、自动加载、渲染设置）
 
 ## 仓库
 
-编辑在工作区 `C:\Users\ash72\Documents\这个世界不应该是这样的`（没有 `.git`），提交在暂存区 `D:\godot\the-world-should-not-be-that`，两者是同一份工程的拷贝：
+编辑在工作区 `C:\Users\ash72\Documents\这个世界不应该是这样的`，提交在暂存区 `D:\godot\the-world-should-not-be-that`。两边各自有一份 `.git`，但指向同一个远端、同一份提交历史，内容靠下面的命令单向同步（工作区 → 暂存区）：
 
 ```bash
 # 把工作区同步进暂存区（跳过 Godot 缓存、编辑器临时文件、导出产物）
 cd "/c/Users/ash72/Documents/这个世界不应该是这样的"
-tar -cf - --exclude=.godot --exclude=.codebuddy --exclude=build --exclude='*.tmp' . \
+tar -cf - --exclude=.godot --exclude=.codebuddy --exclude=build --exclude='*.tmp' --exclude=.git . \
   | (cd "/d/godot/the-world-should-not-be-that" && tar -xf -)
 
 # 看一眼再提交
@@ -443,13 +450,15 @@ git commit -m "feat: ..."
 git push origin main
 ```
 
+同步必须带 `--exclude=.git`，否则会把工作区那份 `.git` 盖到暂存区头上。
+
 同步是「只覆盖、不删除」：工作区里删掉的文件不会跟着从暂存区消失，删了什么记得在暂存区 `git rm` 一下。`git status` 里只该出现源码 / 场景 / 主题 / README 这类改动，冒出来 `.godot/`、`build/` 说明 `.gitignore` 或同步命令漏了一条。
 
 远端是 `https://github.com/17712516022/the-world-should-not-be-that.git`，分支 `main`。
 
 `Audio/` 是运行必需的音频素材，约 105 MB（近 500 个 wav 音效 + 一首 4.5 MB 的 mp3 背景音乐），单个文件最大约 4.5 MB，没有超过 GitHub 的单文件 100 MB 限制，所以直接用普通 Git 提交，暂时不需要 LFS。
 
-`.gitignore` 按用途分了八段，逐段说明：
+`.gitignore` 按用途分段，逐段说明：
 
 | 段 | 忽略什么 | 为什么 |
 | --- | --- | --- |
@@ -462,6 +471,7 @@ git push origin main
 | 编辑器与系统 | `.vscode/`、`.vs/`、`.idea/`、`.codebuddy/`、`*.user`、`*.suo`、`.DS_Store`、`Thumbs.db`、`desktop.ini`、`*.lnk` | 个人环境文件 |
 | Office / WPS 临时锁文件 | `~$*`、`.fuse_hidden*` | 打开 `Docs/` 里的 `.docx` 时生成的锁文件 |
 | 第三方工程与源文件 | `*.unitypackage`、`*.unity`、`*.psd`、`*.blend1` | 素材包自带的引擎工程文件和分层源文件，Godot 用不上 |
+| 临时调试场景 / 脚本 | `Scene/_*_test.tscn`、`Scripts/_*_test.gd`、根目录 `/_*.gd` `/_*.tscn` `/_*.gdshader` | 手工验证功能时随手建、验完就删的；`/` 开头只匹配根目录，不会误伤正式目录里以 `_` 开头的文件 |
 
 **必须提交、不要加进忽略列表**：`*.gd.uid` / `*.gdshader.uid`（Godot 4.4+ 靠它保持资源引用稳定，删了引用会断）、`*.import`（记录每张图的导入参数）、`*.tscn` / `*.tres`、`Shader/` `Theme/` `VFX/`（是源码和资源，不是导出产物）、`Audio/`（音频素材：音效 wav 和 `BGM/` 下的 mp3，运行必需）、`Docs/`、`.editorconfig` / `.gitattributes`（跨机器的编码与换行约定；文本统一 LF，png / 字体 / docx / wav 标成 `binary`）。
 
@@ -523,7 +533,16 @@ git push origin main
 - 相机挂在 `Player/Camera2D`，`SubViewport.size` 就是相机的可视范围；想改取景调 `zoom` 或改视口尺寸。
 - 容器 `stretch = true` 时子视口尺寸跟容器走，不要手填 `SubViewport.size`。
 - 刻度尺 `UI/Ruler` 画在子视口上面的 UI 层，世界坐标从子视口的 `canvas_transform` 反算，不依赖 `Camera2D` 节点：改 `zoom`、加相机限制都不用动它。刻度间隔会按缩放自动在 50/100/200/500…… 之间换，间隔够宽时在大刻度之间再插二分 / 五分小刻度；零刻度用暗红色条标出来，交角小方章写单位 `px`。配色和 IDE 同一套 1-bit 调色板（暗底 + 奶油白发丝线），所有线都按屏幕像素取整对齐，不会发灰。
-- 碰撞体画不画由 `EventBus.collision_display_visible` 统一控制（默认 `false`）：左上角「显示碰撞」开关改这个值并广播 `collision_display_changed`，`CollisionShape` 和高亮层连信号重画。只跳过绘制，物理照旧；换关后新实例化的碰撞体也读同一个值，不要各自缓存一份。`LevelFlow` 每次进关卡都会把它按回 `false` 并广播一次，在全黑那一帧做，旧关卡的碰撞体是在遮罩底下消失的。
+
+**碰撞显示**
+
+「显示碰撞」是限次的探针，不是免费开关：核心玩法是「看到的和真正能站的不是一回事」，一个随时能开、一直开着的全图透视等于把答案贴在题目上。想看清某个具体物件时不消耗次数——在 IDE 侧边栏点中它就行。
+
+- 碰撞体画不画由 `EventBus.is_collision_shown(collider)` 一处判断，两条来源：探针亮着（`collision_display_visible`，本关全画）或这个碰撞体是 IDE 里选中的那个（`inspect_target`，只画一个）。`CollisionShape` 和高亮层连 `collision_display_changed` / `inspect_target_changed` 重画，只跳过绘制，物理照旧；换关后新实例化的碰撞体也走同一个判断，不要各自缓存一份。
+- 探针的次数与计时都在 `EventBus` 里：`use_peek()` 扣一次并亮 `PEEK_DURATION`（4 秒），`_process` 到点自动收；`reset_peek()` 收掉并补满 `PEEK_CHARGES`（3 次），由 `LevelFlow._reset_collision_display()` 在每次进关 / 重启关卡时调用（位置在全黑那一帧，旧关卡的碰撞体是在遮罩底下消失的）。次数一定要在这一处重置：进关、重开、从标题读档进来走的是不同路径，分散存会漏。
+- `inspect_target` 由 `CollisionList.highlight()` 设置；列表 `refresh()` 时如果选中的对象已经不在了（换关、删了物件）会清空，还在就把高亮重新挂回新关卡的 `CollisionHighlight` 上。
+- 探针的「亮一下再消失」是两条线一起做的：`EventBus.peek_strength` 是亮度包络（`PEEK_FLASH_TIME` 0.12 秒内从 `PEEK_FLASH_PEAK` 1.8 掉回 1，再按 `PEEK_FADE_POWER` 在剩下的时间里收到 0），`CollisionShape` 每帧读它调填充 / 描边的透明度和过曝程度，变了才重画；屏幕那一层只是按下的一记闪光，`VFX/collision_peek_fx.gdshader` 里 `pow(1-t, 10)` 让它在 `VFX/CollisionPeekVFX.gd` 的 0.18 秒里淡透（`blend_add`，黑的地方什么都不加）。IDE 选中的那个不走包络，恒亮。
+- 两声音效：点亮是 `Sound.CollisionPeek`（`sci_fi_select_big.wav`，在 `CollisionToggle` 里和按钮一起响），熄灭是 `Sound.CollisionPeekEnd`（`power_down.wav`）。熄灭那声挂在 `EventBus.peek_expired` 上——只有探针自己跑满 4 秒才发；换关 / 重启关卡中途收掉走的是 `collision_display_changed(false)`，不会响。
 
 **IDE 界面**
 

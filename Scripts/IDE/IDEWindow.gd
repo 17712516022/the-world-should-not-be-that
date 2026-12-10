@@ -16,6 +16,10 @@ class_name IDEWindow extends Control
 ##
 ## 「打开 IDE」按钮由子视口左上角那一个负责（组 ide_open_button），
 ## 收起时淡入、放回时立刻消失，按一下调 open()。
+##
+## 右沿那根分隔条（SplitHandle）可以左右拖：拖的是 IDE 自己的宽度，
+## 子视口的 offset_left 跟着让开同样的距离，两块始终保持 SPLIT_GAP 的缝。
+## 拖动时把新的分栏写回 _split_left / _split_right，收起再放回不会跳回旧宽度。
 
 ## 子视口的组名（Scene/ViewPort/SubViewport.tscn 的根节点）
 const VIEWPORT_GROUP := "viewport_panel"
@@ -23,6 +27,17 @@ const VIEWPORT_GROUP := "viewport_panel"
 const OPEN_BUTTON_GROUP := "ide_open_button"
 ## 标题栏右侧的关闭按钮
 const CLOSE_PATH := "Frame/Layout/TitleBar/Margin/Row/WinClose"
+## 右沿的分隔条与它中间那根细线
+const SPLIT_HANDLE_PATH := "SplitHandle"
+const SPLIT_BAR_PATH := "SplitHandle/Bar"
+## IDE 与子视口之间留的缝（要和 Scene/test.tscn 里摆好的分栏对得上）
+const SPLIT_GAP := 4.0
+## 拖动时两边各自的最小宽度：再窄标题栏 / 关卡就没法看了
+const MIN_IDE_WIDTH := 340.0
+const MIN_VIEWPORT_WIDTH := 320.0
+## 分隔条细线：平时压暗，悬停 / 拖动时提亮成奶油白
+const SPLIT_BAR_COLOR := Color(0.317647, 0.345098, 0.317647, 1.0)
+const SPLIT_BAR_HOVER := Color(0.921569, 0.929412, 0.913725, 1.0)
 ## 悬停时给关闭按钮染一层暖红，让「这里真的能点」看得出来
 const CLOSE_HOVER_TINT := Color(1.0, 0.84, 0.84)
 ## 动画期间 IDE 要压在子视口上面
@@ -42,6 +57,11 @@ const BUTTON_FADE_TIME := 0.12
 
 var _viewport: Control
 var _close_button: Control
+## 右沿分隔条：按下开始拖，鼠标移动时改 IDE 宽度
+var _split_handle: Control
+var _split_bar: ColorRect
+var _dragging_split: bool = false
+var _split_hovered: bool = false
 ## 场景里摆好的左右分栏，放回时照原样还回去
 var _split_left: float = 0.0
 var _split_right: float = 0.0
@@ -60,6 +80,7 @@ func _ready() -> void:
 	_base_mouse_filter = mouse_filter
 	_ensure_viewport()
 	_setup_close_button()
+	_setup_split_handle()
 	_set_open_buttons_visible(false)
 	# 焦点不在 IDE 里时盖一层「三个点」的罩子（VFX/IDEDormantVFX.gd）
 	IDEDormantVFX.spawn(self)
@@ -74,6 +95,87 @@ func _ensure_viewport() -> void:
 	_split_left = _viewport.offset_left
 	_split_right = _viewport.offset_right
 	_split_cached = true
+
+
+## 右沿分隔条：按下后靠 _input 里的鼠标移动拖 IDE 宽度，不抢编辑器的焦点
+func _setup_split_handle() -> void:
+	_split_handle = get_node_or_null(SPLIT_HANDLE_PATH) as Control
+	_split_bar = get_node_or_null(SPLIT_BAR_PATH) as ColorRect
+	if _split_handle == null:
+		return
+	_split_handle.mouse_filter = Control.MOUSE_FILTER_STOP
+	_split_handle.mouse_default_cursor_shape = Control.CURSOR_HSPLIT
+	_split_handle.mouse_entered.connect(_on_split_hover.bind(true))
+	_split_handle.mouse_exited.connect(_on_split_hover.bind(false))
+	_split_handle.gui_input.connect(_on_split_gui_input)
+	if _split_bar != null:
+		_split_bar.color = SPLIT_BAR_COLOR
+
+
+func _on_split_hover(hovered: bool) -> void:
+	_split_hovered = hovered
+	_refresh_split_bar()
+
+
+## 悬停或拖着时细线提亮：拖到子视口上面也保持亮着，读起来像「这根线还抓着」
+func _refresh_split_bar() -> void:
+	if _split_bar == null:
+		return
+	_split_bar.color = SPLIT_BAR_HOVER if (_split_hovered or _dragging_split) else SPLIT_BAR_COLOR
+
+
+func _on_split_gui_input(event: InputEvent) -> void:
+	var mouse := event as InputEventMouseButton
+	if mouse == null or mouse.button_index != MOUSE_BUTTON_LEFT or not mouse.pressed:
+		return
+	if not visible or _animating:
+		return
+	_dragging_split = true
+	_refresh_split_bar()
+	accept_event()
+
+
+## 拖着分隔条时鼠标可能已经离开手柄，松手 / 移动都在全局输入里跟
+func _input(event: InputEvent) -> void:
+	if not _dragging_split:
+		return
+	if event is InputEventMouseButton:
+		var mouse := event as InputEventMouseButton
+		if mouse.button_index == MOUSE_BUTTON_LEFT and not mouse.pressed:
+			_dragging_split = false
+			_refresh_split_bar()
+		return
+	var motion := event as InputEventMouseMotion
+	if motion == null:
+		return
+	# 鼠标在窗口外松开时收不到 release，用按键状态补一刀
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_dragging_split = false
+		_refresh_split_bar()
+		return
+	_drag_split_to(get_global_mouse_position().x)
+
+
+## 把 IDE 右沿拖到 mouse_x：IDE 宽度跟着变，子视口左边让开同样的距离
+func _drag_split_to(mouse_x: float) -> void:
+	var parent_width := get_parent_area_size().x
+	if parent_width <= MIN_IDE_WIDTH + SPLIT_GAP + MIN_VIEWPORT_WIDTH:
+		return
+	var left := global_position.x
+	var width := clampf(mouse_x - left, MIN_IDE_WIDTH, parent_width - SPLIT_GAP - MIN_VIEWPORT_WIDTH)
+	if is_equal_approx(width, size.x):
+		return
+
+	_ensure_viewport()
+	# 只挪右沿，左沿不动；增量改 offset_right 不受左右锚点怎么摆的影响
+	offset_right += width - size.x
+	if _viewport != null:
+		# 子视口的 offset 是相对它自己的父节点算的，用本地坐标别用 global
+		_viewport.offset_left = position.x + width + SPLIT_GAP
+		# 收起再放回时按新的分栏还原，不会跳回场景里摆好的旧宽度
+		_split_left = _viewport.offset_left
+		_split_right = _viewport.offset_right
+		_split_cached = true
 
 
 func is_open() -> bool:

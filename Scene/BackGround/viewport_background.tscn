@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bce0txb5vk07y"]
 
-[ext_resource type="Texture2D" uid="uid://5iw0ww3nt3ln" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Square tile grid small 1.png" id="1_texture"]
 [ext_resource type="Script" uid="uid://phk8wyhqrdf0" path="res://Scripts/ViewPort/ViewportBackground.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://b8pfsipa3iprf" path="res://Asserts/BackGround/GB-BG-Pattern-Pack/Gameboy Background-Pattern Pack/Clouds simple 27.png" id="3_3pm75"]
 [ext_resource type="Shader" uid="uid://ci3ycbueeyjq0" path="res://VFX/bg_pattern_scroll.gdshader" id="3_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pattern"]
@@ -19,6 +19,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_script")
+tint = Color(3.946722e-06, 0.5068235, 0.67863816, 1)
 
 [node name="BaseColor" type="ColorRect" parent="." unique_id=847144309]
 layout_mode = 1
@@ -42,5 +43,5 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("1_texture")
+texture = ExtResource("3_3pm75")
 stretch_mode = 1

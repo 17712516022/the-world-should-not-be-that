@@ -1,13 +1,47 @@
-[gd_scene format=3 uid="uid://beb24wq6h302l"]
+[gd_scene format=4 uid="uid://beb24wq6h302l"]
 
 [ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="1_ca0dx"]
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_n0k2q"]
 [ext_resource type="PackedScene" uid="uid://cfacddpxdnv8h" path="res://Scene/PlayerSpawner.tscn" id="2_v4kn7"]
 [ext_resource type="PackedScene" uid="uid://bcqd3k7mnrt2e" path="res://Scene/Props/TriggerDoor.tscn" id="3_5j1uk"]
+[ext_resource type="Shader" uid="uid://de8nwsa0j05td" path="res://Shader/Ground.gdshader" id="3_l5lu2"]
 [ext_resource type="PackedScene" uid="uid://bqxjgjep8yrho" path="res://Scene/Props/TriggerZone.tscn" id="4_ameff"]
 [ext_resource type="PackedScene" uid="uid://drwypo2uo0o30" path="res://Scene/Props/HintSign.tscn" id="5_v4kn7"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="6_5j1uk"]
 [ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="7_ameff"]
+[ext_resource type="PackedScene" uid="uid://cdy8rm5nvnban" path="res://Scene/BackGround/tree_and_flower.tscn" id="10_t8w1y"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_i36xf"]
+resource_local_to_scene = true
+shader = ExtResource("3_l5lu2")
+shader_parameter/uv_scale = 1440.0
+shader_parameter/uv_offset = 416.0
+shader_parameter/height_px = 16.0
+shader_parameter/top_color = Color(1, 0.4745, 0.0941, 1)
+shader_parameter/top_px = 1.0
+shader_parameter/fade_px = 8.0
+shader_parameter/fade_strength = 0.55
+shader_parameter/shadow_color = Color(0.0196, 0.0196, 0.0235, 1)
+shader_parameter/shadow_px = 5.0
+shader_parameter/shadow_strength = 0.8
+shader_parameter/outline_color = Color(0.4588, 0.1412, 0.2196, 1)
+shader_parameter/outline_px = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_adnh5"]
+resource_local_to_scene = true
+shader = ExtResource("3_l5lu2")
+shader_parameter/uv_scale = 1440.0
+shader_parameter/uv_offset = 416.0
+shader_parameter/height_px = 16.0
+shader_parameter/top_color = Color(1, 0.4745, 0.0941, 1)
+shader_parameter/top_px = 1.0
+shader_parameter/fade_px = 8.0
+shader_parameter/fade_strength = 0.55
+shader_parameter/shadow_color = Color(0.0196, 0.0196, 0.0235, 1)
+shader_parameter/shadow_px = 5.0
+shader_parameter/shadow_strength = 0.8
+shader_parameter/outline_color = Color(0.4588, 0.1412, 0.2196, 1)
+shader_parameter/outline_px = 1.0
 
 [node name="Level30" type="Node2D" unique_id=392224655]
 
@@ -29,6 +63,7 @@ modulate = Color(0.58431375, 0.58431375, 0.58431375, 0.6627451)
 [node name="Ground" parent="." unique_id=1999628161 instance=ExtResource("1_n0k2q")]
 
 [node name="Sprite2D" parent="Ground" index="0" unique_id=742153218]
+material = SubResource("ShaderMaterial_i36xf")
 offset_left = -133.0
 offset_right = 56.666687
 
@@ -40,6 +75,7 @@ modiferable = false
 position = Vector2(1264, 0)
 
 [node name="Sprite2D" parent="Ground2" index="0" unique_id=742153218]
+material = SubResource("ShaderMaterial_adnh5")
 offset_left = -133.0
 offset_right = 56.666687
 
@@ -83,6 +119,10 @@ position = Vector2(809, 301)
 [node name="HazardCollisionShape" parent="Hazard" index="1" unique_id=1314476382]
 scale = Vector2(70, 1)
 modiferable = false
+
+[node name="TreeAndFlower" parent="." unique_id=1662219859 instance=ExtResource("10_t8w1y")]
+position = Vector2(200, -8)
+tile_map_data = PackedByteArray("AAD5////AAAtABUAAAAGAP7/AAAlABQAAAAGAP//AAAlABUAAAAHAP7/AAAmABQAAAAHAP//AAAmABUAAAD2//3/AAAJAAYAAAD2//7/AAAJAAcAAAD2////AAAJAAgAAAD3//3/AAAKAAYAAAD3//7/AAAKAAcAAAD3////AAAKAAgAAAD4//3/AAALAAYAAAD4//7/AAALAAcAAAD4////AAALAAgAAAD8////AAAWAAEAAAAFAP//AAAXAAAAAAAfAP7/AAAlABQAAAAfAP//AAAlABUAAAAgAP7/AAAmABQAAAAgAP//AAAmABUAAAAiAP//AAAZAAAAAAAlAP//AAAVAAIAAAAmAP//AAASAAoAAAAnAP//AAATAAoAAAAsAP3/AAADAAkAAAAsAP7/AAADAAoAAAAsAP//AAADAAsAAAAtAP3/AAAEAAkAAAAtAP7/AAAEAAoAAAAtAP//AAAEAAsAAAAuAP3/AAAFAAkAAAAuAP7/AAAFAAoAAAAuAP//AAAFAAsAAAArAP//AAAsABUAAAA=")
 
 [editable path="Ground"]
 [editable path="Ground2"]

@@ -562,3 +562,32 @@ theme_override_fonts/font = ExtResource("4_font_ui")
 theme_override_font_sizes/font_size = 12
 text = "UTF-8"
 vertical_alignment = 1
+
+[node name="SplitHandle" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -6.0
+offset_right = 2.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 0
+tooltip_text = "左右拖动：调整 IDE 与游戏画面的宽度"
+
+[node name="Bar" type="ColorRect" parent="SplitHandle"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1.0
+offset_top = -24.0
+offset_bottom = 24.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.317647, 0.345098, 0.317647, 1)
+

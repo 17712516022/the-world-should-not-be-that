@@ -122,6 +122,7 @@ scale_max = 2.0
 color_ramp = SubResource("GradientTexture1D_death")
 
 [node name="Player" type="CharacterBody2D" unique_id=840496344]
+z_index = 1
 scale = Vector2(3, 3)
 script = ExtResource("1_6l3be")
 

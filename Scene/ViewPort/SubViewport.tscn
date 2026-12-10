@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://d3eylbyb7h8ef"]
 
 [ext_resource type="Script" uid="uid://brfvhbv1o7bvq" path="res://Scripts/ViewPort/ExitButton.gd" id="3_exit"]
-[ext_resource type="PackedScene" uid="uid://j66u1fgtpgew" path="res://Scene/Level/Level36.tscn" id="3_kggwt"]
 [ext_resource type="Script" uid="uid://dajkby2sbjp0u" path="res://Scripts/ViewPort/Ruler.gd" id="4_ruler"]
 [ext_resource type="Script" uid="uid://jsg4qce4d17u" path="res://Scripts/LevelFlow.gd" id="5_flow"]
 [ext_resource type="Theme" uid="uid://b3lsdv2m066m6" path="res://Theme/ide_panels.tres" id="5_j7d5c"]
@@ -11,6 +10,7 @@
 [ext_resource type="Script" uid="uid://cnpnfc8nyieqp" path="res://VFX/LevelDissolveVFX.gd" id="10_vfx_dissolve"]
 [ext_resource type="Script" uid="uid://07crf0kgpki5" path="res://Scripts/ViewPort/PauseMenu.gd" id="11_pause"]
 [ext_resource type="Theme" uid="uid://dexdl3cue0jts" path="res://Theme/viewport_panels.tres" id="12_vp_theme"]
+[ext_resource type="Script" uid="uid://cgrdk0covtt3t" path="res://VFX/CollisionPeekVFX.gd" id="13_peek_vfx"]
 
 [node name="ViewportBackdrop" type="PanelContainer" unique_id=663588276 groups=["viewport_panel"]]
 anchors_preset = 6
@@ -36,7 +36,11 @@ size = Vector2i(816, 427)
 render_target_update_mode = 4
 script = ExtResource("5_flow")
 
-[node name="Level36" parent="ViewportFrame/SubViewport" unique_id=1642814907 instance=ExtResource("3_kggwt")]
+[node name="CollisionPeekVFX" type="ColorRect" parent="."]
+layout_mode = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+script = ExtResource("13_peek_vfx")
 
 [node name="UI" type="Control" parent="." unique_id=1604846261]
 layout_mode = 2
@@ -82,9 +86,9 @@ text = "设置"
 layout_mode = 1
 offset_left = 30.0
 offset_top = 64.0
-offset_right = 170.0
+offset_right = 190.0
 offset_bottom = 92.0
-tooltip_text = "画出碰撞体"
+tooltip_text = "亮出全关碰撞体 4 秒，本关有 3 次"
 theme = ExtResource("5_j7d5c")
 theme_type_variation = &"VpHudToggle"
 text = "显示碰撞"
@@ -95,7 +99,7 @@ visible = false
 layout_mode = 1
 offset_left = 30.0
 offset_top = 98.0
-offset_right = 170.0
+offset_right = 190.0
 offset_bottom = 126.0
 tooltip_text = "把 IDE 放回来，接着写规则"
 theme_type_variation = &"VpHudButton"

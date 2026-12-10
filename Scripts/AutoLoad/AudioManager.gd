@@ -36,6 +36,8 @@ enum Sound {
 	Typing,
 	Shoot,
 	BulletHit,
+	CollisionPeek,
+	CollisionPeekEnd,
 }
 
 ## 音频枚举 → 音频路径。加新声音只动这里。
@@ -63,6 +65,8 @@ const SOUND_PATHS: Dictionary = {
 	Sound.Typing: "res://Audio/400 Sounds Pack/Other/keyboard_typing.wav",
 	Sound.Shoot: "res://Audio/400 Sounds Pack/Weapons/shot_muffled.wav",
 	Sound.BulletHit: "res://Audio/400 Sounds Pack/Retro/explosion_quick.wav",
+	Sound.CollisionPeek: "res://Audio/400 Sounds Pack/UI/sci_fi_select_big.wav",
+	Sound.CollisionPeekEnd: "res://Audio/400 Sounds Pack/Retro/power_down.wav",
 }
 
 const MASTER_BUS := "Master"

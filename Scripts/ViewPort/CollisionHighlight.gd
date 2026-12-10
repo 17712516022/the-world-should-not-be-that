@@ -39,12 +39,13 @@ func _ready() -> void:
 	set_process(false)
 	# 盖在关卡内容上面；子视口里除了关卡没有别的东西，100 足够
 	z_index = 100
-	EventBus.collision_display_changed.connect(_on_collision_display_changed)
+	EventBus.inspect_target_changed.connect(_on_inspect_target_changed)
 
 
-## 视口切到“不显示碰撞”时高亮也跟着收起来，切回来再画
-func _on_collision_display_changed(_visible: bool) -> void:
-	queue_redraw()
+## IDE 里的选中换了：自己跟的那个不再是选中的就收起框
+func _on_inspect_target_changed(target: Node) -> void:
+	if not is_instance_valid(_target) or _target != target:
+		clear()
 
 
 ## 框住这个碰撞体；传 null 等同于 clear()
@@ -65,11 +66,12 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	if not EventBus.collision_display_visible:
-		return
+	# 框跟着 IDE 里的选中走，不看探针：探针是限次的全图透视，选中的这一个不限次数
 	if not is_instance_valid(_target) or not (_target is Node2D):
 		_target = null
 		set_process(false)
+		return
+	if EventBus.inspect_target != _target:
 		return
 
 	var collider := _target as Node2D

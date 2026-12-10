@@ -3,15 +3,33 @@
 [ext_resource type="Script" uid="uid://d156lnj8lr4h0" path="res://Scripts/Props/Ground.gd" id="1_ground"]
 [ext_resource type="PackedScene" uid="uid://7mapmmbs2c6y" path="res://Scene/CollisionShape.tscn" id="2_shape"]
 [ext_resource type="Texture2D" uid="uid://7bsn57brtwxw" path="res://Asserts/Retro-Lines-16x16/With-Background/Environment.png" id="2_yolws"]
+[ext_resource type="Shader" uid="uid://de8nwsa0j05td" path="res://Shader/Ground.gdshader" id="3_ground_shader"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sehdt"]
 atlas = ExtResource("2_yolws")
 region = Rect2(84, 416, 72, 16)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
+resource_local_to_scene = true
+shader = ExtResource("3_ground_shader")
+shader_parameter/uv_scale = 1440.0
+shader_parameter/uv_offset = 416.0
+shader_parameter/height_px = 16.0
+shader_parameter/top_color = Color(1, 0.4745, 0.0941, 1)
+shader_parameter/top_px = 1.0
+shader_parameter/fade_px = 8.0
+shader_parameter/fade_strength = 0.55
+shader_parameter/shadow_color = Color(0.0196, 0.0196, 0.0235, 1)
+shader_parameter/shadow_px = 5.0
+shader_parameter/shadow_strength = 0.8
+shader_parameter/outline_color = Color(0.4588, 0.1412, 0.2196, 1)
+shader_parameter/outline_px = 1.0
+
 [node name="Ground" type="StaticBody2D" unique_id=1999628161]
 script = ExtResource("1_ground")
 
 [node name="Sprite2D" type="TextureRect" parent="." unique_id=742153218]
+material = SubResource("ShaderMaterial_ground")
 texture_filter = 1
 texture_repeat = 2
 offset_top = -8.0

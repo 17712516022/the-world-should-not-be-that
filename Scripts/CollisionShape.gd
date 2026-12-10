@@ -25,11 +25,15 @@ extends CollisionPolygon2D
 ## 上一帧的顶点，用来发现 polygon 被改了（原生属性没有 changed 信号）
 var _last_polygon : PackedVector2Array = PackedVector2Array()
 var _last_build_mode : int = CollisionPolygon2D.BUILD_SOLIDS
+## 上一帧的探针亮度，变了才重画
+var _last_strength : float = 0.0
 
 func _ready() -> void:
 	_last_polygon = polygon
 	_last_build_mode = build_mode
 	EventBus.collision_display_changed.connect(_on_collision_display_changed)
+	# IDE 里选中 / 取消选中这个碰撞体时也要重画，不等探针
+	EventBus.inspect_target_changed.connect(_on_inspect_target_changed)
 	queue_redraw()
 
 func _process(_delta : float) -> void:
@@ -38,9 +42,17 @@ func _process(_delta : float) -> void:
 		_last_polygon = polygon
 		_last_build_mode = build_mode
 		queue_redraw()
+	# 探针亮度的包络每帧都在变，跟着重画 —— 这就是「闪一下再逐渐熄灭」的来源
+	if EventBus.collision_display_visible and not is_equal_approx(EventBus.peek_strength, _last_strength):
+		_last_strength = EventBus.peek_strength
+		queue_redraw()
 
-## 视口切到“不显示碰撞”时只清掉绘制，物理照旧
+## 探针亮 / 灭时只清掉绘制，物理照旧
 func _on_collision_display_changed(_visible : bool) -> void:
+	queue_redraw()
+
+## IDE 里换了选中的碰撞体：自己是不是被选中的那一份可能变了
+func _on_inspect_target_changed(_target : Node) -> void:
 	queue_redraw()
 
 ## 在物理回调（body_entered 之类）里改 enabled 时用这个：
@@ -50,15 +62,37 @@ func set_enabled_deferred(value : bool) -> void:
 
 
 func _draw() -> void:
-	# 视口切到“不显示碰撞”时什么都不画，碰撞本身不受影响
-	if polygon.size() < 3 or not EventBus.collision_display_visible:
+	# 没亮也不在选中状态就什么都不画，碰撞本身不受影响
+	if polygon.size() < 3 or not EventBus.is_collision_shown(self):
 		return
-	
+
+	# 亮度：探针亮着时走 EventBus 的包络（一起手过曝、再逐渐熄灭）；
+	# IDE 里选中的那个不跟着闪，恒亮
+	var strength := 1.0
+	if EventBus.collision_display_visible:
+		strength = EventBus.peek_strength
+	if strength <= 0.001:
+		return
+
+	# 过曝那一下往白里推一点，读起来像「闪了一下」而不是单纯变得更不透明
+	var over := clampf(strength - 1.0, 0.0, 1.0)
+	var fill := _tinted(fill_color, strength, over)
+	var outline := _tinted(outline_color, strength, over)
+
 	# SOLIDS 填内部；SEGMENTS 只是几条边，填了反而是错的
-	if build_mode == CollisionPolygon2D.BUILD_SOLIDS and fill_color.a > 0.0:
-		draw_colored_polygon(polygon, fill_color)
-	
+	if build_mode == CollisionPolygon2D.BUILD_SOLIDS and fill.a > 0.0:
+		draw_colored_polygon(polygon, fill)
+
 	# 描边要闭合，所以末尾补回首点
 	var closed := polygon.duplicate()
 	closed.append(polygon[0])
-	draw_polyline(closed, outline_color, outline_width, true)
+	draw_polyline(closed, outline, outline_width, true)
+
+
+## 按亮度包络调一个颜色：透明度跟 strength 走，strength>1 时往奶白提一点
+func _tinted(base : Color, strength : float, over : float) -> Color:
+	var c := base
+	c.a = clampf(base.a * strength, 0.0, 1.0)
+	if over > 0.0:
+		c = c.lerp(Color(1.0, 1.0, 1.0, c.a), over * 0.55)
+	return c

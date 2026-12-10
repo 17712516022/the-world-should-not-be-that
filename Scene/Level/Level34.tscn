@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://dted7scsrvat4"]
+[gd_scene format=4 uid="uid://dted7scsrvat4"]
 
 [ext_resource type="PackedScene" uid="uid://n6padgapbp1y" path="res://Scene/BackGround/background.tscn" id="1_myxmb"]
 [ext_resource type="PackedScene" uid="uid://d1yfebly5dal1" path="res://Scene/Props/Ground.tscn" id="1_wumr2"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://23ectlviamcv" path="res://Scene/Props/MovingPlatform.tscn" id="6_hrufb"]
 [ext_resource type="PackedScene" uid="uid://c0ydle01bu6hx" path="res://Scene/Props/Hazard.tscn" id="7_7m8sy"]
 [ext_resource type="PackedScene" uid="uid://ylk7m482ghnf" path="res://Scene/Props/Exit.tscn" id="8_x5qr3"]
+[ext_resource type="PackedScene" uid="uid://cdy8rm5nvnban" path="res://Scene/BackGround/tree_and_flower.tscn" id="10_3o4vt"]
 
 [node name="Level34" type="Node2D" unique_id=100570623]
 
@@ -79,6 +80,10 @@ modiferable = false
 [node name="Exit" parent="." unique_id=801075533 instance=ExtResource("8_x5qr3")]
 position = Vector2(1838, -398)
 requires_key = true
+
+[node name="TreeAndFlower" parent="." unique_id=1662219859 instance=ExtResource("10_3o4vt")]
+position = Vector2(-305, -8)
+tile_map_data = PackedByteArray("AAAKAP//AAAuABUAAAAOAP//AAAaAAAAAAALAP3/AAAGAAYAAAALAP7/AAAGAAcAAAALAP//AAAGAAgAAAAMAP3/AAAHAAYAAAAMAP7/AAAHAAcAAAAMAP//AAAHAAgAAAANAP3/AAAIAAYAAAANAP7/AAAIAAcAAAANAP//AAAIAAgAAAA=")
 
 [editable path="TriggerDoor2/Hazard"]
 [editable path="Hazard"]
