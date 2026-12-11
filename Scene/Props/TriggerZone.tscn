@@ -58,6 +58,7 @@ scale = Vector2(2, 2)
 script = ExtResource("1_zone")
 
 [node name="TriggerZoneSprite2D" type="AnimatedSprite2D" parent="." unique_id=310042480]
+modulate = Color(1.35, 1.35, 1.35, 1)
 position = Vector2(0, -16)
 scale = Vector2(2, 2)
 sprite_frames = SubResource("SpriteFrames_0gpvp")

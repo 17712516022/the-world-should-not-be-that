@@ -12,6 +12,7 @@ region = Rect2(160, 624, 80, 80)
 script = ExtResource("1_platform")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=73531274]
+modulate = Color(1.35, 1.35, 1.35, 1)
 texture_filter = 1
 texture_repeat = 2
 position = Vector2(0, -12)

@@ -32,6 +32,12 @@ const DEFAULT_STATUS_PATH := ^"../../../../../StatusBar/Margin/Row/Cursor"
 ## 状态栏右侧的提示文本，由 show_message() 写入
 var _message: String = ""
 
+## 打字音：每敲一下响一声，两次之间至少隔这么久（毫秒）。
+## 补全接受、连打、按住不放时都不至于糊成一片
+const TYPE_SOUND_DB := -22.0
+const TYPE_SOUND_INTERVAL_MS := 40
+var _last_type_sound_ms: int = 0
+
 ## 只用来读 map 的键（属性白名单），保证补齐和着色不会各写一份
 var _compiler: CodeCompiler
 
@@ -103,6 +109,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
+	# 真正会改到文本的按键才响（方向键、Ctrl 组合的 unicode 是 0）
+	if event.unicode != 0:
+		_play_type_sound()
+
 	# 打完一个字再请求补齐，而不是监听 text_changed：
 	# 监听 text_changed 会在接受候选、载入文本时也弹窗，很吵。
 	# 等号后面就该写表达式，所以也顺手弹一次（补碰撞体引用）。
@@ -110,6 +120,15 @@ func _input(event: InputEvent) -> void:
 		var typed := String.chr(event.unicode)
 		if typed == "." or typed == "=" or _is_name_char(typed):
 			request_code_completion.call_deferred(true)
+
+
+## 键盘打字音：音高略随机，连打时不会像复读机
+func _play_type_sound() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_type_sound_ms < TYPE_SOUND_INTERVAL_MS:
+		return
+	_last_type_sound_ms = now
+	AudioManager.play(AudioManager.Sound.TypeKey, TYPE_SOUND_DB, randf_range(0.92, 1.08))
 
 
 func _blocks_character(event: InputEventKey) -> bool:

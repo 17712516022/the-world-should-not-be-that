@@ -82,12 +82,14 @@ position = Vector2(813, -9)
 
 [node name="HintSign" parent="." unique_id=1825513226 instance=ExtResource("5_v4kn7")]
 position = Vector2(35, -17)
+hint_id = &"level30.zone"
 
 [node name="HintSignCollisionShape" parent="HintSign" index="2" unique_id=1724742011]
 modiferable = false
 
 [node name="HintSign2" parent="." unique_id=1209069512 instance=ExtResource("5_v4kn7")]
 position = Vector2(409, -14)
+hint_id = &"level30.shoot"
 
 [node name="HintSignCollisionShape" parent="HintSign2" index="2" unique_id=1724742011]
 modiferable = false

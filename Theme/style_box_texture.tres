@@ -1,0 +1,14 @@
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://dlo7xnq45bqxq"]
+
+[ext_resource type="Texture2D" uid="uid://ba08nv1vslgw1" path="res://Asserts/UI/1Bit_UI_pack_byBatuhan/1-bit_UI_byBatuhanK.png" id="1_kx34r"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yxtqf"]
+atlas = ExtResource("1_kx34r")
+region = Rect2(90, 59, 53, 19)
+
+[resource]
+texture = SubResource("AtlasTexture_yxtqf")
+expand_margin_left = 20.0
+expand_margin_top = 6.0
+expand_margin_right = 20.0
+expand_margin_bottom = 6.0

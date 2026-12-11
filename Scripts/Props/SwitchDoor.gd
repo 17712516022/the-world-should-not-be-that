@@ -27,6 +27,12 @@ extends AnimatableBody2D
 ## 自动接线用：填开关的节点名（比如 Switch_1）就只认它；留空则归本关离门最近的开关
 @export var switch_name : StringName = &""
 
+## 开 / 关那一下的声音。三扇门共用一套机械门声，靠音高区分：开关门用标准音高
+const SOUND_OPEN := AudioManager.Sound.DoorOpen
+const SOUND_CLOSE := AudioManager.Sound.DoorClose
+const SOUND_DB := -10.0
+const SOUND_PITCH := 1.0
+
 ## 当前是否打开，外部只读
 var is_open : bool = false
 
@@ -42,9 +48,12 @@ func _ready() -> void:
 	is_open = starts_open
 	position = _closed_position + open_offset * _progress
 
-## 开 / 关，开关信号里的 is_on 直接传进来；重复传同一个值不会重来一遍动画
+## 开 / 关，开关信号里的 is_on 直接传进来；重复传同一个值不会重来一遍动画，也不会再响一声
 func set_open(value : bool) -> void:
+	if value == is_open:
+		return
 	is_open = value
+	AudioManager.play(SOUND_OPEN if value else SOUND_CLOSE, SOUND_DB, SOUND_PITCH)
 
 ## 方便多个开关 / 直接调用
 func toggle() -> void:

@@ -38,6 +38,16 @@ enum Sound {
 	BulletHit,
 	CollisionPeek,
 	CollisionPeekEnd,
+	DoorOpen,
+	DoorClose,
+	ZoneActivate,
+	ZoneDeactivate,
+	DissolveOut,
+	DissolveIn,
+	SnowSwitch,
+	ListSelect,
+	TypeKey,
+	TitleLaunch,
 }
 
 ## 音频枚举 → 音频路径。加新声音只动这里。
@@ -67,6 +77,19 @@ const SOUND_PATHS: Dictionary = {
 	Sound.BulletHit: "res://Audio/400 Sounds Pack/Retro/explosion_quick.wav",
 	Sound.CollisionPeek: "res://Audio/400 Sounds Pack/UI/sci_fi_select_big.wav",
 	Sound.CollisionPeekEnd: "res://Audio/400 Sounds Pack/Retro/power_down.wav",
+	# 机关动作：三扇门用同一套机械门声，按类型改音高（见各自的 SOUND_PITCH）
+	Sound.DoorOpen: "res://Audio/400 Sounds Pack/Machines/industrial_door_open.wav",
+	Sound.DoorClose: "res://Audio/400 Sounds Pack/Machines/industrial_door_close.wav",
+	Sound.ZoneActivate: "res://Audio/400 Sounds Pack/Retro/power_up.wav",
+	Sound.ZoneDeactivate: "res://Audio/400 Sounds Pack/Retro/power_down_2.wav",
+	# 过场：溶解收关是白噪，开新关是一记扫过
+	Sound.DissolveOut: "res://Audio/400 Sounds Pack/Other/white_noise_short.wav",
+	Sound.DissolveIn: "res://Audio/400 Sounds Pack/Other/whoosh_2.wav",
+	# 关卡选择换台：唱针刮一下，比白噪更像"切台"
+	Sound.SnowSwitch: "res://Audio/400 Sounds Pack/Other/record_scratch.wav",
+	Sound.ListSelect: "res://Audio/400 Sounds Pack/UI/select_2.wav",
+	Sound.TypeKey: "res://Audio/400 Sounds Pack/UI/pop_2.wav",
+	Sound.TitleLaunch: "res://Audio/400 Sounds Pack/UI/synth_process_complete.wav",
 }
 
 const MASTER_BUS := "Master"
@@ -76,9 +99,10 @@ const SFX_BUS := "SFX"
 ## 音效同时最多响几个，超出后复用最早的那个通道。
 const SFX_VOICES := 12
 
-## 全局背景音乐：目前只有一首，标题和关卡共用。AudioManager 是 autoload，
-## 换场景时它不会重建，所以音乐不会从头再来。
-const BGM_PATH := "res://Audio/BGM/Corrupted Pixel World.mp3"
+## 全局背景音乐：标题一首、关卡一首。AudioManager 是 autoload，换场景时它不会重建，
+## 所以切歌只是换流，播放器不重建；同一首已经在放就不重头来。
+const TITLE_BGM := "res://Audio/BGM/Corrupted Pixel World.mp3"
+const LEVEL_BGM := "res://Audio/BGM/CRT Hiss Loop.mp3"
 ## 音乐叠在 Music 总线上的相对音量；比总线低一档，垫在音效下面
 const BGM_VOLUME_DB := -6.0
 
@@ -103,6 +127,8 @@ var _next_voice: int = 0
 var _stream_cache: Dictionary = {}
 var _music_player: AudioStreamPlayer
 var _music_looping: bool = false
+## 当前放的是哪一首：换场时用来判断要不要切歌
+var _music_path: String = ""
 
 func _ready() -> void:
 	_ensure_bus(MASTER_BUS)
@@ -113,8 +139,27 @@ func _ready() -> void:
 	_apply_bus_volume(MUSIC_BUS, music_volume)
 	_apply_bus_volume(SFX_BUS, sfx_volume)
 	_create_players()
-	# 从启动就开始放，标题和关卡之间不断档
-	play_music(BGM_PATH, true, BGM_VOLUME_DB)
+	# 从启动就开始放标题曲（第一个场景就是标题）
+	play_title_bgm()
+
+
+## 标题界面的 BGM
+func play_title_bgm() -> void:
+	if _is_playing(TITLE_BGM):
+		return
+	play_music(TITLE_BGM, true, BGM_VOLUME_DB)
+
+
+## 关卡里的 BGM。换关 / 重开走的是同一首，不重头播
+func play_level_bgm() -> void:
+	if _is_playing(LEVEL_BGM):
+		return
+	play_music(LEVEL_BGM, true, BGM_VOLUME_DB)
+
+
+## 这一首是不是正在放（换场时避免把同一首从头再来一遍）
+func _is_playing(path: String) -> bool:
+	return _music_path == path and _music_player != null and _music_player.playing
 
 ## 播一个音效（走 SFX 总线）。volume_db 是叠加在总线音量上的相对音量，pitch 是音高倍数。
 ## 同一个音效可以叠着响，互不打断；超过 SFX_VOICES 个时复用最早的那一路。
@@ -140,6 +185,7 @@ func play_music(path: String, loop: bool = true, volume_db: float = 0.0) -> void
 	if not _music_player:
 		_create_players()
 	_music_looping = loop
+	_music_path = path
 	_music_player.stream = stream
 	_music_player.volume_db = volume_db
 	_music_player.play()

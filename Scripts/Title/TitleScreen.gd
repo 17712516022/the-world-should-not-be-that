@@ -7,6 +7,9 @@ extends Control
 
 const GAME_SCENE := "res://Scene/test.tscn"
 
+## 关卡表：继续游戏时要在代码区打出「第 N 关：名字」，只读它的 TITLES
+const FLOW := preload("res://Scripts/LevelFlow.gd")
+
 ## 代码区打字速度（字符 / 秒）和换行后的停顿
 const CHARS_PER_SECOND := 130.0
 const LINE_PAUSE := 0.05
@@ -129,6 +132,8 @@ class RulesHighlighter extends SyntaxHighlighter:
 
 
 func _ready() -> void:
+	# 标题曲：autoload 启动时已经放过一遍，这里再叫一次只是保证从关卡回来时切得回来
+	AudioManager.play_title_bgm()
 	_full_code = "\n".join(CODE_LINES)
 	code.text = ""
 	_setup_highlighter()
@@ -294,12 +299,13 @@ func _open_level_select() -> void:
 	level_select.open(SaveManager.level_index)
 
 
-## 选中某一关：当成一局新进度从这一关开始（进关时 LevelFlow 会覆盖存档）
+## 选中某一关：当成一局新进度从这一关开始（进关时 LevelFlow 会覆盖存档）。
+## 进入的"推镜"用选关面板里那块的预览画面放大到全屏，视觉上就是点进去的那一格变成了世界
 func _on_level_picked(index : int) -> void:
 	if _starting:
 		return
 	SaveManager.begin_level(index)
-	_enter_game()
+	_enter_game(&"pick")
 
 
 ## 面板收起：主菜单的选中状态没被动过，只是把标题的实时预览放回去
@@ -380,17 +386,20 @@ func _refresh_cursor() -> void:
 ## 「开始游戏」：从第 1 关重新开一局，进关时把存档覆盖成第 1 关
 func _start_game() -> void:
 	SaveManager.begin_new_game()
-	_enter_game()
+	_enter_game(&"boot")
 
 
-## 「继续游戏」：从存档那一关进；没有存档时按钮不会出现在菜单里
+## 「继续游戏」：从存档那一关进；没有存档时按钮不会出现在菜单里。
+## 进入方式和「开始游戏」完全一样（都是编译 → 开机 → 雪花锁相），只有起点不同
 func _continue_game() -> void:
 	SaveManager.begin_continue()
 	_enter_game()
 
 
-## 两种开局的共用过场：扫描线 → 闪光 → 压黑 → 换到游戏场景
-func _enter_game() -> void:
+## 三种入口的共用收尾：先播各自的「推镜」，再压黑换场。
+## 换过去之后的落地（开机亮线 / 雪花 / 锁相）由 VFX/EntryTransition.gd 接——
+## 那边是另一个场景，只能靠 SaveManager 带过去的入口类型来选开场。
+func _enter_game(kind : StringName = &"boot") -> void:
 	if _starting:
 		return
 	_starting = true
@@ -400,8 +409,26 @@ func _enter_game() -> void:
 	for button in _menu_buttons:
 		button.disabled = true
 	cursor.modulate.a = 0.0
-	status_text.text = "正在编译规则，进入测试场景…"
 	overlay.align_collision()
+
+	match kind:
+		&"pick":
+			await _intro_pick()
+		_:
+			await _intro_boot()
+
+	status_text.text = "正在进入测试场景…"
+	var black := create_tween()
+	black.tween_property(fade, "modulate:a", 1.0, 0.18)
+	await black.finished
+
+	_swap_to_game()
+
+
+## 开始游戏：把标题这几行「规则」扫一遍、闪一下绿光——这是"编译"的语汇
+func _intro_boot() -> void:
+	AudioManager.play(AudioManager.Sound.TitleLaunch, -14.0)
+	status_text.text = "正在编译规则，进入测试场景…"
 
 	var mat := scan.material as ShaderMaterial
 	scan.visible = true
@@ -423,12 +450,41 @@ func _enter_game() -> void:
 	_play_flash()
 	await get_tree().create_timer(0.3).timeout
 
-	status_text.text = "正在进入测试场景…"
-	var black := create_tween()
-	black.tween_property(fade, "modulate:a", 1.0, 0.18)
-	await black.finished
 
-	_swap_to_game()
+## 关卡选择：选中的那一关已经在预览框里渲染好了，直接把它放大到全屏
+func _intro_pick() -> void:
+	AudioManager.play(AudioManager.Sound.UiConfirm, -10.0)
+	var index := clampi(SaveManager.level_index, 0, FLOW.TITLES.size() - 1)
+	status_text.text = "载入第 %d 关…" % (index + 1)
+	await _expand_preview(level_select.preview_frame, level_select.preview_viewport, 0.34)
+
+
+## 把一块子视口里正在渲染的画面抓成一帧，铺到它当时所在的位置，再放大到全屏。
+## 跨场景带不走实时画面，所以"推镜"的收尾用一张贴图来做。
+func _expand_preview(frame : Control, viewport : SubViewport, time : float) -> void:
+	if not is_instance_valid(frame) or not is_instance_valid(viewport):
+		return
+	var image := viewport.get_texture().get_image()
+	if image == null or image.is_empty():
+		return
+	var rect := frame.get_global_rect()
+
+	var shot := TextureRect.new()
+	shot.texture = ImageTexture.create_from_image(image)
+	shot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	shot.stretch_mode = TextureRect.STRETCH_SCALE
+	shot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shot)
+	shot.position = rect.position
+	shot.size = rect.size
+
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(shot, "position", Vector2.ZERO, time)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(shot, "size", size, time)\
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	await tween.finished
 
 
 ## 交接给游戏本体。这里不用 change_scene_to_file：它先把旧场景删掉、下一帧才挂新场景，

@@ -28,6 +28,12 @@ extends AnimatableBody2D
 ## 自动接线用：填激发区的节点名（比如 TriggerZone_1）就只认它；留空则归本关离门最近的激发区
 @export var zone_name : StringName = &""
 
+## 开 / 关那一下的声音。激发门比开关门更轻（音高抬高、音量和压力门一档）
+const SOUND_OPEN := AudioManager.Sound.DoorOpen
+const SOUND_CLOSE := AudioManager.Sound.DoorClose
+const SOUND_DB := -12.0
+const SOUND_PITCH := 1.18
+
 ## 当前是否打开，外部只读
 var is_open : bool = false
 
@@ -43,9 +49,13 @@ func _ready() -> void:
 	is_open = starts_open
 	position = _closed_position + open_offset * _progress
 
-## 激发区的状态，AutoWiring 直接传进来：激发就开，解除就关
+## 激发区的状态，AutoWiring 直接传进来：激发就开，解除就关。
+## 重复传同一个值不会重来一遍动画，也不会再响一声
 func set_open(value : bool) -> void:
+	if value == is_open:
+		return
 	is_open = value
+	AudioManager.play(SOUND_OPEN if value else SOUND_CLOSE, SOUND_DB, SOUND_PITCH)
 
 ## 方便手动调用
 func toggle() -> void:

@@ -21,6 +21,11 @@ extends Area2D
 ## 每次激发持续多久（秒）；激发期间再被碰到会重新计时
 @export var active_duration : float = 5.0
 
+## 激发 / 解除那一下的声音：一次充能、一次泄气
+const SOUND_ON := AudioManager.Sound.ZoneActivate
+const SOUND_OFF := AudioManager.Sound.ZoneDeactivate
+const SOUND_DB := -14.0
+
 ## 当前是否处于激发状态，外部只读
 var is_active : bool = false
 
@@ -45,12 +50,14 @@ func trigger() -> void:
 	if is_active:
 		return
 	is_active = true
+	AudioManager.play(SOUND_ON, SOUND_DB)
 	_play_if_exists("active")
 	EventBus.zone_activated.emit(self)
 
 func _deactivate() -> void:
 	is_active = false
 	_remaining = 0.0
+	AudioManager.play(SOUND_OFF, SOUND_DB - 2.0)
 	_play_if_exists("default")
 	EventBus.zone_deactivated.emit(self)
 

@@ -40,6 +40,12 @@ Wall_1.collision.enabled = false",
 	&"level23.plate": "站在压力板上或者用东西压住压力板可以激活压力板",
 
 	&"level28.key": "这关的钥匙在天上哦",
+
+	&"level30.zone": "激发区域被玩家或 Area 碰到就会激发",
+
+	&"level30.shoot": "按F键开火，可以触发激发区。",
+
+	&"level35.hint": "咕咕咕？",
 }
 
 ## 状态栏 / 交互提示：代码里用 Text.message(&"xxx") 取

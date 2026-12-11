@@ -14,15 +14,8 @@ class_name CompileButton extends Button
 ## 不用字体里的 △：像素字体把空心三角画成 1px 阶梯描边，顶角那几格会断成
 ## 一坨，看着就是歪的。这里按行生成一张 7x7 的实心三角贴图交给 Button.icon，
 ## 由引擎负责和文字一起居中，任何字号下都是硬边、绝对对称。
-const ICON_ROWS: Array[String] = [
-	"#......",
-	"###....",
-	"#####..",
-	"#######",
-	"#####..",
-	"###....",
-	"#......",
-]
+
+
 ## 图标和文字之间的间距
 const ICON_SEPARATION := 6
 
@@ -40,27 +33,12 @@ func _ready() -> void:
 
 ## 三角贴图 + 三个状态色：图标跟着文字一起变深 / 变浅
 func _setup_icon() -> void:
-	icon = _make_icon_texture()
 	add_theme_constant_override("h_separation", ICON_SEPARATION)
 	add_theme_color_override("icon_normal_color", get_theme_color("font_color"))
 	add_theme_color_override("icon_hover_color", get_theme_color("font_hover_color"))
 	add_theme_color_override("icon_pressed_color", get_theme_color("font_pressed_color"))
 	add_theme_color_override("icon_hover_pressed_color", get_theme_color("font_hover_pressed_color"))
 	add_theme_color_override("icon_disabled_color", get_theme_color("font_disabled_color"))
-
-
-## 按 ICON_ROWS 拼贴图：白色像素 + 透明背景，颜色交给 icon_*_color 乘上去
-func _make_icon_texture() -> ImageTexture:
-	var width := ICON_ROWS[0].length()
-	var height := ICON_ROWS.size()
-	var image := Image.create_empty(width, height, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0, 0, 0, 0))
-	for y in height:
-		var row: String = ICON_ROWS[y]
-		for x in width:
-			if row[x] == "#":
-				image.set_pixel(x, y, Color.WHITE)
-	return ImageTexture.create_from_image(image)
 
 
 func _on_pressed() -> void:

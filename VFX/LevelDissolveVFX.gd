@@ -18,6 +18,11 @@ const DISSOLVE_SHADER: Shader = preload("res://VFX/dissolve_fx.gdshader")
 const OUT_TIME := 0.6
 const IN_TIME := 0.6
 
+## 收关是白噪把画面吃掉，开新关是一记扫过；音高错开一点，来回换关不会像同一段复读
+const SOUND_OUT := AudioManager.Sound.DissolveOut
+const SOUND_IN := AudioManager.Sound.DissolveIn
+const SOUND_DB := -14.0
+
 ## 一格多宽（像素）。太小会糊成渐变，太大像贴马赛克，8 和像素美术同档
 @export_range(4.0, 64.0, 1.0) var cell_size: float = 8.0:
 	set(value):
@@ -46,6 +51,7 @@ func _ready() -> void:
 func play_out(duration: float = OUT_TIME) -> void:
 	if not is_inside_tree():
 		return
+	AudioManager.play(SOUND_OUT, SOUND_DB, 0.95)
 	_sync_resolution()
 	_apply(0.0)
 	var tween := _run(0.0, 1.0, duration)
@@ -56,6 +62,7 @@ func play_out(duration: float = OUT_TIME) -> void:
 func play_in(duration: float = IN_TIME) -> void:
 	if not is_inside_tree():
 		return
+	AudioManager.play(SOUND_IN, SOUND_DB, 1.05)
 	_sync_resolution()
 	_apply(1.0)
 	var tween := _run(1.0, 0.0, duration)

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://yv5w5oo0inko" path="res://Scripts/IDE/CodeEditor.gd" id="1_ide"]
 [ext_resource type="Script" uid="uid://dg63yhmhhufn8" path="res://Scripts/IDE/CompileButton.gd" id="2_compile"]
 [ext_resource type="Script" uid="uid://d0slebyfsq3ve" path="res://Scripts/IDE/CollisionList.gd" id="3_collisions"]
+[ext_resource type="Texture2D" uid="uid://ba08nv1vslgw1" path="res://Asserts/UI/1Bit_UI_pack_byBatuhan/1-bit_UI_byBatuhanK.png" id="4_bjh8k"]
 [ext_resource type="FontVariation" uid="uid://csmi2qktcpsmm" path="res://Theme/font_ui.tres" id="4_font_ui"]
 [ext_resource type="FontVariation" uid="uid://dx4svo6rg5mql" path="res://Theme/font_code.tres" id="5_font_code"]
 [ext_resource type="Theme" uid="uid://b3lsdv2m066m6" path="res://Theme/ide_panels.tres" id="6_ide_panels"]
@@ -13,6 +14,52 @@
 [sub_resource type="Theme" id="Theme"]
 default_font = ExtResource("4_font_ui")
 default_font_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_urcxw"]
+bg_color = Color(0.40214768, 0.013068907, 1.2032687e-07, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 1, 1, 1)
+border_blend = true
+shadow_size = 6
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ofghn"]
+atlas = ExtResource("4_bjh8k")
+region = Rect2(96, 83, 39, 14)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_55chw"]
+texture = SubResource("AtlasTexture_ofghn")
+expand_margin_left = 8.0
+expand_margin_top = 6.0
+expand_margin_right = 8.0
+expand_margin_bottom = 4.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ag5qh"]
+atlas = ExtResource("4_bjh8k")
+region = Rect2(90, 183, 106, 8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bjh8k"]
+bg_color = Color(0.59682655, 0.74468035, 0.8730428, 1)
+border_width_left = 6
+border_width_top = 3
+border_width_right = 6
+border_width_bottom = 3
+border_color = Color(1, 1, 1, 1)
+border_blend = true
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_55chw"]
+atlas = ExtResource("4_bjh8k")
+region = Rect2(268, 11, 18, 17)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_amdwo"]
+atlas = ExtResource("4_bjh8k")
+region = Rect2(91, 196, 104, 6)
 
 [sub_resource type="StyleBoxFlat" id="SB_button_normal"]
 content_margin_left = 12.0
@@ -63,6 +110,10 @@ border_width_bottom = 1
 border_color = Color(0.317647, 0.345098, 0.317647, 1)
 
 [sub_resource type="StyleBoxEmpty" id="SB_empty"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bjh8k"]
+atlas = ExtResource("4_bjh8k")
+region = Rect2(214, 9, 20, 20)
 
 [sub_resource type="StyleBoxFlat" id="SB_search"]
 content_margin_left = 8.0
@@ -121,6 +172,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeFrame"
+theme_override_styles/panel = SubResource("StyleBoxFlat_urcxw")
 
 [node name="Layout" type="VBoxContainer" parent="Frame" unique_id=1265847421]
 layout_mode = 2
@@ -141,94 +193,32 @@ theme_override_constants/margin_right = 8
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Logo" type="ColorRect" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=493317779]
-custom_minimum_size = Vector2(10, 10)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.921569, 0.929412, 0.913725, 1)
-
-[node name="Core" type="ColorRect" parent="Frame/Layout/TitleBar/Margin/Row/Logo" unique_id=564289167]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -2.0
-offset_top = -2.0
-offset_right = 2.0
-offset_bottom = 2.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.458824, 0.141176, 0.219608, 1)
-
 [node name="Title" type="Label" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=1616885567]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxTexture_55chw")
 text = "这个世界不应该是这样的"
 vertical_alignment = 1
 
-[node name="FileTag" type="Label" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=929125847]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.760784, 0.780392, 0.74902, 1)
-theme_override_fonts/font = ExtResource("4_font_ui")
-theme_override_font_sizes/font_size = 12
-text = "- Player.gd"
-vertical_alignment = 1
-
-[node name="Spacer" type="Control" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=255275364]
+[node name="Spacer" type="TextureRect" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=1760126298]
 layout_mode = 2
 size_flags_horizontal = 3
-
-[node name="WinMin" type="PanelContainer" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=968876780]
-custom_minimum_size = Vector2(20, 18)
-layout_mode = 2
-size_flags_vertical = 4
-theme = ExtResource("6_ide_panels")
-theme_type_variation = &"IdeWinButton"
-
-[node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinMin" unique_id=1200866326]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.760784, 0.780392, 0.74902, 1)
-theme_override_font_sizes/font_size = 12
-text = "-"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="WinMax" type="PanelContainer" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=485857850]
-custom_minimum_size = Vector2(20, 18)
-layout_mode = 2
-size_flags_vertical = 4
-theme = ExtResource("6_ide_panels")
-theme_type_variation = &"IdeWinButton"
-
-[node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinMax" unique_id=1157741992]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.760784, 0.780392, 0.74902, 1)
-theme_override_font_sizes/font_size = 12
-text = "□"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = SubResource("AtlasTexture_ag5qh")
 
 [node name="WinClose" type="PanelContainer" parent="Frame/Layout/TitleBar/Margin/Row" unique_id=951161944]
 custom_minimum_size = Vector2(20, 18)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "关闭 IDE：整块画面让给子视口（左上角「打开 IDE」放回来）"
 mouse_default_cursor_shape = 2
 theme = ExtResource("6_ide_panels")
 theme_type_variation = &"IdeWinClose"
+theme_override_styles/panel = SubResource("StyleBoxFlat_bjh8k")
 
-[node name="Glyph" type="Label" parent="Frame/Layout/TitleBar/Margin/Row/WinClose" unique_id=805158032]
+[node name="Glyph" type="TextureRect" parent="Frame/Layout/TitleBar/Margin/Row/WinClose" unique_id=738900458]
+modulate = Color(1, 0, 0, 1)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.458824, 0.141176, 0.219608, 1)
-theme_override_font_sizes/font_size = 12
-text = "×"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = SubResource("AtlasTexture_55chw")
 
 [node name="MenuBar" type="PanelContainer" parent="Frame/Layout" unique_id=273397609]
 custom_minimum_size = Vector2(0, 32)
@@ -248,59 +238,60 @@ theme_override_constants/separation = 16
 [node name="MenuFile" type="Label" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=1611973672]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.54902, 0.576471, 0.541176, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "文件"
 vertical_alignment = 1
 
 [node name="MenuEdit" type="Label" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=1173676138]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.54902, 0.576471, 0.541176, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "编辑"
 vertical_alignment = 1
 
 [node name="MenuRun" type="Label" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=1080043613]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.54902, 0.576471, 0.541176, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "运行"
 vertical_alignment = 1
 
 [node name="MenuView" type="Label" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=1507991448]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.54902, 0.576471, 0.541176, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "视图"
 vertical_alignment = 1
 
 [node name="MenuHelp" type="Label" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=34897710]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.54902, 0.576471, 0.541176, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "帮助"
 vertical_alignment = 1
 
-[node name="Spacer" type="Control" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=594475957]
+[node name="Spacer" type="TextureRect" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=1672216454]
 layout_mode = 2
 size_flags_horizontal = 3
+texture = SubResource("AtlasTexture_amdwo")
 
 [node name="Compile" type="Button" parent="Frame/Layout/MenuBar/Margin/Row" unique_id=914905164]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
 size_flags_vertical = 4
-tooltip_text = "编译：先检查错误，通过后把规则应用到碰撞体"
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
 theme_override_colors/font_pressed_color = Color(0.921569, 0.929412, 0.913725, 1)
 theme_override_colors/font_hover_color = Color(0.047059, 0.054902, 0.090196, 1)
 theme_override_colors/font_disabled_color = Color(0.317647, 0.345098, 0.317647, 1)
 theme_override_fonts/font = ExtResource("4_font_ui")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("SB_button_normal")
 theme_override_styles/pressed = SubResource("SB_button_pressed")
 theme_override_styles/hover = SubResource("SB_button_hover")
 theme_override_styles/disabled = SubResource("SB_button_disabled")
 theme_override_styles/focus = SubResource("SB_empty")
 text = "编译"
+icon = SubResource("AtlasTexture_bjh8k")
 script = ExtResource("2_compile")
 
 [node name="Body" type="VBoxContainer" parent="Frame/Layout" unique_id=1865414366]
@@ -340,7 +331,7 @@ theme_type_variation = &"IdeTabActive"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.458824, 0.141176, 0.219608, 1)
 theme_override_fonts/font = ExtResource("4_font_ui")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 14
 text = "Game.bh"
 vertical_alignment = 1
 
@@ -432,7 +423,7 @@ theme_override_constants/separation = 8
 [node name="HeaderTitle" type="Label" parent="Frame/Layout/Body/Sidebar/SidebarLayout/HeaderMargin/HeaderRow" unique_id=1501860300]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "所有碰撞体"
 vertical_alignment = 1
 
@@ -440,7 +431,7 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.419608, 0.443137, 0.415686, 1)
 theme_override_fonts/font = ExtResource("4_font_ui")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 16
 text = "OBJECTS"
 vertical_alignment = 1
 
@@ -490,7 +481,7 @@ custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.921569, 0.929412, 0.913725, 1)
 theme_override_fonts/font = ExtResource("4_font_ui")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 15
 text = "- 碰撞体"
 vertical_alignment = 1
 

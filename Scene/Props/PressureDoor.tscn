@@ -12,7 +12,7 @@ region = Rect2(0, 624, 80, 80)
 script = ExtResource("1_door")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-modulate = Color(1, 0.82, 0.55, 1)
+modulate = Color(1.35, 1.11, 0.74, 1)
 texture_filter = 1
 position = Vector2(0, -88)
 scale = Vector2(1.5, 2.2)

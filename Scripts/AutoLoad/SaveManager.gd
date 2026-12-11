@@ -21,6 +21,11 @@ var level_path: String = ""
 var _pending_index: int = -1
 var _pending_path: String = ""
 
+## 从标题进来的方式，留给游戏场景的入场过场用：
+##   &"boot" = 开始游戏 / 继续游戏（CRT 开机 + 雪花锁相），&"pick" = 关卡选择（预览放大）。
+## 空 = 不是从标题进来的（比如直接 F6 跑 test.tscn），入场过场不播。
+var _entry_kind: StringName = &""
+
 
 func _ready() -> void:
 	reload()
@@ -64,12 +69,15 @@ func save_level(index: int, path: String) -> void:
 
 ## 标题点「开始游戏」：从第 1 关开始，进关时会把存档覆盖成第 1 关。
 func begin_new_game() -> void:
+	_entry_kind = &"boot"
 	_pending_index = 0
 	_pending_path = ""
 
 
 ## 标题点「继续游戏」：从存档那一关开始。
+## 入口体验和「开始游戏」一致，所以同样记成 boot（开机亮线 + 雪花锁相）。
 func begin_continue() -> void:
+	_entry_kind = &"boot"
 	_pending_index = level_index
 	_pending_path = level_path
 
@@ -79,8 +87,16 @@ func begin_continue() -> void:
 func begin_level(index: int) -> void:
 	if index < 0:
 		return
+	_entry_kind = &"pick"
 	_pending_index = index
 	_pending_path = ""
+
+
+## 游戏场景读走「从哪个入口进来的」，读完清空。空表示不是从标题进的。
+func take_entry_kind() -> StringName:
+	var kind := _entry_kind
+	_entry_kind = &""
+	return kind
 
 
 ## 游戏场景读走起点并清空，避免以后换场景又按旧值跳关。

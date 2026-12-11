@@ -454,6 +454,8 @@ func _play_snow() -> void:
 		_snow_tween.kill()
 	preview_snow.visible = true
 	preview_snow.modulate.a = 1.0
+	# 换台那一下的唱针声；音高抖一点，连续换关不会像同一段在复读
+	AudioManager.play(AudioManager.Sound.SnowSwitch, -16.0, randf_range(0.9, 1.12))
 
 	_snow_tween = create_tween()
 	_snow_tween.tween_interval(SNOW_HOLD)

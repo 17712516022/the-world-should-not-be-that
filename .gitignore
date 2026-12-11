@@ -92,8 +92,14 @@ desktop.ini
 # 手工验证某个功能时随手建的：Scene/_xxx_test.tscn + Scripts/_xxx_test.gd，
 # 验证完就删，万一忘了删也不会跟着进仓库
 Scene/_*_test.tscn
+Scene/_*_test.tscn.uid
+Scene/_*_test.gd
+Scene/_*_test.gd.uid
 Scripts/_*_test.gd
 Scripts/_*_test.gd.uid
+# 无头跑一遍验证用的临时场景（_tmp_xxx_check.tscn + _tmp_xxx_watch.gd 这类）
+Scene/_tmp_*
+Scripts/_tmp_*
 # 工程根目录下临时拿来跑验证的脚本 / 场景（_check_xxx.gd、_chk.tscn 这类）：
 # 用 / 开头的模式只匹配根目录，不会误伤正式目录里以 _ 开头的文件
 /_*.gd

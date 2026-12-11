@@ -12,6 +12,7 @@ region = Rect2(1, 945, 46, 46)
 script = ExtResource("1_switch")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1665126626]
+modulate = Color(1.35, 1.35, 1.35, 1)
 texture_filter = 1
 position = Vector2(0, -23)
 texture = SubResource("AtlasTexture_switch")

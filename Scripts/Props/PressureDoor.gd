@@ -30,6 +30,12 @@ extends AnimatableBody2D
 ## 自动接线用：填压力板的节点名（比如 PressurePlate_1）就只认它；留空则归本关离门最近的压力板
 @export var plate_name : StringName = &""
 
+## 开 / 关那一下的声音。压力门比开关门更沉（音高压低、音量略小）
+const SOUND_OPEN := AudioManager.Sound.DoorOpen
+const SOUND_CLOSE := AudioManager.Sound.DoorClose
+const SOUND_DB := -12.0
+const SOUND_PITCH := 0.82
+
 ## 当前是否打开，外部只读
 var is_open : bool = false
 
@@ -49,9 +55,12 @@ func _ready() -> void:
 func set_pressed(value : bool) -> void:
 	set_open(value if open_when_pressed else not value)
 
-## 开 / 关；重复传同一个值不会重来一遍动画
+## 开 / 关；重复传同一个值不会重来一遍动画，也不会再响一声
 func set_open(value : bool) -> void:
+	if value == is_open:
+		return
 	is_open = value
+	AudioManager.play(SOUND_OPEN if value else SOUND_CLOSE, SOUND_DB, SOUND_PITCH)
 
 ## 方便手动调用
 func toggle() -> void:

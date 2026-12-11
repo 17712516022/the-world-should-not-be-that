@@ -54,6 +54,7 @@ position = Vector2(88, -50)
 
 [node name="HintSign" parent="." unique_id=1825513226 instance=ExtResource("3_yyq86")]
 position = Vector2(183, -15)
+hint_id = &"level35.hint"
 
 [node name="TriggerZone" parent="." unique_id=1854044086 instance=ExtResource("4_qlifj")]
 position = Vector2(436, -8)

@@ -93,6 +93,10 @@ const LEVEL_ROOT := "level"
 
 ## 换关溶解层所在的组（Scene/ViewPort/SubViewport.tscn 的 LevelDissolve 节点）
 const DISSOLVE_GROUP := "level_dissolve"
+## 进关时在子视口中央浮出的关卡名（Scene/ViewPort/SubViewport.tscn 的 LevelTitle 节点）
+const TITLE_GROUP := "level_title"
+## 从标题进关时的落地过场（VFX/EntryTransition.gd）：它盖着屏幕时先别浮名字
+const ENTRY_GROUP := "entry_transition"
 ## 全黑之后多停一拍再揭开，让新关卡先渲染一帧、贴图先更上来
 const COVER_HOLD := 0.06
 
@@ -101,6 +105,8 @@ var _switching: bool = false
 
 
 func _ready() -> void:
+	# 关卡曲：换关、重开都还是同一首，不会重头播
+	AudioManager.play_level_bgm()
 	EventBus.player_interact.connect(_on_player_interact)
 	EventBus.key_picked.connect(_on_key_picked)
 	_index = _current_index()
@@ -161,7 +167,8 @@ func _on_player_interact(_body: Node2D, target: Node2D) -> void:
 	if _index < 0 or _switching or not (target is Exit):
 		return
 	if _index + 1 >= LEVELS.size():
-		_announce(Text.message(&"level.last"))
+		# 最后一关的出口只是提示，人还停在这一关：状态栏报一声就好，不再浮关卡名
+		_announce(Text.message(&"level.last"), false)
 		return
 	_index += 1
 	_switch_level(_index)
@@ -218,6 +225,9 @@ func restart_level() -> void:
 ## 溶解盖住面板 → 全黑那一帧换关卡节点 → 从中间长回来。
 ## 换关和重开当前关共用这一段，调用前 _switching 已经置 true。
 func _swap_with_dissolve(packed: PackedScene) -> void:
+	# 上一关的名字还在慢慢淡的话先收掉：溶解要盖住整块面板，别让名字浮在它上面
+	_hide_level_title()
+
 	var dissolve := _dissolve()
 	if dissolve != null:
 		await dissolve.play_out()
@@ -262,8 +272,14 @@ func _reset_collision_display() -> void:
 	EventBus.set_inspect_target(null)
 
 
-## 换关后清空代码区、把按键交还给子视口，并在状态栏提示第几关
-func _announce(extra: String = "") -> void:
+## 换关后清空代码区、把按键交还给子视口、在状态栏提示第几关，
+## 并让子视口中央浮出关卡名（show_title 为 false 时只报状态栏，不浮名字）。
+func _announce(extra: String = "", show_title: bool = true) -> void:
+	# TITLES 和 LEVELS 一样长，后面新加的关卡还没起名就先显示「未命名」，别让越界把状态栏打空
+	var title : String = TITLES[_index] if _index >= 0 and _index < TITLES.size() else Text.message(&"level.unnamed")
+	if show_title:
+		_show_level_title(title)
+
 	var editor := get_tree().get_first_node_in_group("code_editor") as CodeEditor
 	if editor == null:
 		return
@@ -272,11 +288,32 @@ func _announce(extra: String = "") -> void:
 	editor.set_caret_line(0)
 	editor.set_caret_column(0)
 
-	# TITLES 和 LEVELS 一样长，后面新加的关卡还没起名就先显示「未命名」，别让越界把状态栏打空
-	var title : String = TITLES[_index] if _index >= 0 and _index < TITLES.size() else Text.message(&"level.unnamed")
 	var message := "第 %d / %d 关：%s" % [_index + 1, LEVELS.size(), title]
 	if not extra.is_empty():
 		message += "（%s）" % extra
 	editor.show_message(message)
 	# 进入关卡默认激活子视口：焦点留在编辑器 / 搜索框里的话，A / D 会被当成打字吞掉
 	get_tree().root.gui_release_focus()
+
+
+## 在子视口中央浮出关卡名。从标题进关时底下还压着开机 / 雪花过场，
+## 等它收尾再浮，免得名字在雪花里闪一下。
+func _show_level_title(title: String) -> void:
+	var banner := get_tree().get_first_node_in_group(TITLE_GROUP) as LevelTitleVFX
+	if banner == null:
+		return
+
+	var entry := get_tree().get_first_node_in_group(ENTRY_GROUP) as EntryTransition
+	if entry != null and entry.visible:
+		await entry.finished
+		if not is_instance_valid(self):
+			return
+
+	banner.show_title(title, _index + 1, LEVELS.size())
+
+
+## 换关 / 重开前先把名字收掉
+func _hide_level_title() -> void:
+	var banner := get_tree().get_first_node_in_group(TITLE_GROUP) as LevelTitleVFX
+	if banner != null:
+		banner.hide_now()

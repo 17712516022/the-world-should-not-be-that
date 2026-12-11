@@ -28,6 +28,10 @@ var _font: Font
 var _refresh_queued: bool = false
 var _filter: String = ""
 
+## 鼠标划过列表时的音效节流（毫秒）：快速扫过十几行时不要连响成一串
+const HOVER_SOUND_INTERVAL_MS := 45
+var _last_hover_ms: int = 0
+
 ## 名字 → 碰撞体节点；点中时用它到子视口里高亮
 var _colliders: Dictionary = {}
 ## 当前高亮的碰撞体名字，列表重建后保持选中状态
@@ -81,6 +85,7 @@ class CollisionRow extends PanelContainer:
 		elif _pressed:
 			_pressed = false
 			list.select_name(collision_name)
+			AudioManager.play(AudioManager.Sound.ListSelect, -14.0, randf_range(0.97, 1.03))
 			accept_event()
 
 	func _get_drag_data(_at_position: Vector2) -> Variant:
@@ -92,6 +97,8 @@ class CollisionRow extends PanelContainer:
 		if _selected:
 			return
 		add_theme_stylebox_override("panel", _hover if hovering else _normal)
+		if hovering:
+			list.play_hover_sound()
 
 	## 跟着鼠标走的那个小标签，和拖进代码区之后插入的文字一致
 	func _make_preview() -> Control:
@@ -143,6 +150,15 @@ func queue_refresh() -> void:
 		return
 	_refresh_queued = true
 	refresh.call_deferred()
+
+
+## 鼠标划过一行时的一声轻响（节流到 45ms，快速扫过不会连成一串）
+func play_hover_sound() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_hover_ms < HOVER_SOUND_INTERVAL_MS:
+		return
+	_last_hover_ms = now
+	AudioManager.play(AudioManager.Sound.UiHover, -20.0)
 
 
 ## 点一下某一行的碰撞体：只在子视口里框出它和它的父节点，不碰代码区

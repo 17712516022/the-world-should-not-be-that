@@ -13,15 +13,15 @@ const SUBTITLE := "render != collision"
 const PREVIEW_TAG := "PREVIEW 01"
 const BUILD_TAG := "build 0.1  /  remote session"
 
-const TITLE_SIZE := 48
-const TITLE_Y := 336.0
-const SUBTITLE_SIZE := 16
-const TAG_SIZE := 16
-const PREVIEW_SIZE := 16
-const BUILD_SIZE := 16
+const TITLE_SIZE := 64
+const TITLE_Y := 260.0
+const SUBTITLE_SIZE := 32
+const TAG_SIZE := 32
+const PREVIEW_SIZE := 20
+const BUILD_SIZE := 32
 
 const COLOR_CREAM := Color(0.921569, 0.929412, 0.913725, 1.0)
-const COLOR_RED := Color(0.458824, 0.141176, 0.219608, 1.0)
+const COLOR_RED := Color(0.858824, 0.241176, 0.319608, 1.0)
 const COLOR_GREEN := Color(0.478431, 0.831373, 0.494118, 1.0)
 const COLOR_MUTED := Color(0.470588, 0.529412, 0.486275, 1.0)
 const COLOR_BACK := Color(0.019608, 0.023529, 0.039216, 1.0)
@@ -30,7 +30,7 @@ const COLOR_BACK := Color(0.019608, 0.023529, 0.039216, 1.0)
 const PAD := 8.0
 
 ## 代码里写死的碰撞偏移；绿框和残影就按这个量错开
-var _base_offset := Vector2(8.0, -6.0)
+var _base_offset := Vector2(28.0, -16.0)
 ## 当前显示用的偏移：一开始故意放得很远，走进来之后缓到 _base_offset
 var _offset := Vector2(38.0, -26.0)
 var _aligning := false
